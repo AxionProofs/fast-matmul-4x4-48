@@ -1,5 +1,5 @@
 /-
-  WR1_Square16.lean — Formal Certificate for World Record #1 (<4x4x4:48>, Square d=16)
+  WR1_Square16.lean — Formal Certificate for Square d=16 Alternative-Basis <4x4x4:48> (168+38)
   ====================================================================================
   Generated reproducibly from `certs/cert_4x4_48_square16_168ops.json`.
   Pure Lean 4.37.1 kernel (zero Mathlib, zero unproven assumptions, purely kernel-checked).

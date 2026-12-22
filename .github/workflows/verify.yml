@@ -1,4 +1,4 @@
-name: Verify World-Record FMM Certificates & AVX2 Header
+name: Verify FMM Certificates, C11/C++20 Header (OpenBLAS), GL_9(Z) & Lean 4.37.1
 
 on:
   push:
@@ -13,6 +13,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install OpenBLAS development headers
+        run: sudo apt-get update && sudo apt-get install -y libopenblas-dev
+
       - name: Run 100% zero-float pure-Python exact verifier
         run: python3 verify_all.py
 
@@ -22,9 +25,10 @@ jobs:
           python3 lean4/gen_lean_proofs.py
           git diff --exit-code c_avx2/fast_matmul_4x4_48.h lean4/
 
-      - name: Compile C11/C++20 AVX2/FMA single header with -Wall -Wextra -Werror & run exact integer tests
+      - name: Compile C11/C++20 header (standalone & OpenBLAS) with -Werror & test arbitrary sizes (peeling)
         run: |
           gcc -O3 -mavx2 -mfma -fopenmp -Wall -Wextra -Werror c_avx2/bench_fast_matmul.c -lm -o /tmp/bench_fast_matmul
+          gcc -O3 -mavx2 -mfma -fopenmp -DFMM_USE_CBLAS -Wall -Wextra -Werror c_avx2/bench_openblas.c -lopenblas -lm -o /tmp/bench_openblas
           cat << 'EOF' > /tmp/test_exact.c
           #include <stdio.h>
           #include <stdlib.h>
@@ -41,9 +45,9 @@ jobs:
           }
 
           int main(void) {
-              const size_t sizes[3] = {4, 16, 64};
+              const size_t sizes[8] = {4, 5, 7, 16, 17, 20, 64, 65};
               unsigned int seed = 20261223u;
-              for (int s = 0; s < 3; ++s) {
+              for (int s = 0; s < 8; ++s) {
                   size_t n = sizes[s], n2 = n * n;
                   double *A = (double *)fmm_aligned_alloc(n2 * sizeof(double));
                   double *B = (double *)fmm_aligned_alloc(n2 * sizeof(double));
@@ -55,16 +59,16 @@ jobs:
                       seed = seed * 1664525u + 1013904223u;
                       B[i] = (double)((int)(seed % 5u) - 2);
                   }
-                  fmm_gemm_avx2_f64(A, B, Ref, n);
+                  fmm_leaf_gemm_f64(A, B, Ref, n);
                   fmm_wr1_square16_f64(A, B, C, n, 1);
-                  if (max_diff(C, Ref, n2) != 0.0) { fprintf(stderr, "FAIL WR1 n=%zu\n", n); return 1; }
+                  if (max_diff(C, Ref, n2) != 0.0) { fprintf(stderr, "FAIL SQ16 n=%zu\n", n); return 1; }
                   fmm_wr3a_halfint_f64(A, B, C, n, 1);
-                  if (max_diff(C, Ref, n2) != 0.0) { fprintf(stderr, "FAIL WR3A n=%zu\n", n); return 1; }
+                  if (max_diff(C, Ref, n2) != 0.0) { fprintf(stderr, "FAIL HALFINT n=%zu\n", n); return 1; }
                   fmm_can204_f64(A, B, C, n, 1);
-                  if (max_diff(C, Ref, n2) != 0.0) { fprintf(stderr, "FAIL can204 n=%zu\n", n); return 1; }
+                  if (max_diff(C, Ref, n2) != 0.0) { fprintf(stderr, "FAIL CAN204 n=%zu\n", n); return 1; }
                   fmm_aligned_free(A); fmm_aligned_free(B); fmm_aligned_free(Ref); fmm_aligned_free(C);
               }
-              printf("EXACT_INTEGER_BIT_FOR_BIT_PASS (n=4,16,64, cutoff=1)\n");
+              printf("EXACT_INTEGER_BIT_FOR_BIT_PASS (n=4,5,7,16,17,20,64,65, cutoff=1)\n");
               return 0;
           }
           EOF
@@ -72,9 +76,20 @@ jobs:
           /tmp/test_exact_c11
           g++ -std=c++20 -O3 -mavx2 -mfma -Wall -Wextra -Werror -Ic_avx2 -x c++ /tmp/test_exact.c -lm -o /tmp/test_exact_cpp20
           /tmp/test_exact_cpp20
+          gcc -std=c11 -O3 -mavx2 -mfma -DFMM_USE_CBLAS -Wall -Wextra -Werror -Ic_avx2 /tmp/test_exact.c -lopenblas -lm -o /tmp/test_exact_cblas
+          OPENBLAS_NUM_THREADS=1 /tmp/test_exact_cblas
 
-      - name: Run exhaustive C11/OpenMP GL_9(Z) optimality verifier for 3x3:23
-        run: python3 tools/gl9_verify/verify_gl9_optimality.py
+      - name: Compile (-Werror) & run exhaustive C11/OpenMP GL_9(Z) optimality verifier
+        run: |
+          gcc -O3 -fopenmp -Wall -Wextra -Werror tools/gl9_verify/altbasis_full_c.c -o /tmp/gl9_full_chk
+          gcc -O3 -fopenmp -Wall -Wextra -Werror tools/gl9_verify/altbasis_helper_c.c -o /tmp/gl9_help_chk
+          python3 tools/gl9_verify/verify_gl9_optimality.py
+
+  verify-lean4:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Audit Lean 4 sources for zero forbidden constructs
         run: |
@@ -83,3 +98,23 @@ jobs:
             exit 1
           fi
           echo "LEAN_FORBIDDEN_AUDIT: 0 HITS"
+
+      - name: Install elan & Lean 4.37.1
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build all 8 Lean 4.37.1 modules from scratch & audit all 42 axioms
+        working-directory: lean4
+        run: |
+          lean --version
+          lake build
+          lake env lean FastMatmulWorldRecords.lean | tee /tmp/lean_axioms.txt
+          AX_COUNT=$(grep -cE "depends on axioms:|does not depend on any axioms" /tmp/lean_axioms.txt)
+          echo "AUDITED_THEOREMS=$AX_COUNT"
+          test "$AX_COUNT" -eq 42
+          if grep -E "sorryAx|ofReduceBool|Lean\.trustCompiler" /tmp/lean_axioms.txt; then
+            echo "UNSAFE AXIOM DETECTED!"
+            exit 1
+          fi
+          echo "LEAN4_FULL_BUILD_AND_42_AXIOMS_PASS"

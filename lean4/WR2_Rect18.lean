@@ -1,5 +1,5 @@
 /-
-  WR2_Rect18.lean — Formal Certificate for World Record #2 (<4x4x4:48>, Rect d=(18,18,32))
+  WR2_Rect18.lean — Formal Certificate for Rectangular d=(18,18,32) <4x4x4:48> (112+115, lambda=17/3)
   ========================================================================================
   Generated reproducibly from `certs/cert_4x4_48_rect18_18_32_115conv.json`.
   Pure Lean 4.37.1 kernel (zero Mathlib, zero unproven assumptions, purely kernel-checked).

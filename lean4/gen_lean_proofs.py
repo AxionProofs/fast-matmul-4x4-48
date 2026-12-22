@@ -210,7 +210,7 @@ def gen_wr1():
     B = next_pow2_gt(bound)
 
     code = f"""/-
-  WR1_Square16.lean — Formal Certificate for World Record #1 (<4x4x4:48>, Square d=16)
+  WR1_Square16.lean — Formal Certificate for Square d=16 Alternative-Basis <4x4x4:48> (168+38)
   ====================================================================================
   Generated reproducibly from `certs/cert_4x4_48_square16_168ops.json`.
   Pure Lean 4.37.1 kernel (zero Mathlib, zero unproven assumptions, purely kernel-checked).
@@ -339,7 +339,7 @@ def gen_wr2():
     B = next_pow2_gt(bound)
 
     code = f"""/-
-  WR2_Rect18.lean — Formal Certificate for World Record #2 (<4x4x4:48>, Rect d=(18,18,32))
+  WR2_Rect18.lean — Formal Certificate for Rectangular d=(18,18,32) <4x4x4:48> (112+115, lambda=17/3)
   ========================================================================================
   Generated reproducibly from `certs/cert_4x4_48_rect18_18_32_115conv.json`.
   Pure Lean 4.37.1 kernel (zero Mathlib, zero unproven assumptions, purely kernel-checked).
@@ -478,7 +478,7 @@ theorem wr3b_{tag}_L_rowNormSq_const :
 """
 
     code = f"""/-
-  WR3_Stability.lean — Formal Certificates for World Records #3A (Half-Int 265 Ops) & #3B (Rational WH Family)
+  WR3_Stability.lean — Formal Certificates for Walsh-Hadamard Equilibration (265-op Half-Int & Rational Family)
   ============================================================================================================
   Generated reproducibly from:
     - `certs/cert_4x4_48_stab_halfint_265ops.json` (WR #3A, a = 1)
@@ -1011,7 +1011,7 @@ theorem {pfx}_brent_729 :
   Thm5_3x3_23.lean — Formal Proof of Theorem 5 (Exact <3x3x3:23> Certificates over {{-1,0,1}})
   ============================================================================================
   Generated reproducibly from:
-    - `certs/cert_3x3_23_alt51_i12w219c23ci.json` (i12 class i12w219c23ci per arXiv:2611.12907: 51 inner + 5 conv = 56)
+    - `certs/cert_3x3_23_alt51_i12w219c23ci.json` (independent zero-Mathlib cert for Stapleton-Perminov/Sidebottom i12w219c23ci: 51 inner + 5 conv = 56)
     - `certs/cert_3x3_23_alt52_conv3_total55.json` (Pareto-optimal: 52 inner + 3 conv = 55)
     - `certs/cert_3x3_23_std55_14_14_27.json` (standard basis: 14 + 14 + 27 = 55)
   Pure Lean 4.37.1 kernel (zero Mathlib, zero unproven assumptions, purely kernel-checked).

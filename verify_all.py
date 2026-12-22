@@ -10,7 +10,7 @@ Uses exact arbitrary-precision rational arithmetic (`fractions.Fraction`) for EV
   4. WR #3B: <4x4x4:48> Rational 1-Parameter Walsh-Hadamard Stability Family (a=5/6, a=15/16, a=29/35; strictly beats both arXiv:2603.18699 and Dec 18 PLinOpt accurate_261 on BOTH gamma_{inf,2} and gamma_{2,2})
   5. Theorem 4: Symbolic Q[t, t^-1] 2-Adic Obstruction across Li-Wang-Hu (arXiv:2607.15069) curve s(t)
                 (all 4,096 Brent equations == 0 in Q[t, t^-1], all 64 K_{8,8} invariants === 1/4)
-  6. Theorem 5: <3x3x3:23> Exact GL_9(Z) Certificates (i12w219c23ci 51+5=56 per arXiv:2611.12907, new Pareto 52+3=55, std 55=14+14+27)
+  6. Theorem 5: <3x3x3:23> Exact GL_9(Z) Certificates (independent cert of Stapleton-Perminov/Sidebottom i12w219c23ci 51+5=56, single-shear Pareto 52+3=55, std 55=14+14+27)
                 including 729/729 Brent identities, unimodularity det=+-1, and non-commutative 2x2 block matrix tests.
 """
 

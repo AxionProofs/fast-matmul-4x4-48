@@ -1,5 +1,5 @@
 /-
-  WR3_Stability.lean — Formal Certificates for World Records #3A (Half-Int 265 Ops) & #3B (Rational WH Family)
+  WR3_Stability.lean — Formal Certificates for Walsh-Hadamard Equilibration (265-op Half-Int & Rational Family)
   ============================================================================================================
   Generated reproducibly from:
     - `certs/cert_4x4_48_stab_halfint_265ops.json` (WR #3A, a = 1)

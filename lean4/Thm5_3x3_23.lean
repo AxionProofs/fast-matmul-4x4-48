@@ -2,7 +2,7 @@
   Thm5_3x3_23.lean — Formal Proof of Theorem 5 (Exact <3x3x3:23> Certificates over {-1,0,1})
   ============================================================================================
   Generated reproducibly from:
-    - `certs/cert_3x3_23_alt51_i12w219c23ci.json` (i12 class i12w219c23ci per arXiv:2611.12907: 51 inner + 5 conv = 56)
+    - `certs/cert_3x3_23_alt51_i12w219c23ci.json` (independent zero-Mathlib cert for Stapleton-Perminov/Sidebottom i12w219c23ci: 51 inner + 5 conv = 56)
     - `certs/cert_3x3_23_alt52_conv3_total55.json` (Pareto-optimal: 52 inner + 3 conv = 55)
     - `certs/cert_3x3_23_std55_14_14_27.json` (standard basis: 14 + 14 + 27 = 55)
   Pure Lean 4.37.1 kernel (zero Mathlib, zero unproven assumptions, purely kernel-checked).

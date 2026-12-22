@@ -37,9 +37,9 @@
 \newcommand{\GL}{\mathrm{GL}}
 \newcommand{\Iso}{\mathcal{I}}
 
-\title{\bfseries Practical World-Record $\FMM{4}{4}{4}{48}$ Fast Matrix Multiplication:\\
-Lower Constants, Exact Walsh--Hadamard Stability Equilibration,\\
-2-Adic Obstructions, Drop-In AVX2/FMA Kernels, and Lean~4 Certificates}
+\title{\bfseries Improved Alternative-Basis Circuits, Exact Walsh--Hadamard Stability Equilibration,\\
+and 2-Adic Obstructions for $\FMM{4}{4}{4}{48}$ Matrix Multiplication\\
+(with Standalone Lean~4 Certificates)}
 
 \author{Kias Henry\\
 \small Independent Mathematical \& Systems Research}
@@ -49,19 +49,19 @@ Lower Constants, Exact Walsh--Hadamard Stability Equilibration,\\
 \maketitle
 
 \begin{abstract}
-Following the 2025--2026 discovery of rational rank-$48$ algorithms for multiplying $4\times 4$ matrices (exponent $\log_4 48 = 2 + \log_4 3 \approx 2.79248 < \log_2 7 \approx 2.80735$), making $\FMM{4}{4}{4}{48}$ genuinely competitive inside compilers, BLAS libraries, and floating-point hardware hinges on three bottlenecks: the leading arithmetic constant~$\lambda$, lower-order basis-conversion overhead, and floating-point error growth~$\gamma_{p,q}$. We break three live 2026 benchmarks for $\FMM{4}{4}{4}{48}$, prove two exact 2-adic obstructions, provide a reproducible $\GL_9(\Z)$ optimality verifier and a new $52{+}3{=}55$ Pareto point for $\FMM{3}{3}{3}{23}$, and ship a drop-in single-header C11/C++20 AVX2/FMA implementation with standalone zero-dependency Lean~4.37.1 certificates:
+Following the 2025--2026 discovery of rational rank-$48$ algorithms for multiplying $4\times 4$ matrices (exponent $\log_4 48 = 2 + \log_4 3 \approx 2.79248 < \log_2 7 \approx 2.80735$), refining $\FMM{4}{4}{4}{48}$ bilinear decompositions centers on three arithmetic and numerical metrics: the leading addition constant~$\lambda$, lower-order basis-conversion overhead, and floating-point error growth~$\gamma_{p,q}$. We present verified arithmetic and stability refinements for $\FMM{4}{4}{4}{48}$, prove exact 2-adic obstructions, provide independent Lean~4 and $\GL_9(\Z)$ certificates alongside a $52{+}3{=}55$ tradeoff for $\FMM{3}{3}{3}{23}$, and ship a single-header C11/C++20 reference implementation with pluggable OpenBLAS leaf support and standalone zero-dependency Lean~4.37.1 proofs:
 \begin{enumerate}
-  \item \textbf{Square Alternative-Basis Constant \& Lower-Order Double Record ($d=16$, pure $\Z[1/2]$):} We reduce the residual straight-line program (SLP) from $173$ operations (Dumas et~al., Sept.\ 2026) and $169$ operations (Dec.\ 2026 \texttt{PLinOpt} \texttt{203-16ALT}) to \textbf{$168$ purely integer additions/subtractions} ($44+44+80$, entries strictly in $\{-2,-1,0,1,2\}$, zero scalings, zero unary negations) while simultaneously compressing the basis conversions from $109$ (Sept.\ 2026) and $43$ (Dec.\ 2026 \texttt{PLinOpt}) down to \textbf{$38$ operations} ($14+14+10$, $34$ additions $+$ $4$ halvings, unimodular output decoder $\det(P_{\mathrm{16cob}}) = -1 \in \GL_{16}(\Z)$). This lowers the leading constant from $\frac{205}{32} = 6.40625$ and $\frac{201}{32} = 6.28125$ to \textbf{$\frac{25}{4} = 6.25000$}, strictly dominating \emph{both} prior records at \emph{every} matrix size $n = 4^k$ ($k \ge 1$) and saving $4.13\times 10^8$ scalar operations over Dec.\ 2026 \texttt{PLinOpt} ($2.36\times 10^9$ over Sept.\ 2026) at $n=4096$.
-  \item \textbf{Rectangular Lower-Order Record at Sharp $\lambda = \frac{17}{3}$ ($d=(18,18,32)$):} Matching the sharp rectangular leading constant $\frac{17}{3} \approx 5.6667$ with strictly $\{-1,0,1\}$ residua ($40+40+32=112$ pure additions), we compress the input encoding dimension from $24$ to $18$, reducing conversion operations from $141$ to \textbf{$115$} ($26+26+63$) and lowering the input conversion exponent from $n^{\log_4 24} \approx n^{2.2925}$ to \textbf{$n^{\log_4 18} \approx n^{2.0850}$}, achieving strictly fewer total operations than $d=(24,24,32)$ for all $n=4^k$ ($k\ge 1$) and strictly dominating Dec.\ 2026 \texttt{PLinOpt} \texttt{203-24ALT} ($122+144$).
-  \item \textbf{Walsh--Hadamard Stability Equilibration \& Half-Integer Dominance:} On the cyclic $RPL$ permutation of the Dumas--Pernet--Sedoglavic accurate scheme (July 2026: $\log_4 \gamma_{\infty,2}=2.33496$, $\log_4 \gamma_{2,2}=3.25559$, $284$ ops), we prove a closed-form one-parameter De~Groote family $X(a)=H_{\mathrm{sym}}\operatorname{diag}(a,1,a,1)$ whose $16$ output growth rows factor exactly into $4(2+\sqrt{2})\frac{\sqrt{a^2+1}}{a}$ and $2(4+3\sqrt{2})\sqrt{a^2+1}$. At $a=1$, diagonal half-integer balancing yields a strictly $\{-1,-\frac{1}{2},0,\frac{1}{2},1\}$ algorithm with \textbf{$265$ operations} ($-19$ ops vs.\ $284$, zero unary negations, zero $/4$ or $*2$), $\gamma_{\infty,2}=4(3+2\sqrt{2})\approx 23.31371$ ($\log_4=\mathbf{2.27155}$), $\gamma_{2,2}\approx 85.62936$ ($\log_4=\mathbf{3.21002}$, strictly below both $3.25559$ and Dec.\ 2026 \texttt{PLinOpt} \texttt{accurate\_261}'s quarter-integer $3.25000$), and global minimum $\gamma_2 = 64(1+\sqrt{2})$ preserved. At $a^* = 2(\sqrt{2}-1)$ (realized cleanly at $a=\frac{29}{35}, \frac{5}{6}, \frac{15}{16}$), our rational family strictly beats \emph{both}~\cite{dumas2026accurate} and Dec.\ 2026 \texttt{PLinOpt} \texttt{accurate\_261} ($\log_4\gamma_{\infty,2}=2.25000$, $\log_4\gamma_{2,2}=3.25000$) on \emph{both} stability exponents simultaneously, lowering $\log_4 \gamma_{\infty,2}$ to \textbf{$2.21002$} ($2.21007$ at $a=\frac{29}{35}$, $2.21176$ at $a=\frac{5}{6}$) and $\log_4 \gamma_{2,2}$ to \textbf{$3.20685$} ($3.20717$ at $a=\frac{15}{16}$).
-  \item \textbf{Exact 2-Adic Obstruction on the Li--Wang--Hu Curve:} We prove symbolically over $\Q[t,t^{-1}]$ that all $64$ bipartite $K_{8,8}$ two-layer $\Iso(4,4,4|48)$-invariants equal $\frac{1}{4}\notin \Z_{(2)}$ identically on the entire curve $s(t)$ of Li--Wang--Hu (July 2026), settling their $\Z$-equivalence question negatively on $s(t)$ while identifying the $4$-dimensional normal escape directions on the $10$-D DPS25 moduli space and certifying exact $\F_2 \to \Z/4\Z$ Hensel obstructions on all four published $\FMM{4}{4}{4}{47}$ mod-$2$ schemes.
-  \item \textbf{$\FMM{3}{3}{3}{23}$ $\GL_9(\Z)$ Optimality Verifier \& New $52+3=55$ Pareto Point:} Complementing Sidebottom's complete HKS sweep identifying all four \texttt{i12} $51$-addition classes~\cite{sidebottom2026alt51} and Stapleton--Perminov's \texttt{i19} construction~\cite{stapleton2026alt51}, we ship a standalone zero-Mathlib Lean~4.37.1 certificate for \texttt{i12w219c23ci} ($51+5=56$), bundle a reproducible C11/OpenMP exhaustive $\GL_9(\Z)$ optimality verifier confirming $51$ is globally optimal over all $9$-row unimodular bases on \texttt{i12w219c23ci}, and introduce a unimodular single-shear Pareto point ($52$ inner $+$ $3$ conversion $= 55$ single-level total).
-  \item \textbf{Real Silicon AVX2/FMA Verification:} Our tile-strip-mined C11/AVX2 header achieves bit-for-bit $0$ error on integer matrices up to $n=64$, $53.5\times$--$55.1\times$ lower IEEE-754 \texttt{float32} max-entry error than \texttt{can\_204} averaged over $20$ trials at recursion depth $4$ (outperforming \texttt{acc2335} as well), $1.99\times$ single-threaded \texttt{float32} speedup ($62.1$ effective GFLOPS) at $n=2048$ for \texttt{WR3A\_halfint} ($265$ ops), $1.60\times$ ($44.7$ eff-GFLOPS) at $n=4096$ for pre-encoded \texttt{WR1\_inner168}, and $2.21\times$--$2.70\times$ $8$-thread OpenMP speedups at $n=4096$ ($53.4$ eff-GFLOPS cold \texttt{WR1} $168{+}38$, $65.3$ eff-GFLOPS \texttt{WR3A} with $8.1\times$ higher accuracy than \texttt{can\_204}).
+  \item \textbf{Square Alternative-Basis $\FMM{4}{4}{4}{48}$ ($d=16$, pure $\Z[1/2]$):} We reduce the residual straight-line program (SLP) from $173$ operations (Dumas et~al., Sept.\ 2026) and $169$ operations (Dec.\ 2026 \texttt{PLinOpt} \texttt{203-16ALT}) to \textbf{$168$ purely integer additions/subtractions} ($44+44+80$, entries strictly in $\{-2,-1,0,1,2\}$, zero scalings, zero unary negations) while simultaneously compressing the basis conversions from $109$ (Sept.\ 2026) and $43$ (Dec.\ 2026 \texttt{PLinOpt}) down to \textbf{$38$ operations} ($14+14+10$, $34$ additions $+$ $4$ halvings, unimodular output decoder $\det(P_{\mathrm{16cob}}) = -1 \in \GL_{16}(\Z)$). This lowers the leading constant from $\frac{205}{32} = 6.40625$ and $\frac{201}{32} = 6.28125$ to \textbf{$\frac{25}{4} = 6.25000$}, requiring strictly fewer total scalar operations than \emph{both} prior baselines at \emph{every} matrix order $n = 4^k$ ($k \ge 1$) and saving $4.13\times 10^8$ operations over Dec.\ 2026 \texttt{PLinOpt} ($2.36\times 10^9$ over Sept.\ 2026) at $n=4096$.
+  \item \textbf{Rectangular Lower-Order Improvement at $\lambda = \frac{17}{3}$ ($d=(18,18,32)$):} Matching the rectangular leading constant $\frac{17}{3} \approx 5.6667$ with strictly $\{-1,0,1\}$ residua ($40+40+32=112$ pure additions), we compress the input encoding dimension from $24$ to $18$, reducing conversion operations from $141$ to \textbf{$115$} ($26+26+63$) and lowering the input conversion exponent from $n^{\log_4 24} \approx n^{2.2925}$ to \textbf{$n^{\log_4 18} \approx n^{2.0850}$}, achieving strictly fewer total operations than $d=(24,24,32)$ for all $n=4^k$ ($k\ge 1$) and improving on Dec.\ 2026 \texttt{PLinOpt} \texttt{203-24ALT} ($122+144$).
+  \item \textbf{Walsh--Hadamard Stability Equilibration \& $265$-Op Half-Integer Factorization:} On the cyclic $RPL$ permutation of the Dumas--Pernet--Sedoglavic accurate scheme~\cite{dumas2026accurate} ($\log_4 \gamma_{\infty,2}=2.33496$, $\log_4 \gamma_{2,2}=3.25559$, $284$ ops), we prove a closed-form one-parameter De~Groote family $X(a)=H_{\mathrm{sym}}\operatorname{diag}(a,1,a,1)$ whose $16$ output growth rows factor exactly into $4(2+\sqrt{2})\frac{\sqrt{a^2+1}}{a}$ and $2(4+3\sqrt{2})\sqrt{a^2+1}$. At $a=1$, diagonal balancing yields a strictly $\{-1,-\frac{1}{2},0,\frac{1}{2},1\}$ algorithm with \textbf{$265$ operations} ($-19$ ops vs.\ $284$, zero unary negations, zero $/4$ or $*2$), $\gamma_{\infty,2}=4(3+2\sqrt{2})\approx 23.31371$ ($\log_4=\mathbf{2.27155}$), $\gamma_{2,2}\approx 85.62936$ ($\log_4=\mathbf{3.21002}$), and global minimum $\gamma_2 = 64(1+\sqrt{2})$ preserved (relative to Dec.\ 2026 \texttt{PLinOpt} \texttt{accurate\_261} at $261$ quarter-integer ops, $2.25000/3.25000$, this uses $4$ more ops and slightly higher $\gamma_{\infty,2}$ in exchange for eliminating $/4$ entries and lowering $\gamma_{2,2}$ by $-0.0400$). At rational specializations $a \in \{\frac{29}{35}, \frac{5}{6}, \frac{15}{16}\}$ near $a^* = 2(\sqrt{2}-1)$, our family strictly improves on \emph{both}~\cite{dumas2026accurate} and \texttt{accurate\_261} on \emph{both} exponents simultaneously, lowering $\log_4 \gamma_{\infty,2}$ to \textbf{$2.21007$} ($a=\frac{29}{35}$) and $\log_4 \gamma_{2,2}$ to \textbf{$3.20717$} ($a=\frac{15}{16}$).
+  \item \textbf{Exact 2-Adic Obstruction on the Li--Wang--Hu Curve:} We prove symbolically over $\Q[t,t^{-1}]$ that all $64$ bipartite $K_{8,8}$ two-layer $\Iso(4,4,4|48)$-invariants equal $\frac{1}{4}\notin \Z_{(2)}$ identically on the entire curve $s(t)$ of Li--Wang--Hu~\cite{li2026substitution}, settling their $\Z$-equivalence question negatively on $s(t)$ while identifying the $4$-dimensional normal escape directions on the $10$-D DPS25 moduli space and certifying exact $\F_2 \to \Z/4\Z$ Hensel obstructions on all four published $\FMM{4}{4}{4}{47}$ mod-$2$ schemes.
+  \item \textbf{Independent $\FMM{3}{3}{3}{23}$ Certificates \& $52{+}3{=}55$ Single-Shear Tradeoff:} For the known $51$-addition de~Groote class \texttt{i12w219c23ci} of Stapleton--Perminov~\cite{stapleton2026alt51} and Sidebottom~\cite{sidebottom2026alt51} (which already proved $51$ optimal across all four \texttt{i12} HKS classes in Lean~4/Mathlib), we provide an independent standalone zero-Mathlib Lean~4.37.1 certificate ($51{+}5{=}56$), a reproducible C11/OpenMP exhaustive $9$-row unimodular $\GL_9(\Z)$ verifier, and a single-shear Pareto tradeoff ($52$ inner $+$ $3$ conversion $= 55$ single-level total).
+  \item \textbf{Reference C11/C++20 Implementation \& Honest OpenBLAS Evaluation:} Our single-header library supports pluggable CBLAS/OpenBLAS leaf kernels (\texttt{-DFMM\_USE\_CBLAS}) and arbitrary square sizes via dynamic border peeling. Under pure depth-$4$ \texttt{float32} recursion ($n=256$, $20$ trials), the equilibrated schemes reduce max-entry error by $53.5\times$--$55.1\times$ relative to non-equilibrated \texttt{can\_204} (and by $2.4\%$--$5.2\%$ relative to \texttt{acc2335}, while remaining less accurate than $O(n^3)$ schoolbook/OpenBLAS). Benchmarked honestly against single-threaded OpenBLAS~0.3.33, raw OpenBLAS remains faster at $n \le 2048$ (our CBLAS-backed schemes reach up to $0.77\times$ in \texttt{float32} and $0.91\times$ in \texttt{float64} at $n=2048$), confirming that the header is a verification and BLAS-integration reference rather than a drop-in BLAS replacement.
 \end{enumerate}
-All identities, SLP gate replays, recurrences, and the 2-adic obstruction are independently verified in pure-stdlib Python (\texttt{fractions.Fraction}) and machine-checked in standalone zero-dependency Lean~4.37.1 ($8$ modules, $42$ axiom-audited headline theorems, $30{,}859$ kernel-checked Brent equations, \texttt{sorry}-free, zero \texttt{native\_decide}).
+All identities, SLP gate replays, recurrences, and the 2-adic obstruction are independently verified in pure-stdlib Python (\texttt{fractions.Fraction}) and machine-checked in standalone zero-dependency Lean~4.37.1 ($8$ modules, $42$ axiom-audited headline theorems, $30{,}859$ kernel-checked Brent equations, \texttt{sorry}-free, zero \texttt{native\_decide}, built from scratch in GitHub Actions CI).
 \end{abstract}
 
-\section{Introduction and Summary of Verified Records}
+\section{Introduction and Summary of Verified Results}
 \label{sec:intro}
 
 Fast matrix multiplication algorithms $\FMM{m}{k}{n}{r}$ express the product $C = AB$ of an $m\times k$ matrix by a $k\times n$ matrix via $r$ bilinear products and three linear maps $(L, R, P)$:
@@ -74,7 +74,7 @@ valid over any associative (possibly non-commutative) $\mathbb{K}$-algebra when 
   \item \textbf{Arithmetic constants:} Dumas, Pernet, Sedoglavic, Stapleton, and Tichavsk\'y~\cite{dumas2026practice} (\texttt{arXiv:2609.12027}) reduced standard-basis operations to $204$ ($\lambda = 7.375$), square $d=16$ alternative-basis residual operations to $173$ with $109$ conversion ops ($\lambda = 6.40625$), and mixed rectangular $d=(24,24,32)$ to $\lambda = \frac{17}{3} \approx 5.6667$ with $141$ conversion ops. Subsequent Oct.--Dec.\ 2026 \texttt{PLinOpt} repository updates~\cite{plinopt2026} (commit \texttt{71b73568}, Dec.\ 18, 2026) pushed standard-basis ops to $201$ (\texttt{4x4x4\_48\_201}, Sidebottom \& Dumas) and square $d=16$ alternative-basis ops to $169$ residual $+$ $43$ conversion ($\lambda = \frac{201}{32} = 6.28125$, \texttt{203-16ALT/16CoB}, Dumas, Nov.\ 24, 2026).
   \item \textbf{Numerical stability:} Dumas, Pernet, and Sedoglavic~\cite{dumas2026accurate} (\texttt{arXiv:2603.18699}) minimized the growth factor $\gamma_2$ on the DPS25 de~Groote orbit to $64(1+\sqrt{2}) \approx 154.51$, obtaining $\gamma_{\infty,2} = 18\sqrt{2} \approx 25.45584$ ($\log_4 \gamma_{\infty,2} = 2.33496$), $\gamma_{2,2} \approx 91.21403$ ($\log_4 \gamma_{2,2} = 3.25559$), and a $284$-operation SLP ($\lambda = 9.875$). In Nov.--Dec.\ 2026, \texttt{PLinOpt}~\cite{plinopt2026} added a quarter-integer ($\Z[1/2]$ with $\pm\frac{1}{4}, \pm\frac{3}{4}$) scheme \texttt{accurate\_261} attaining $261$ ops with $\gamma_{\infty,2} = 16\sqrt{2}$ ($\log_4 = 2.25000$) and $\gamma_{2,2} = 64\sqrt{2}$ ($\log_4 = 3.25000$).
   \item \textbf{Moduli and integrality:} Moran, Schwartz, and Yuan~\cite{moran2026issac} proved that the single DPS25 orbit contains no $\Z$-valued scheme; Li, Wang, and Hu~\cite{li2026substitution} (\texttt{arXiv:2607.15069}) constructed an explicit $1$-parameter rational curve $s(t) \subset V(4,4,4|48)$ inside a $10$-dimensional moduli space and posed the existence of a pure-$\Z$ decomposition in $V(4,4,4|48)$ as an open problem.
-  \item \textbf{Rank-$23$ $3\times 3$ addition frontier:} Tomar, Rousseau, and Rudich~\cite{tomar2026optimal} (\texttt{arXiv:2612.19539}) formally proved $\operatorname{rank}_{\F_2}\langle 3,3,3\rangle = \operatorname{rank}_{\Z}\langle 3,3,3\rangle = 23$ in Lean~4 (while $\operatorname{rank}_{\Q}\langle 3,3,3\rangle \in [19,23]$ remains open) and established a computer-search lower bound of $50$ additions for standard-basis shared-sum schemes; the best known schemes use $55$ standard-basis additions~\cite{karunaratne2026additions,sidebottom2026additions} and $51$ square alternative-basis additions---first demonstrated on class \texttt{i19} by Stapleton and Perminov~\cite{stapleton2026alt51} ($51+5=56$, improving Nielsen's $52$~\cite{nielsen2026alt52}) and exhaustively swept across the full Heule--Kauers--Seidl database by Sidebottom~\cite{sidebottom2026alt51} (identifying all four \texttt{i12} $51$-addition classes, machine-checked in Lean~4/Mathlib).
+  \item \textbf{Rank-$23$ $3\times 3$ addition frontier:} Tomar, Rousseau, and Rudich~\cite{tomar2026optimal} (\texttt{arXiv:2612.19539}) formally proved $\operatorname{rank}_{\F_2}\langle 3,3,3\rangle = \operatorname{rank}_{\Z}\langle 3,3,3\rangle = 23$ in Lean~4 (while $\operatorname{rank}_{\Q}\langle 3,3,3\rangle \in [19,23]$ remains open) and established a computer-search lower bound of $50$ additions for standard-basis shared-sum schemes; the best known schemes use $55$ standard-basis additions~\cite{karunaratne2026additions,sidebottom2026additions} and $51$ square alternative-basis additions---first demonstrated by Stapleton and Perminov~\cite{stapleton2026alt51} ($51+5=56$, improving Nielsen's $52$~\cite{nielsen2026alt52}) and exhaustively swept across the full Heule--Kauers--Seidl database by Sidebottom~\cite{sidebottom2026alt51} (identifying Stapleton--Perminov's scheme as class \texttt{i12w219c23ci-008} among exactly four \texttt{i12} $51$-addition classes, machine-checked in Lean~4/Mathlib).
 \end{itemize}
 
 \paragraph{Strict operation-counting convention.}
@@ -102,14 +102,14 @@ $\FMM{3}{3}{3}{23}$ Alt-Basis Pareto & $51{+}5{=}56$~\cite{stapleton2026alt51,si
 
 Table~\ref{tab:master_summary} summarizes our verified achievements. Every certificate is archived in machine-readable JSON, independently checked by a zero-dependency pure-Python \texttt{fractions.Fraction} verifier (\texttt{verify\_all.py}), and formally certified in standalone Lean~4.37.1 (\S\ref{sec:verification}).
 
-\section{WR \#1: 168-Res $+$ 38-Conv Square Alternative-Basis $\FMM{4}{4}{4}{48}$ ($\lambda = \frac{25}{4}$)}
+\section{Square Alternative-Basis $\FMM{4}{4}{4}{48}$: $168$ Residual $+$ $38$ Conversion Ops ($\lambda = \frac{25}{4}$)}
 \label{sec:wr1}
 
 In the Karstadt--Schwartz alternative-basis framework~\cite{karstadt2017,beniamini2019}, one factors $L = L_{\mathrm{alt}} L_{\mathrm{cob}}$, $R = R_{\mathrm{alt}} R_{\mathrm{cob}}$, and $P = P_{\mathrm{cob}} P_{\mathrm{alt}}$ with invertible $16\times 16$ change-of-basis matrices $L_{\mathrm{cob}}, R_{\mathrm{cob}}, P_{\mathrm{cob}}$. Global tensor-power transforms $L_{\mathrm{cob}}^{\otimes k}$, $R_{\mathrm{cob}}^{\otimes k}$, and $P_{\mathrm{cob}}^{\otimes k}$ are applied once outside the $k$-level recursion, costing $O(n^2 \log n)$, while each recursive call executes only the residual maps $(L_{\mathrm{alt}}, R_{\mathrm{alt}}, P_{\mathrm{alt}})$.
 
-Starting from the canonical $\FMM{4}{4}{4}{48}$ tensor \texttt{can\_204}~\cite{dumas2026practice}, Dumas et~al.\ initially achieved $173$ residual operations ($44 + 44 + 85$, including $2$ scaling gates) and $109$ conversion operations ($41+41+27$), giving $\lambda = \frac{205}{32} = 6.40625$. In November~2026, \texttt{PLinOpt}~\cite{plinopt2026} (\texttt{4x4x4\_48\_203-16ALT/16CoB}, commit \texttt{71b73568}) substantially lowered both counts to $169$ pure-integer residual operations ($44+44+81$, entries in $\{-3,\dots,2\}$) and $43$ conversion operations ($16+16+11$), giving $\lambda = \frac{201}{32} = 6.28125$. Our v1 preprint lowered the residual count to $168$ ($\lambda = \frac{25}{4}$) with $108$ conversion operations; in v2, a Pareto joint $(\text{ops}, \mathrm{nnz}(B))$ $\GL_{16}(\Z)$ basis-and-SLP search simultaneously improves \emph{both} residual and conversion counts below Dec.\ 2026 \texttt{PLinOpt}.
+Starting from the canonical $\FMM{4}{4}{4}{48}$ tensor \texttt{can\_204}~\cite{dumas2026practice}, Dumas et~al.\ initially achieved $173$ residual operations ($44 + 44 + 85$, including $2$ scaling gates) and $109$ conversion operations ($41+41+27$), giving $\lambda = \frac{205}{32} = 6.40625$. In November~2026, \texttt{PLinOpt}~\cite{plinopt2026} (\texttt{4x4x4\_48\_203-16ALT/16CoB}, commit \texttt{71b73568}) substantially lowered both counts to $169$ pure-integer residual operations ($44+44+81$, entries in $\{-3,\dots,2\}$) and $43$ conversion operations ($16+16+11$), giving $\lambda = \frac{201}{32} = 6.28125$. Our v1 preprint lowered the residual count to $168$ ($\lambda = \frac{25}{4}$) with $108$ conversion operations; in v2/v3, a Pareto joint $(\text{ops}, \mathrm{nnz}(B))$ $\GL_{16}(\Z)$ basis-and-SLP search simultaneously improves \emph{both} residual and conversion counts below Dec.\ 2026 \texttt{PLinOpt}.
 
-\begin{theorem}[Square Alternative-Basis Double Record for $\FMM{4}{4}{4}{48}$]
+\begin{theorem}[Square Alternative-Basis $168{+}38$ Factorization for $\FMM{4}{4}{4}{48}$]
 \label{thm:wr1}
 There exists an exact $\Z[1/2]$ factorization $L = L_{\mathrm{16alt}}L_{\mathrm{16cob}}$, $R = R_{\mathrm{16alt}}R_{\mathrm{16cob}}$, $P = P_{\mathrm{16cob}}P_{\mathrm{16alt}}$ of $\FMM{4}{4}{4}{48}$ with $\det(L_{\mathrm{16cob}}) = \frac{1}{4}$, $\det(R_{\mathrm{16cob}}) = \frac{1}{4}$, and unimodular $\det(P_{\mathrm{16cob}}) = -1 \in \GL_{16}(\Z)$, such that:
 \begin{enumerate}
@@ -132,7 +132,7 @@ Starting from the sparse $10$-unit-row basis structure of \texttt{203-16CoB}, ou
 For $c_{\mathrm{conv}}$ conversion ops per $4\times 4$ block, the global $k$-level tensor conversion costs $c_{\mathrm{conv}} k \cdot 16^{k-1} = \frac{c_{\mathrm{conv}}}{16} n^2 \log_4 n = \frac{c_{\mathrm{conv}}}{32} n^2 \log_2 n$ at $n = 4^k$. Equation~(17) of~\cite{dumas2026practice} prints $\frac{109}{16} n^2\log_2 n$ (omitting the $\log_4 n = \frac{1}{2}\log_2 n$ factor); Table~\ref{tab:exact_recurrences} compares exact recurrences $K_k + c_{\mathrm{conv}} k 16^{k-1}$ for both algorithms on equal footing.
 \end{remark}
 
-\section{WR \#2: Lower-Order Dominance at Sharp $\lambda = \frac{17}{3}$ via $d=(18,18,32)$}
+\section{Rectangular Lower-Order Improvement at $\lambda = \frac{17}{3}$ via $d=(18,18,32)$}
 \label{sec:wr2}
 
 Allowing redundant rectangular encoders $L_{\mathrm{cob}} \in \mathbb{K}^{d_L \times 16}$, $R_{\mathrm{cob}} \in \mathbb{K}^{d_R \times 16}$ and decoder $P_{\mathrm{cob}} \in \mathbb{K}^{16 \times d_P}$ with $16 \le d_L, d_R, d_P < 48$ generalizes the leading constant to
@@ -144,7 +144,7 @@ Dumas et~al.~\cite{dumas2026practice} achieved $\lambda = 1 + \frac{32}{24} + \f
 
 By joint basis-and-SLP optimization over $\Q^{16}$ across $d \in \{16,\dots,32\}$ (exceeding $4.5\times 10^5$ verified moves), we observed a razor-sharp $\frac{4}{3}$ ratio floor on $L$ and $R$---explained structurally by the fact that $L$ and $R$ on the DPS25 orbit possess $0$ collinear pairs, $0$ rank-$2$ row triples over $\Q$, and maximum single-helper spanning-forest gain $4$ over all projective dyadic helpers---and found that this exact $\frac{4}{3}$ ratio is already attained at \textbf{$d_L = d_R = 18$} with $40$ pure $\{-1,0,1\}$ residual additions ($\frac{40}{48-18} = \frac{4}{3}$).
 
-\begin{theorem}[Rectangular Lower-Order Record at $\lambda = \frac{17}{3}$]
+\begin{theorem}[Rectangular $d=(18,18,32)$ Factorization at $\lambda = \frac{17}{3}$]
 \label{thm:wr2}
 There exists an exact $\Z[1/2]$ rectangular factorization of $\FMM{4}{4}{4}{48}$ with inner dimensions $d = (18, 18, 32)$ such that:
 \begin{enumerate}
@@ -161,14 +161,14 @@ There exists an exact $\Z[1/2]$ rectangular factorization of $\FMM{4}{4}{4}{48}$
 
 \begin{table}[t]
 \centering
-\caption{Exact total scalar arithmetic operations $F(n)$ at $n=4^k$ (including global conversions and $48^k$ products) for WR~\#1 ($168{+}38$) vs.\ Dec.\ 2026 \texttt{PLinOpt} ($169{+}43$)~\cite{plinopt2026} and Sept.\ 2026 ($173{+}109$)~\cite{dumas2026practice}, and for WR~\#2 vs.\ \cite{dumas2026practice} ($d=(24,24,32)$).}
+\caption{Exact total scalar arithmetic operations $F(n)$ at $n=4^k$ (including global conversions and $48^k$ products) for our square $d=16$ scheme ($168{+}38$) vs.\ Dec.\ 2026 \texttt{PLinOpt} ($169{+}43$)~\cite{plinopt2026} and Sept.\ 2026 ($173{+}109$)~\cite{dumas2026practice}, and for our rectangular $d=(18,18,32)$ scheme vs.\ \cite{dumas2026practice} ($d=(24,24,32)$).}
 \label{tab:exact_recurrences}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}rrrrrrrr@{}}
 \toprule
 & \multicolumn{4}{c}{\textbf{Square Alternative Basis ($d=16$)}} & \multicolumn{3}{c}{\textbf{Rectangular ($\lambda = 17/3$)}} \\
 \cmidrule(lr){2-5}\cmidrule(lr){6-8}
-$n=4^k$ & Sept.\ $173{+}109$ & Dec.\ $169{+}43$ & \textbf{WR~\#1 $168{+}38$} & $\Delta$ vs.\ Dec.\ & Prior $(24,24,32)$ & \textbf{WR~\#2 $(18,18,32)$} & $\Delta F(n)$ \\
+$n=4^k$ & Sept.\ $173{+}109$ & Dec.\ $169{+}43$ & \textbf{Ours $168{+}38$} & $\Delta$ vs.\ Dec.\ & Prior $(24,24,32)$ & \textbf{Ours $(18,18,32)$} & $\Delta F(n)$ \\
 \midrule
 $4$    & $330$            & $260$            & $\mathbf{254}$            & $-6$ ($-2.31\%$)         & $285$            & $\mathbf{275}$            & $-10$ ($-3.51\%$) \\
 $16$   & $16{,}864$       & $14{,}496$       & $\mathbf{14{,}272}$       & $-224$ ($-1.55\%$)       & $15{,}616$       & $\mathbf{14{,}936}$       & $-680$ ($-4.35\%$) \\
@@ -183,7 +183,7 @@ $4096$ & $78{,}947{,}287{,}040$ & $77{,}005{,}324{,}288$ & $\mathbf{76{,}592{,}1
 \paragraph{Note on standard-basis $\FMM{4}{4}{4}{48}$.}
 Without basis conversions, \texttt{can\_204}~\cite{dumas2026practice} attains the maximum canonical vector count ($30 = 10+10+10$ at $\mathrm{nnz}=760$ across our $108^3$ De~Groote scan), while Sidebottom and Dumas's Oct.\ 2026 \texttt{4x4x4\_48\_201} in \texttt{PLinOpt}~\cite{plinopt2026} (at $\mathrm{nnz}=696$) achieves $201$ standard-basis operations ($55+57+89$) and \texttt{sparse-nnz616} reaches $\mathrm{nnz}=616$. In our square alternative-basis sweeps across \texttt{203}, \texttt{201}, and \texttt{sparse-nnz616} (which share the DPS25 de~Groote orbit), all three attained the identical residual floor $44+44+80=168$.
 
-\section{WR \#3: Walsh--Hadamard Stability Equilibration and Half-Integer Double Dominance}
+\section{Walsh--Hadamard Stability Equilibration and $265$-Op Half-Integer Scheme}
 \label{sec:wr3}
 
 Following Ballard et~al.~\cite{ballard2016} and Dumas--Pernet--Sedoglavic~\cite{dumas2026accurate}, the floating-point error growth of a recursive $\FMM{m}{m}{m}{r}$ scheme is governed by the output growth vector $v \in \mathbb{R}_{\ge 0}^{m^2}$ with entries
@@ -249,9 +249,9 @@ Therefore:
 \addplot[domain=0.828427:1.10, samples=80, thick, blue!75!black, forget plot] {ln(16.485281374*sqrt(x^2+1))/ln(4)};
 \addlegendentry{Closed form $\mathcal{S}(a)$}
 \addplot[domain=0.65:1.12, dashed, red!75!black, thick] {2.3349625};
-\addlegendentry{Prior WR~\cite{dumas2026accurate} ($2.3350$)}
+\addlegendentry{\texttt{acc2335}~\cite{dumas2026accurate} ($2.3350$)}
 \addplot[only marks, mark=*, mark size=2.4pt, teal!75!black] coordinates {(1.0, 2.271553)};
-\addlegendentry{WR~\#3A $a{=}1$ ($\Z[\frac{1}{2}], 265$ ops)}
+\addlegendentry{Half-int $a{=}1$ ($\Z[\frac{1}{2}], 265$ ops)}
 \addplot[domain=0.65:1.12, dotted, black!70, thick] {2.25};
 \addlegendentry{Dec.\ \texttt{PLinOpt} \texttt{acc261} ($2.2500$)}
 \addplot[only marks, mark=diamond*, mark size=2.8pt, orange!85!black] coordinates {(0.833333, 2.211756) (0.828571, 2.210068) (0.9375, 2.249027)};
@@ -272,11 +272,11 @@ Therefore:
 \addplot[domain=0.66:1.10, samples=120, thick, violet!80!black] {ln(sqrt(8*(186.50966799*(1+1/x^2) + 271.76450199*(1+x^2))))/ln(4)};
 \addlegendentry{Closed form $\mathcal{S}(a)$}
 \addplot[domain=0.65:1.12, dashed, red!75!black, thick] {3.255592};
-\addlegendentry{Prior WR~\cite{dumas2026accurate} ($3.2556$)}
+\addlegendentry{\texttt{acc2335}~\cite{dumas2026accurate} ($3.2556$)}
 \addplot[domain=0.65:1.12, dotted, black!70, thick] {3.25};
 \addlegendentry{Dec.\ \texttt{PLinOpt} \texttt{acc261} ($3.2500$)}
 \addplot[only marks, mark=*, mark size=2.4pt, teal!75!black] coordinates {(1.0, 3.210017)};
-\addlegendentry{WR~\#3A $a{=}1$ ($3.2100$)}
+\addlegendentry{Half-int $a{=}1$ ($3.2100$)}
 \addplot[only marks, mark=square*, mark size=2.4pt, orange!85!black] coordinates {(0.9375, 3.207168) (0.910180, 3.206855)};
 \addlegendentry{$a{=}\frac{15}{16}$ ($3.2072$) \& $a_{2,2}^*$ ($3.2069$)}
 \end{axis}
@@ -324,34 +324,35 @@ Consequently, \textbf{no point $s(t)$ ($t \in \C^\times$) on the Li--Wang--Hu cu
 \paragraph{10-D moduli escape anatomy \& $\F_2 \to \Z/4\Z$ Hensel obstructions.}
 Why was $s(t)$ trapped at $1/4$? Computing the exact $64 \times 10$ gradient of the $K_{8,8}$ invariants along the $10$-D normal moduli at DPS25 reveals exact rank $4/10$, and $s(t)$ lies strictly inside the $6$-D kernel. Along the $4$ active moduli directions on $V(4,4,4|48)$ ($\|r_{\mathrm{Brent}}\| = 1.3\times 10^{-14}$), the $16$ rank-$(2,2,2)$ layers deform to rank $(4,4,4)$ and all $64$ invariants smoothly escape $1/4$ across $[0,1]$---confirming zero constant non-integer invariants on the full $10$-D component---but $232$ total $2$-layer invariants simultaneously vary (Jacobian rank $8/10$), creating a deep coupled locking basin around DPS25. Independently, from the characteristic-$2$ side, an $\F_2$ scheme $s^{(0)}$ lifts to $\Z/4\Z$ (with arbitrary integer coefficients) iff the linear system $J_{\F_2}(s^{(0)}) s^{(1)} \equiv \frac{1}{2}(\mathrm{eval}_{\Z}(s^{(0)}) - \langle 4,4,4\rangle) \pmod{2}$ is consistent over $\F_2$. All four published $\FMM{4}{4}{4}{47}$ mod-$2$ schemes in \texttt{PLinOpt} have identical $\F_2$-Jacobian rank $2117$ ($\mathrm{nullity}=139$), $0$ flippable pairs, and provably \textbf{zero $\Z/4\Z$ lifts} ($22, 52, 33, 109$ exact linear inconsistencies); likewise $0/1{,}604$ derived $\F_2$ rank-$48$ schemes lifted ($\ge 10$ inconsistencies).
 
-\section{Exhaustive $\GL_9(\Z)$ Optimality Verifier and $52+3=55$ Pareto Point for $\FMM{3}{3}{3}{23}$}
+\section{Independent $\GL_9(\Z)$ Certificates and $52+3=55$ Tradeoff for $\FMM{3}{3}{3}{23}$}
 \label{sec:thm5}
 
-For non-commutative $\FMM{3}{3}{3}{23}$ over $\{-1,0,1\}$ (valid over every associative ring), Nielsen~\cite{nielsen2026alt52} achieved $52$ alternative-basis additions, Stapleton and Perminov~\cite{stapleton2026alt51} (\texttt{arXiv:2609.32388}) established the square $\GL_9(\Z)$ alternative-basis record of $51$ inner additions ($+5$ conversion $= 56$ single-level total) on class \texttt{i19}, and Sidebottom~\cite{sidebottom2026alt51} (\texttt{arXiv:2611.12907}) subsequently performed a complete exact sweep of the Heule--Kauers--Seidl (HKS) rank-$23$ database, proving that exactly four HKS classes---all in invariant family \texttt{i12}---attain $51$ inner additions (machine-checked in Lean~4/Mathlib). Meanwhile, the standard-basis record stands at $55$ additions~\cite{karunaratne2026additions,sidebottom2026additions} against a computer lower bound of $50$~\cite{tomar2026optimal}.
+For non-commutative $\FMM{3}{3}{3}{23}$ over $\{-1,0,1\}$ (valid over every associative ring), Nielsen~\cite{nielsen2026alt52} achieved $52$ alternative-basis additions, Stapleton and Perminov~\cite{stapleton2026alt51} (\texttt{arXiv:2609.32388}) established the square $\GL_9(\Z)$ alternative-basis benchmark of $51$ inner additions ($+5$ conversion $= 56$ single-level total), and Sidebottom~\cite{sidebottom2026alt51} (\texttt{arXiv:2611.12907}) subsequently performed a complete exact sweep of the Heule--Kauers--Seidl (HKS) rank-$23$ database, identifying Stapleton--Perminov's scheme as class \texttt{i12w219c23ci-008} and proving that exactly four HKS classes---all in invariant family \texttt{i12}---attain the exact minimum of $51$ inner additions (machine-checked in Lean~4/Mathlib). Meanwhile, the standard-basis minimum known stands at $55$ additions~\cite{karunaratne2026additions,sidebottom2026additions} against a computer-search lower bound of $50$~\cite{tomar2026optimal}.
 
 Using our bundled 64-bit C11/OpenMP exact closure-normal-form \texttt{sidemin} engine (in \texttt{tools/gl9\_verify/}) coupled with an exhaustive coordinate-free $\GL_9(\Z)$ Bareiss unimodular optimizer checking all $9$-row bases ($h \in \{0,1,2\}$) and all exact $8+1$ bases ($h=0$, where the $9$-th basis vector must lie in the finite set $\{\pm t \pm w\}$ for uncovered $t$ and closure element $w$), we provide:
 
-\begin{theorem}[Independent Lean~4 \texttt{i12} $51$-Certificate, Bundled $\GL_9(\Z)$ Exhaustion, and $52+3=55$ Pareto Point]
+\begin{theorem}[Independent Lean~4 \texttt{i12} $51$-Certificate, Bundled $\GL_9(\Z)$ Verifier, and $52+3=55$ Tradeoff]
 \label{thm:3x3}
 All schemes below have coefficients strictly in $\{-1,0,1\}$ (verified on all $729$ Brent identities over $\Z$ in zero-Mathlib Lean~4.37.1 and on $50$ random non-commutative $2\times 2$ block products):
 \begin{enumerate}
-  \item \textbf{Independent zero-Mathlib Lean~4 certificate on \texttt{i12w219c23ci}:} Confirming one of the four \texttt{i12} $51$-addition classes identified by Sidebottom~\cite{sidebottom2026alt51}, we exhibit explicit unimodular $\GL_9(\Z)$ bases ($\det = +1,+1,-1$, $1+1+3=5$ conversion additions) attaining \textbf{$51$ inner additions} ($12+13+26$, single-level total $56$), certified without Mathlib dependencies.
-  \item \textbf{Reproducible C11/OpenMP $\GL_9(\Z)$ optimality verification:} Running the bundled verifier (\texttt{python3 tools/gl9\_verify/verify\_gl9\_optimality.py}) exhaustively checks all $9$-row unimodular bases ($h\le 2$) and all exact $8+1$ bases ($h=0$) on \texttt{i12w219c23ci}, independently confirming that $U_{\min}=12$, $V_{\min}=13$, $W_{\min}=26$ (global $9$-row unimodular optimum $= 51$; $0$ hits at $h\le 1$ on $V$ across $>20{,}700$ $\F_2$-independent $9$-subsets).
-  \item \textbf{Unimodular single-shear Pareto tradeoff ($52+3=55$):} Using just \textbf{one elementary unimodular shear per side} ($\det = +1,+1,+1$, $1+1+1=3$ conversion additions), we achieve \textbf{$52$ inner additions} ($13+13+26$) and \textbf{$55$ single-level total}, strictly beating the $56$ single-level total of $51+5$ schemes while saving $3$ inner additions per recursive level over the $55$-addition standard-basis optimum (also reproduced via a $14+14+27=55$ certificate).
+  \item \textbf{Independent zero-Mathlib Lean~4 certificate for \texttt{i12w219c23ci}:} Independently certifying the known $51$-addition de~Groote class of Stapleton--Perminov~\cite{stapleton2026alt51} and Sidebottom~\cite{sidebottom2026alt51}, we exhibit explicit unimodular $\GL_9(\Z)$ bases ($\det = +1,+1,-1$, $1+1+3=5$ conversion additions) attaining $51$ inner additions ($12+13+26$, single-level total $56$), verified without Mathlib dependencies.
+  \item \textbf{Reproducible C11/OpenMP $9$-row $\GL_9(\Z)$ optimality verification:} Running the bundled verifier (\texttt{python3 tools/gl9\_verify/verify\_gl9\_optimality.py}) exhaustively checks all $9$-row unimodular bases drawn from each factor's distinct rows ($h\le 2$) and all exact $8+1$ bases ($h=0$) on \texttt{i12w219c23ci}, independently reproducing Sidebottom's optimality bound $U_{\min}=12$, $V_{\min}=13$, $W_{\min}=26$ ($9$-row unimodular optimum $= 51$; $0$ hits at $h\le 1$ on $V$ across $20{,}740$ $\F_2$-independent $9$-subsets).
+  \item \textbf{Unimodular single-shear Pareto tradeoff ($52+3=55$):} Using just \textbf{one elementary unimodular shear per side} ($\det = +1,+1,+1$, $1+1+1=3$ conversion additions), we achieve $52$ inner additions ($13+13+26$) and $55$ single-level total, reducing single-level total by $1$ relative to $51+5=56$ while saving $3$ inner additions per recursive level over the $55$-addition standard-basis construction (also certified via a $14+14+27=55$ certificate).
 \end{enumerate}
 \end{theorem}
 
-\section{Drop-In C11/C++20 AVX2/FMA Kernels and Real Silicon Benchmarks}
+\section{Reference C11/C++20 Implementation, Dynamic Peeling, and OpenBLAS Comparison}
 \label{sec:avx2}
 
-To bridge theoretical SLP counts and real compiler/BLAS execution, we code-generated a self-contained single-header C11/C++20 library (\texttt{c\_avx2/fast\_matmul\_4x4\_48.h}) directly from our frozen JSON certificates. Two low-level compiler engineering techniques prove decisive on x86-64 AVX2/FMA hardware:
+To enable reproducible numerical audits and compiler/BLAS integration experiments, we code-generated a self-contained single-header C11/C++20 library (\texttt{c\_avx2/fast\_matmul\_4x4\_48.h}) directly from our frozen JSON certificates. Key engineering features include:
 \begin{itemize}
-  \item \textbf{L1/L2 tile-strip-mined SLP evaluation (\texttt{TILE = 2048} elements):} Naively executing $168$--$265$ block additions over full $q\times q$ submatrices ($q \ge 256$, $\ge 256\,\text{KB}$/block) streams tens of megabytes through DRAM and thrashes L3 cache. Strip-mining every SLP across contiguous tiles of $2048$ elements ($8\,\text{KB}$ in \texttt{float32}, $16\,\text{KB}$ in \texttt{float64}) keeps all intermediate DAG nodes L1/L2-resident and cuts temporary SLP scratch memory by up to $64\times$.
-  \item \textbf{Cache-calibrated base-case crossover \& OpenMP product parallelism:} Leaves invoke a $4\times 16$ (\texttt{float32}) / $4\times 8$ (\texttt{float64}) AVX2+FMA register-blocked, $64\times 64$ cache-blocked microkernel (\texttt{fmm\_gemm\_avx2}), compiled with GCC~16.1.0 (\texttt{-O3 -march=native -mavx2 -mfma -fopenmp}, strict IEEE-754 with \emph{no} \texttt{-ffast-math}) on an Intel Core i5-10210U ($4$ cores / $8$ threads, $32\,\text{KB}$ L1d, $256\,\text{KB}$ L2, $6\,\text{MB}$ L3).
+  \item \textbf{Pluggable CBLAS / OpenBLAS leaf backend:} Compiling with \texttt{-DFMM\_USE\_CBLAS} dispatches all base-case leaf multiplications directly to production \texttt{cblas\_sgemm} / \texttt{cblas\_dgemm} (OpenBLAS or BLIS); without it, the header falls back to a self-contained AVX2/FMA microkernel intended purely for zero-dependency portability (which is $1.5$--$3\times$ slower than OpenBLAS).
+  \item \textbf{Arbitrary square sizes via dynamic border peeling:} Rather than falling back to the base kernel when $4 \nmid n$, all top-level drivers peel $n = 4q + r$ ($r \in \{1,2,3\}$), invoke recursive $\FMM{4}{4}{4}{48}$ on the leading $4q \times 4q$ block, and complete the three $O(rn^2)$ border strips via exact rectangular BLAS calls.
+  \item \textbf{L1/L2 tile-strip-mined SLP evaluation (\texttt{TILE = 2048} elements) and early buffer freeing:} Strip-mining each SLP across contiguous tiles keeps temporary DAG nodes L1/L2-resident, while freeing split input buffers before allocating product subblocks reduces peak scratch memory by $25\%$.
 \end{itemize}
 
-\paragraph{Exact integer validation.}
-At \texttt{cutoff = 1} across $n \in \{4, 16, 64\}$ (recursion depths $1, 2, 3$) on random small integer matrices in $\{-2,\dots,2\}$, \texttt{WR1\_square16} ($168{+}38$), \texttt{WR3A\_halfint} ($265$), \texttt{can\_204}, \texttt{acc2335}, and Strassen--Winograd all achieve exact bit-for-bit \texttt{max\_abs\_err = 0.000e+00} in \texttt{double} precision (and rational \texttt{WR3B\_a56} achieves $\le 2.42\times 10^{-13}$).
+\paragraph{Exact integer validation (power-of-4 and peeled sizes).}
+At \texttt{cutoff = 1} across $n \in \{4, 5, 7, 16, 17, 20, 21, 64, 65\}$ on random small integer matrices in $\{-2,\dots,2\}$, \texttt{sq16\_168+38}, \texttt{halfint\_265}, and \texttt{can\_204} all achieve exact bit-for-bit \texttt{max\_abs\_err = 0.000e+00} in \texttt{double} precision (and rational \texttt{a56} achieves $\le 2.42\times 10^{-13}$), verified in CI under both standalone and \texttt{-DFMM\_USE\_CBLAS} OpenBLAS builds.
 
 \begin{table}[t]
 \centering
@@ -366,51 +367,52 @@ At \texttt{cutoff = 1} across $n \in \{4, 16, 64\}$ (recursion depths $1, 2, 3$)
 \midrule
 Schoolbook AVX2 ($O(n^3)$)       & $1.91\times 10^{-9}$ & $1.81\times 10^{-8}$ & $6.60\times 10^{-10}$ & $1.79\times 10^{-8}$ \\
 \texttt{can\_204}~\cite{dumas2026practice} & $3.22\times 10^{-7}$ & $3.66\times 10^{-6}$ & $4.79\times 10^{-7}$ & $1.44\times 10^{-5}$ \\
-\textbf{WR~\#1 \texttt{square16} ($168{+}38$)} & $2.92\times 10^{-7}$ & $3.43\times 10^{-6}$ & $4.56\times 10^{-7}$ & $1.36\times 10^{-5}$ \\
+\textbf{Ours \texttt{sq16} ($168{+}38$)} & $2.92\times 10^{-7}$ & $3.43\times 10^{-6}$ & $4.56\times 10^{-7}$ & $1.36\times 10^{-5}$ \\
 \texttt{acc2335}~\cite{dumas2026accurate}  & $2.02\times 10^{-8}$ & $2.84\times 10^{-7}$ & $9.17\times 10^{-9}$ & $\mathbf{3.97\times 10^{-7}}$ \\
-\textbf{WR~\#3A \texttt{halfint} ($a{=}1, 265$)} & $2.12\times 10^{-8}$ & $2.89\times 10^{-7}$ & $8.95\times 10^{-9}$ & $4.11\times 10^{-7}$ \\
-\textbf{WR~\#3B \texttt{a56} ($a{=}\frac{5}{6}$)} & $\mathbf{1.90\times 10^{-8}}$ & $\mathbf{2.82\times 10^{-7}}$ & $\mathbf{8.69\times 10^{-9}}$ & $4.08\times 10^{-7}$ \\
+\textbf{Ours \texttt{halfint} ($a{=}1, 265$)} & $2.12\times 10^{-8}$ & $2.89\times 10^{-7}$ & $8.95\times 10^{-9}$ & $4.11\times 10^{-7}$ \\
+\textbf{Ours \texttt{a56} ($a{=}\frac{5}{6}$)} & $\mathbf{1.90\times 10^{-8}}$ & $\mathbf{2.82\times 10^{-7}}$ & $\mathbf{8.69\times 10^{-9}}$ & $4.08\times 10^{-7}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[t]
 \centering
-\caption{Measured wall-clock time, effective throughput ($2n^3/\text{time}$ in GFLOPS), speedup vs.\ cache-blocked AVX2/FMA schoolbook GEMM, and max entry difference $\max|\hat{C}-C_{\mathrm{ref}}|$ on $U[-1,1]$ matrices (or relative max error where marked ``(rel)'') on Intel Core i5-10210U (GCC 16.1.0, \texttt{-O3 -march=native -mavx2 -mfma -fopenmp}).}
+\caption{Honest single-threaded comparison against production OpenBLAS~0.3.33 (\texttt{OPENBLAS\_NUM\_THREADS=1}, \texttt{OMP\_NUM\_THREADS=1}) on Intel Core i5-10210U (GCC 16.1.0, \texttt{-O3 -march=native -mavx2 -mfma -DFMM\_USE\_CBLAS -lopenblas}). All fast algorithms call OpenBLAS itself at the leaves; raw \texttt{OpenBLAS\_1T} is bracketed before and after to guard against thermal drift. Relative errors are against \texttt{float64} OpenBLAS \texttt{dgemm}.}
 \label{tab:wallclock}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}llrrrr@{}}
+\begin{tabular}{@{}llrrrrr@{}}
 \toprule
-\textbf{Mode / Precision} & \textbf{Kernel} & \textbf{Time (ms)} & \textbf{Eff.\ GF} & \textbf{Speedup} & \textbf{Max Err} \\
+\textbf{Regime (1-Thread)} & \textbf{Kernel (+ OpenBLAS leaves)} & \textbf{Time (ms)} & \textbf{Eff.\ GF} & \textbf{vs.\ OpenBLAS} & \textbf{Rel.\ Max Err} & \textbf{Rel.\ Frob Err} \\
 \midrule
-\multirow{5}{*}{1-Thr \texttt{f64}, $n{=}2048$ (cut $512$)}
-  & Schoolbook AVX2 & $1071.9$ & $16.03$  & $1.000\times$ & $0$ \\
-  & Strassen--Winograd & $982.5$ & $17.49$ & $1.091\times$ & $6.35\times 10^{-19}$ (rel) \\
-  & \texttt{can\_204}~\cite{dumas2026practice} & $1165.0$ & $14.75$ & $0.920\times$ & $6.84\times 10^{-19}$ (rel) \\
-  & \textbf{WR~\#1 \texttt{inner168} (pre-enc)} & $1196.0$ & $14.36$ & $0.896\times$ & $6.35\times 10^{-19}$ (rel) \\
-  & \textbf{WR~\#3A \texttt{halfint} ($265$ ops)} & $\mathbf{888.8}$ & $\mathbf{19.33}$ & $\mathbf{1.206\times}$ & $\mathbf{2.29\times 10^{-19}}$ (rel) \\
+\multirow{6}{*}{\texttt{f32}, $n{=}1024$ (cut $256$)}
+  & \textbf{Raw OpenBLAS \texttt{sgemm}} & $\mathbf{22.88}$ & $\mathbf{93.86}$ & $\mathbf{1.000\times}$ & $\mathbf{8.19\times 10^{-11}}$ & $\mathbf{9.25\times 10^{-9}}$ \\
+  & Strassen--Winograd (cut $512$) & $49.72$ & $43.20$ & $0.460\times$ & $1.99\times 10^{-10}$ & $2.38\times 10^{-8}$ \\
+  & \texttt{can\_204}~\cite{dumas2026practice} & $38.78$ & $55.37$ & $0.590\times$ & $6.39\times 10^{-10}$ & $7.13\times 10^{-8}$ \\
+  & Ours \texttt{sq16} (cold $168{+}38$) & $53.24$ & $40.33$ & $0.430\times$ & $5.53\times 10^{-10}$ & $7.12\times 10^{-8}$ \\
+  & Ours \texttt{sq16} (pre-enc $168$) & $39.20$ & $54.79$ & $0.584\times$ & $5.53\times 10^{-10}$ & $7.12\times 10^{-8}$ \\
+  & Ours \texttt{halfint} ($265$ ops) & $79.46$ & $27.03$ & $0.288\times$ & $1.52\times 10^{-10}$ & $2.65\times 10^{-8}$ \\
 \midrule
-\multirow{5}{*}{1-Thr \texttt{f32}, $n{=}2048$ (cut $512$)}
-  & Schoolbook AVX2 & $549.5$ & $31.26$ & $1.000\times$ & $0$ \\
-  & Strassen--Winograd & $819.3$ & $20.97$ & $0.671\times$ & $5.42\times 10^{-4}$ \\
-  & \texttt{can\_204}~\cite{dumas2026practice} & $341.5$ & $50.31$ & $1.609\times$ & $5.04\times 10^{-4}$ \\
-  & \textbf{WR~\#1 \texttt{square16} (cold $168{+}38$)} & $395.8$ & $43.41$ & $1.388\times$ & $5.47\times 10^{-4}$ \\
-  & \textbf{WR~\#3A \texttt{halfint} ($265$ ops)} & $\mathbf{276.7}$ & $\mathbf{62.09}$ & $\mathbf{1.986\times}$ & $\mathbf{1.79\times 10^{-4}}$ \\
+\multirow{6}{*}{\texttt{f32}, $n{=}2048$ (cut $512$)}
+  & \textbf{Raw OpenBLAS \texttt{sgemm}} & $\mathbf{186.27}$ & $\mathbf{92.23}$ & $\mathbf{1.000\times}$ & $\mathbf{2.73\times 10^{-11}}$ & $\mathbf{6.91\times 10^{-9}}$ \\
+  & Strassen--Winograd (cut $1024$) & $286.67$ & $59.93$ & $0.650\times$ & $7.35\times 10^{-11}$ & $1.75\times 10^{-8}$ \\
+  & \texttt{can\_204}~\cite{dumas2026practice} & $317.81$ & $54.06$ & $0.586\times$ & $2.17\times 10^{-10}$ & $5.10\times 10^{-8}$ \\
+  & Ours \texttt{sq16} (cold $168{+}38$) & $284.74$ & $60.33$ & $0.654\times$ & $2.48\times 10^{-10}$ & $5.09\times 10^{-8}$ \\
+  & Ours \texttt{sq16} (pre-enc $168$) & $242.96$ & $70.71$ & $0.767\times$ & $2.48\times 10^{-10}$ & $5.09\times 10^{-8}$ \\
+  & Ours \texttt{halfint} ($265$ ops) & $251.06$ & $68.43$ & $0.742\times$ & $5.85\times 10^{-11}$ & $1.88\times 10^{-8}$ \\
 \midrule
-\multirow{6}{*}{1-Thr \texttt{f32}, $n{=}4096$ (cut $256$)}
-  & Schoolbook AVX2 & $4915.4$ & $27.96$ & $1.000\times$ & $0$ \\
-  & Strassen--Winograd (cut $512$) & $4761.5$ & $28.86$ & $1.032\times$ & $2.08\times 10^{-3}$ \\
-  & \texttt{can\_204}~\cite{dumas2026practice} & $3435.7$ & $40.00$ & $1.431\times$ & $3.54\times 10^{-3}$ \\
-  & \textbf{WR~\#1 \texttt{square16} (cold $168{+}38$)} & $4505.2$ & $30.51$ & $1.091\times$ & $3.53\times 10^{-3}$ \\
-  & \textbf{WR~\#1 \texttt{inner168} (pre-enc)} & $\mathbf{3074.8}$ & $\mathbf{44.70}$ & $\mathbf{1.599\times}$ & $3.53\times 10^{-3}$ \\
-  & \textbf{WR~\#3A \texttt{halfint} ($265$ ops)} & $4822.1$ & $28.50$ & $1.019\times$ & $\mathbf{3.97\times 10^{-4}}$ \\
+\multirow{4}{*}{\texttt{f32}, $n{=}2049$ (peeled $r{=}1$)}
+  & \textbf{Raw OpenBLAS \texttt{sgemm}} & $\mathbf{191.73}$ & $\mathbf{89.74}$ & $\mathbf{1.000\times}$ & $\mathbf{2.71\times 10^{-11}}$ & $\mathbf{6.91\times 10^{-9}}$ \\
+  & \texttt{can\_204}~\cite{dumas2026practice} & $250.58$ & $68.66$ & $0.765\times$ & $2.25\times 10^{-10}$ & $5.08\times 10^{-8}$ \\
+  & Ours \texttt{sq16} (cold $168{+}38$) & $563.63$ & $30.53$ & $0.340\times$ & $2.38\times 10^{-10}$ & $5.07\times 10^{-8}$ \\
+  & Ours \texttt{halfint} ($265$ ops) & $249.95$ & $68.83$ & $0.767\times$ & $5.81\times 10^{-11}$ & $1.88\times 10^{-8}$ \\
 \midrule
-\multirow{5}{*}{8-Thr OMP \texttt{f32}, $n{=}4096$ (cut $256$)}
-  & Schoolbook OMP & $5688.2$ & $24.16$ & $1.000\times$ & $0$ \\
-  & \texttt{can\_204} OMP & $\mathbf{1944.3}$ & $\mathbf{70.69}$ & $\mathbf{2.926\times}$ & $3.94\times 10^{-3}$ \\
-  & \textbf{WR~\#1 \texttt{square16} OMP (cold $168{+}38$)} & $2575.8$ & $53.36$ & $2.208\times$ & $3.99\times 10^{-3}$ \\
-  & \textbf{WR~\#1 \texttt{inner168} OMP (pre-enc)} & $2265.5$ & $60.67$ & $2.511\times$ & $3.99\times 10^{-3}$ \\
-  & \textbf{WR~\#3A \texttt{halfint} ($265$) OMP} & $2103.4$ & $65.34$ & $2.704\times$ & $\mathbf{4.88\times 10^{-4}}$ \\
+\multirow{6}{*}{\texttt{f64}, $n{=}2048$ (cut $512$)}
+  & \textbf{Raw OpenBLAS \texttt{dgemm}} & $\mathbf{423.04}$ & $\mathbf{40.61}$ & $\mathbf{1.000\times}$ & --- & --- \\
+  & Strassen--Winograd (cut $1024$) & $571.79$ & $30.05$ & $0.740\times$ & --- & --- \\
+  & \texttt{can\_204}~\cite{dumas2026practice} & $468.13$ & $36.70$ & $0.904\times$ & --- & --- \\
+  & Ours \texttt{sq16} (cold $168{+}38$) & $594.23$ & $28.91$ & $0.712\times$ & --- & --- \\
+  & Ours \texttt{sq16} (pre-enc $168$) & $472.77$ & $36.34$ & $0.895\times$ & --- & --- \\
+  & Ours \texttt{halfint} ($265$ ops) & $463.42$ & $37.07$ & $0.913\times$ & --- & --- \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -427,18 +429,18 @@ Schoolbook AVX2 ($O(n^3)$)       & $1.91\times 10^{-9}$ & $1.81\times 10^{-8}$ &
   grid=both, grid style={gray!20},
   legend style={font=\tiny, at={(0.5,-0.44)}, anchor=north, legend columns=2, column sep=4pt, inner sep=1.5pt},
   title style={font=\small, yshift=2pt},
-  title={(a) IEEE-754 \texttt{float32} max error}
+  title={(a) Pure-recursion \texttt{float32} max error}
 ]
 \addplot[thick, red!75!black, mark=square*, mark size=1.6pt] coordinates {(1,1.147e-7)(2,2.004e-7)(3,3.218e-7)(4,4.789e-7)};
 \addlegendentry{\texttt{can\_204}~\cite{dumas2026practice}}
 \addplot[thick, orange!80!black, dashed, mark=triangle*, mark size=1.8pt] coordinates {(1,9.961e-8)(2,1.981e-7)(3,2.922e-7)(4,4.560e-7)};
-\addlegendentry{WR~\#1 \texttt{square16} ($168{+}38$)}
+\addlegendentry{Ours \texttt{sq16} ($168{+}38$)}
 \addplot[thick, purple!70!black, mark=o, mark size=1.6pt] coordinates {(1,7.105e-8)(2,4.215e-8)(3,2.019e-8)(4,9.172e-9)};
 \addlegendentry{\texttt{acc2335}~\cite{dumas2026accurate}}
 \addplot[thick, teal!75!black, mark=*, mark size=1.6pt] coordinates {(1,7.274e-8)(2,4.540e-8)(3,2.120e-8)(4,8.949e-9)};
-\addlegendentry{WR~\#3A ($a{=}1, 265$)}
+\addlegendentry{Ours \texttt{halfint} ($a{=}1, 265$)}
 \addplot[thick, blue!75!black, mark=diamond*, mark size=1.9pt] coordinates {(1,6.960e-8)(2,4.104e-8)(3,1.904e-8)(4,8.691e-9)};
-\addlegendentry{WR~\#3B ($a{=}5/6$)}
+\addlegendentry{Ours \texttt{a56} ($a{=}5/6$)}
 \addplot[thick, gray!70!black, dotted, mark=+, mark size=1.6pt] coordinates {(1,1.448e-8)(2,5.287e-9)(3,1.914e-9)(4,6.601e-10)};
 \addlegendentry{Schoolbook AVX2}
 \end{semilogyaxis}
@@ -447,60 +449,60 @@ Schoolbook AVX2 ($O(n^3)$)       & $1.91\times 10^{-9}$ & $1.81\times 10^{-8}$ &
 \begin{tikzpicture}
 \begin{axis}[
   width=0.46\textwidth, height=5.0cm,
-  ybar, bar width=3.8pt,
-  xlabel={Benchmark regime (i5-10210U)},
+  ybar, bar width=4.0pt,
+  xlabel={1-Thread OpenBLAS regime (i5-10210U)},
   ylabel={Effective GFLOPS},
-  symbolic x coords={f64-2k, f32-2k, f32-4k, OMP-2k, OMP-4k},
+  symbolic x coords={f32-1k, f32-2k, f64-1k, f64-2k},
   xtick=data,
   xticklabel style={font=\scriptsize},
-  ymin=0, ymax=85,
+  ymin=0, ymax=105,
   grid=major, grid style={gray!20},
   legend style={font=\tiny, at={(0.5,-0.44)}, anchor=north, legend columns=2, column sep=3pt, inner sep=1.5pt},
   title style={font=\small, yshift=2pt},
-  title={(b) AVX2/FMA throughput}
+  title={(b) Throughput vs.\ OpenBLAS 0.3.33 (1T)}
 ]
-\addplot[fill=gray!55] coordinates {(f64-2k,16.03)(f32-2k,31.26)(f32-4k,27.96)(OMP-2k,62.97)(OMP-4k,24.16)};
-\addlegendentry{Schoolbook AVX2}
-\addplot[fill=red!60] coordinates {(f64-2k,14.75)(f32-2k,50.31)(f32-4k,40.00)(OMP-2k,75.76)(OMP-4k,70.69)};
-\addlegendentry{\texttt{can\_204}~\cite{dumas2026practice}}
-\addplot[fill=blue!35] coordinates {(f64-2k,12.64)(f32-2k,43.41)(f32-4k,30.51)(OMP-2k,59.01)(OMP-4k,53.36)};
-\addlegendentry{WR~\#1 cold \texttt{168+38}}
-\addplot[fill=blue!75] coordinates {(f64-2k,14.36)(f32-2k,27.67)(f32-4k,44.70)(OMP-2k,69.54)(OMP-4k,60.67)};
-\addlegendentry{WR~\#1 pre-enc \texttt{168}}
-\addplot[fill=teal!70] coordinates {(f64-2k,19.33)(f32-2k,62.09)(f32-4k,28.50)(OMP-2k,59.03)(OMP-4k,65.34)};
-\addlegendentry{WR~\#3A \texttt{halfint} ($265$)}
+\addplot[fill=gray!55] coordinates {(f32-1k,93.86)(f32-2k,92.23)(f64-1k,34.05)(f64-2k,40.61)};
+\addlegendentry{Raw OpenBLAS (1T)}
+\addplot[fill=red!60] coordinates {(f32-1k,55.37)(f32-2k,54.06)(f64-1k,26.53)(f64-2k,36.70)};
+\addlegendentry{\texttt{can\_204} + OBLAS}
+\addplot[fill=blue!35] coordinates {(f32-1k,40.33)(f32-2k,60.33)(f64-1k,19.74)(f64-2k,28.91)};
+\addlegendentry{\texttt{sq16} cold + OBLAS}
+\addplot[fill=blue!75] coordinates {(f32-1k,54.79)(f32-2k,70.71)(f64-1k,26.98)(f64-2k,36.34)};
+\addlegendentry{\texttt{sq16} pre-enc + OBLAS}
+\addplot[fill=teal!70] coordinates {(f32-1k,27.03)(f32-2k,68.43)(f64-1k,13.95)(f64-2k,37.07)};
+\addlegendentry{\texttt{halfint} ($265$) + OBLAS}
 \end{axis}
 \end{tikzpicture}
-\caption{(a) Empirical IEEE-754 \texttt{float32} max-entry error under pure recursion ($k=1\dots 4$, $20$ trials at $n=256$): WR~\#3A ($265$ ops) and WR~\#3B ($a=\frac{5}{6}$) cut error by $53.5\times$--$55.1\times$ vs.\ \texttt{can\_204} and outperform \texttt{acc2335} at depth~$4$. (b) Measured AVX2/FMA effective GFLOPS across single-threaded and $8$-thread OpenMP regimes.}
+\caption{(a) Empirical IEEE-754 \texttt{float32} max-entry error under pure recursion ($k=1\dots 4$, $20$ trials at $n=256$): our equilibrated schemes reduce max error by $53.5\times$--$55.1\times$ relative to non-equilibrated \texttt{can\_204} and by $2.4\%$--$5.2\%$ relative to \texttt{acc2335}, while $O(n^3)$ schoolbook remains most accurate. (b) Honest single-threaded effective GFLOPS comparing raw OpenBLAS~0.3.33 against our schemes using OpenBLAS itself at the leaves (\texttt{-DFMM\_USE\_CBLAS}).}
 \label{fig:benchmarks}
 \end{figure}
 
-Tables~\ref{tab:emp_accuracy}--\ref{tab:wallclock} and Figure~\ref{fig:benchmarks} show two clear engineering lessons:
+Tables~\ref{tab:emp_accuracy}--\ref{tab:wallclock} and Figure~\ref{fig:benchmarks} establish two transparent engineering conclusions:
 \begin{enumerate}
-  \item \textbf{\texttt{WR3A\_halfint} ($265$ ops) is the practical drop-in all-rounder:} Without any basis conversion, it leads single-threaded \texttt{float64} ($1.206\times$, $19.33$ eff-GFLOPS at $n=2048$) and single-threaded \texttt{float32} ($1.986\times$, $62.09$ eff-GFLOPS at $n=2048$), hits $2.704\times$ ($65.34$ eff-GFLOPS) in $8$-thread OpenMP at $n=4096$, while delivering \textbf{$8.1\times$--$53.5\times$ smaller entrywise error than \texttt{can\_204}}.
-  \item \textbf{\texttt{WR1\_square16} ($168{+}38$ ops) excels in amortized / pre-encoded workloads and slashes cold conversion cost by $64.8\%$:} Cutting conversions from $108$ to $38$ lifts cold $8$-thread \texttt{WR1\_square16} at $n=4096$ to $53.36$ eff-GFLOPS ($2.208\times$); in pre-encoded / amortized mode, \texttt{WR1\_inner168} achieves the fastest single-threaded $n=4096$ \texttt{float32} throughput overall ($44.70$ eff-GFLOPS, $1.599\times$, $+11.7\%$ over \texttt{can\_204}). We also note transparently that our AVX2 schoolbook baseline is an unpacked $64\times 64$-blocked microkernel (whose $8$-thread throughput drops from $138.7$ GFLOPS at $n=1024$ and $63.0$ at $n=2048$ to $24.2$ at $n=4096$ due to $6\,\text{MB}$ L3 capacity pressure, amplifying the $4\times 4$ recursive cache-blocking benefit on top of the $0.75^k$ multiplication reduction); production BLAS integration (OpenBLAS/BLIS leaf calls) will inherit both the exact $0.75^k$ FMA reduction and our lower SLP constants.
+  \item \textbf{Raw OpenBLAS still leads in wall-clock speed at $n \le 2048$:} Even with OpenBLAS~0.3.33 supplying the leaf microkernels (\texttt{-DFMM\_USE\_CBLAS}), raw single-threaded OpenBLAS leads across all tested regimes ($92.23$ vs.\ $70.71$ eff-GF at $n=2048$ in \texttt{float32}, $0.767\times$; $40.61$ vs.\ $37.07$ eff-GF at $n=2048$ in \texttt{float64}, $0.913\times$), because the $O(n^2)$ block-addition and $48$-subblock memory overhead outweighs the $25\%$ leaf FLOP reduction at these orders (though our \texttt{sq16\_preenc} and \texttt{halfint\_265} both outperform $1$-level Strassen--Winograd at $n=2048$). In standalone mode without CBLAS, OpenBLAS is $1.5$--$3\times$ faster than our fallback kernel.
+  \item \textbf{Empirical accuracy matches the theoretical stability hierarchy:} As expected for fast bilinear algorithms, $O(n^3)$ OpenBLAS remains more accurate in \texttt{float32} ($2.73\times 10^{-11}$ at $n=2048$). Among $\FMM{4}{4}{4}{48}$ algorithms, our equilibrated schemes cut max-entry error by $3.7\times$ relative to \texttt{can\_204} at $1$-level $n=2048$ ($5.85\times 10^{-11}$ vs.\ $2.17\times 10^{-10}$, within $2.1\times$ of raw OpenBLAS) and by $53.5\times$--$55.1\times$ at pure depth~$4$, while improving on \texttt{acc2335}'s depth-$4$ max error by $2.4\%$--$5.2\%$ (with $19$ fewer operations for \texttt{halfint\_265} and $3.4\%$ higher empirical Frobenius error).
 \end{enumerate}
 
 \section{Dual-Kernel Independent Verification (Zero-Float Python \& Lean~4.37.1)}
 \label{sec:verification}
 
-Every mathematical and algorithmic claim in this paper is backed by two completely independent, zero-trust verification layers shipped in the companion archive:
+Every mathematical and algorithmic claim in this paper is backed by two completely independent, zero-trust verification layers shipped in the companion archive and executed automatically in GitHub Actions CI (\texttt{.github/workflows/verify.yml}):
 \begin{enumerate}
-  \item \textbf{Pure-Stdlib Python Exact Verifier (\texttt{verify\_all.py}):} Using only Python~3's standard library \texttt{fractions.Fraction} (zero floating-point arithmetic, zero third-party packages), it independently parses and replays all $15$ $\FMM{4}{4}{4}{48}$ SLPs and all $15$ $\FMM{3}{3}{3}{23}$ circuits, verifies zero explicit unary negations on every $\FMM{4}{4}{4}{48}$ SLP, checks all exact basis factorizations and determinants, certifies all $4{,}096/4{,}096$ Brent equations for WR~\#1, WR~\#2, WR~\#3A, and WR~\#3B ($a\in\{\frac{5}{6},\frac{15}{16},\frac{29}{35}\}$), certifies all $4{,}096/4{,}096$ symbolic $\Q[t,t^{-1}]$ Brent equations and all $64$ $K_{8,8}$ invariants $\equiv \frac{1}{4}$ for Theorem~\ref{thm:lwh_2adic}, certifies exact closed-form recurrences~\eqref{eq:wr1_recurrence} and~\eqref{eq:wr2_recurrence}, and verifies all $729/729$ Brent identities plus $50$ random non-commutative $2\times 2$ block products for all three $\FMM{3}{3}{3}{23}$ certificates.
-  \item \textbf{Standalone Zero-Dependency Lean~4.37.1 Formalization (\texttt{lean4/}):} Built solely against \texttt{leanprover/lean4:v4.37.1} with zero Mathlib dependencies, zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}, zero \texttt{Lean.ofReduceBool}, and zero \texttt{unsafe}/\texttt{partial} declarations across $8$ modules ($19$ Lake build jobs) and \textbf{$42$ headline theorems} audited via \texttt{\#print axioms} in \texttt{FastMatmulWorldRecords.lean} (every theorem depends solely on subsets of standard core axioms \texttt{[propext, Classical.choice, Quot.sound]}):
+  \item \textbf{Pure-Stdlib Python Exact Verifier (\texttt{verify\_all.py}):} Using only Python~3's standard library \texttt{fractions.Fraction} (zero floating-point arithmetic, zero third-party packages), it independently parses and replays all $15$ $\FMM{4}{4}{4}{48}$ SLPs and all $15$ $\FMM{3}{3}{3}{23}$ circuits, verifies zero explicit unary negations on every $\FMM{4}{4}{4}{48}$ SLP, checks all exact basis factorizations and determinants, certifies all $4{,}096/4{,}096$ Brent equations for our square $d=16$, rectangular $d=(18,18,32)$, half-integer $a=1$, and rational $a\in\{\frac{5}{6},\frac{15}{16},\frac{29}{35}\}$ schemes, certifies all $4{,}096/4{,}096$ symbolic $\Q[t,t^{-1}]$ Brent equations and all $64$ $K_{8,8}$ invariants $\equiv \frac{1}{4}$ for Theorem~\ref{thm:lwh_2adic}, certifies exact closed-form recurrences~\eqref{eq:wr1_recurrence} and~\eqref{eq:wr2_recurrence}, and verifies all $729/729$ Brent identities plus $50$ random non-commutative $2\times 2$ block products for all three $\FMM{3}{3}{3}{23}$ certificates.
+  \item \textbf{Standalone Zero-Dependency Lean~4.37.1 Formalization (\texttt{lean4/}, compiled from scratch in CI):} Built solely against \texttt{leanprover/lean4:v4.37.1} with zero Mathlib dependencies, zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}, zero \texttt{Lean.ofReduceBool}, and zero \texttt{unsafe}/\texttt{partial} declarations across $8$ modules ($19$ Lake build jobs) and \textbf{$42$ headline theorems} audited via \texttt{\#print axioms} in \texttt{FastMatmulWorldRecords.lean} (every theorem depends solely on subsets of standard core axioms \texttt{[propext, Classical.choice, Quot.sound]}):
   \begin{itemize}
     \item \texttt{FmmCore.lean}: formally proves balanced base-$B$ polynomial uniqueness (\nolinkurl{polyEval_eq_zero_of_bound}) certifying pure-kernel 2D/3D-Kronecker Big-Int Brent checkers (\nolinkurl{brentCheckScaled_sound}, \nolinkurl{laurentBrentCheckScaled_sound}), proves $\GL_4^3$ and layer-scaling trace invariance (\nolinkurl{trace_prod_deGroote_invariant}) over an arbitrary commutative ring \texttt{CRing R}, proves $1/4 \notin \Z_{(2)}$ (\nolinkurl{not_isZ2_quarter}), and derives the master 2-adic obstruction (\nolinkurl{no_Z2_deGroote_of_quarter_invariant}).
     \item \texttt{WR1\_Square16.lean} \& \texttt{WR2\_Rect18.lean}: kernel-verify exact SLP replay, zero unary negations, exact operation counts ($168{+}38$ with residua strictly in $\{-2,-1,0,1,2\}$, and $112{+}115$ with residua strictly in $\{-1,0,1\}$), exact basis inverses and PLU proof of $\det(P_{\mathrm{16cob}})=-1$, exact factorizations, and all $4{,}096/4{,}096$ Brent equations.
-    \item \texttt{WR3\_Stability.lean}: kernel-verifies strictly half-integer coefficients, exact $265$-op zero-uneg SLP replay, all $4{,}096/4{,}096$ Brent equations for $a \in \{1, \frac{5}{6}, \frac{15}{16}, \frac{29}{35}\}$, exact $\Z[\sqrt{2}]$ row norms and dominance over~\cite{dumas2026accurate} and~\cite{plinopt2026} (\nolinkurl{wr3a_stability_exact_and_beats_2603_18699}), and exact matrix-bound row-growth verification and integer proof of the strict ordering $\gamma_{\infty,2}(\frac{29}{35}) < \gamma_{\infty,2}(\frac{5}{6}) < \gamma_{\infty,2}(\frac{15}{16}) < 16\sqrt{2}\text{ (\texttt{acc261})} < \gamma_{\infty,2}(1) < 18\sqrt{2}\text{ (\texttt{acc2335})}$ (\nolinkurl{wr3b_strict_stability_ordering}).
+    \item \texttt{WR3\_Stability.lean}: kernel-verifies strictly half-integer coefficients, exact $265$-op zero-uneg SLP replay, all $4{,}096/4{,}096$ Brent equations for $a \in \{1, \frac{5}{6}, \frac{15}{16}, \frac{29}{35}\}$, exact $\Z[\sqrt{2}]$ row norms and inequalities against~\cite{dumas2026accurate} and~\cite{plinopt2026} (\nolinkurl{wr3a_stability_exact_and_beats_2603_18699}), and exact matrix-bound row-growth verification and integer proof of the strict ordering $\gamma_{\infty,2}(\frac{29}{35}) < \gamma_{\infty,2}(\frac{5}{6}) < \gamma_{\infty,2}(\frac{15}{16}) < 16\sqrt{2}\text{ (\texttt{acc261})} < \gamma_{\infty,2}(1) < 18\sqrt{2}\text{ (\texttt{acc2335})}$ (\nolinkurl{wr3b_strict_stability_ordering}).
     \item \texttt{Thm4\_LWH2Adic.lean}: kernel-verifies all $4{,}096/4{,}096$ symbolic Brent equations over $\Q[t,t^{-1}]$ across all $7$ Laurent degrees $t^{-3}\dots t^3$, all $64/64$ $K_{8,8}$ invariants $\equiv \frac{1}{4}$ identically in $\Q[t,t^{-1}]$, and proves \nolinkurl{lwh_curve_no_Z2_equivalent} and \nolinkurl{lwh_curve_no_Z_equivalent} (for every $t\in\Q^\times$, no $s(t)$ is $\Iso(4,4,4|48)$-equivalent over $\Q$---under arbitrary $\GL_4(\Q)^3$, layer scalings, $S_{48}$, and all $6$ $S_3$ factor/transpose symmetries---to any $\Z_{(2)}$- or $\Z$-scheme).
-    \item \texttt{Thm5\_3x3\_23.lean} \& \texttt{Recurrences.lean}: kernel-verify all three $\{-1,0,1\}$ $\FMM{3}{3}{3}{23}$ schemes ($51{+}5$ \texttt{i12w219c23ci}, $52{+}3=55$, and $14{+}14{+}27=55$, $3\times 729$ Brent equations, unimodularity, and circuit counts; bringing the kernel-checked total to \textbf{$30{,}859$ exact Brent equations}) plus inductive proofs for all $k\ge 1$ of~\eqref{eq:wr1_recurrence} and~\eqref{eq:wr2_recurrence} and strict dominance over \emph{both} Dec.\ 2026 \texttt{PLinOpt} (\nolinkurl{wr1_strictly_beats_plinopt_dec2026}) and~\cite{dumas2026practice} (\nolinkurl{wr1_strictly_beats_2609_12027}, \nolinkurl{wr2_strictly_beats_2609_12027}).
+    \item \texttt{Thm5\_3x3\_23.lean} \& \texttt{Recurrences.lean}: kernel-verify all three $\{-1,0,1\}$ $\FMM{3}{3}{3}{23}$ schemes (independent zero-Mathlib certificate for $51{+}5$ \texttt{i12w219c23ci}, single-shear $52{+}3=55$, and standard-basis $14{+}14{+}27=55$, $3\times 729$ Brent equations, unimodularity, and circuit counts; bringing the kernel-checked total to \textbf{$30{,}859$ exact Brent equations}) plus inductive proofs for all $k\ge 1$ of~\eqref{eq:wr1_recurrence} and~\eqref{eq:wr2_recurrence} and strict operation-count improvement over \emph{both} Dec.\ 2026 \texttt{PLinOpt} (\nolinkurl{wr1_strictly_beats_plinopt_dec2026}) and~\cite{dumas2026practice} (\nolinkurl{wr1_strictly_beats_2609_12027}, \nolinkurl{wr2_strictly_beats_2609_12027}).
   \end{itemize}
 \end{enumerate}
 
 \section{Conclusion}
-We have improved three live December~2026 benchmarks for practical $\FMM{4}{4}{4}{48}$ matrix multiplication---square alternative-basis constant and conversions ($168{+}38$, $\lambda=6.25$, strictly dominating both~\cite{dumas2026practice} and Dec.\ 2026 \texttt{PLinOpt}~\cite{plinopt2026} at every $n=4^k$), rectangular lower-order complexity at $\lambda=\frac{17}{3}$ ($d=(18,18,32)$, $115$ conv), and numerical stability via exact Walsh--Hadamard equilibration ($265$-op strictly half-integer record at $\log_4\gamma_{2,2}=3.2100$ and rational records down to $2.2101 / 3.2072$ beating \texttt{accurate\_261} on both metrics)---resolved the 2-adic integrality question negatively across the entire Li--Wang--Hu curve $s(t)$, shipped standalone Lean~4 and C11 $\GL_9(\Z)$ verification alongside a $52{+}3=55$ Pareto point for $\FMM{3}{3}{3}{23}$, and demonstrated real AVX2/FMA wall-clock speedups and large floating-point accuracy gains on commodity CPU silicon.
+We have presented verified arithmetic, stability, and obstruction results for $\FMM{4}{4}{4}{48}$ matrix multiplication---lowering square alternative-basis cost to $168{+}38$ ($\lambda=6.25$, strictly below both~\cite{dumas2026practice} and Dec.\ 2026 \texttt{PLinOpt}~\cite{plinopt2026} at every $n=4^k$), reducing rectangular conversion cost at $\lambda=\frac{17}{3}$ to $115$ ops ($d=(18,18,32)$), deriving an exact Walsh--Hadamard stability family ($265$-op strictly half-integer scheme at $\log_4\gamma_{2,2}=3.2100$ and rational points down to $2.2101 / 3.2072$ improving on \texttt{accurate\_261} on both metrics), and proving a symbolic 2-adic obstruction across the entire Li--Wang--Hu curve $s(t)$---alongside independent zero-Mathlib Lean~4 and C11 $\GL_9(\Z)$ certificates and a $52{+}3=55$ tradeoff for $\FMM{3}{3}{3}{23}$. Our honest OpenBLAS-backed C11/C++20 benchmarks confirm both the empirical stability hierarchy and the remaining practical gap against tuned $O(n^3)$ BLAS at moderate matrix sizes ($n \le 2048$).
 
-\begin{thebibliography}{18}
+\begin{thebibliography}{18}\small\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
 \bibitem{brent1970} R.~P.~Brent, \emph{Algorithms for matrix multiplication}, Tech.\ Rep.\ CS-TR-70-157, Stanford University, 1970.
 \bibitem{tellegen1952} B.~D.~H.~Tellegen, \emph{A general network theorem, with applications}, Philips Res.\ Rep.\ \textbf{7} (1952), 259--269.
 \bibitem{ballard2016} G.~Ballard, A.~R.~Benson, A.~Druinsky, B.~Lipshitz, and O.~Schwartz, \emph{Improving the numerical stability of fast matrix multiplication}, SIAM J.\ Matrix Anal.\ Appl.\ \textbf{37} (2016), 1382--1418.

@@ -1,26 +1,31 @@
 /*
- * fast_matmul_4x4_48.h — Drop-in Single-Header C11/C++20 AVX2/FMA Fast GEMM Library
- * =================================================================================
+ * fast_matmul_4x4_48.h — Single-Header C11/C++20 <4x4x4 : 48> Fast Matrix Multiplication
+ * ======================================================================================
  * Auto-generated directly from zero-float verified exact rational certificates.
  *
- * Included World-Record <4x4x4 : 48> Recursive GEMM Kernels (exponent log4(48) ~= 2.7925):
- *   1. FMM_WR1_SQUARE16_168:  Square Alternative-Basis (d=16, 168 pure-integer +/- residual
- *                             ops in {-2,-1,0,1,2} + 38 conv ops, ZERO scaling gates inside
- *                             recursion, lambda = 25/4 = 6.25; strictly beats Dec 18 PLinOpt
- *                             169/43/6.28125 and arXiv:2609.12027 173/109/6.40625 at all 4^k).
- *   2. FMM_WR3A_HALFINT_265:  Strictly Half-Integer {-1,-1/2,0,1/2,1} High-Accuracy Kernel
- *                             (265 ops, 0 uneg, log4(gamma_{inf,2}) = 2.27155 vs 2.33496,
- *                             log4(gamma_{2,2}) = 3.21002 vs 3.25559 / 3.25000, global min gamma_2).
- *   3. FMM_WR3B_RATIONAL_5_6: Rational Walsh-Hadamard Stability Record a=5/6
- *                             (log4(gamma_{inf,2}) = 2.21176, -0.1232 vs arXiv:2603.18699).
+ * Included <4x4x4 : 48> Recursive GEMM Kernels (exponent log4(48) ~= 2.79248):
+ *   1. fmm_wr1_square16_{f32,f64}: Square Alternative-Basis (d=16, 168 pure-integer +/-
+ *      residual ops in {-2,-1,0,1,2} + 38 conv ops, 0 scales, 0 unary negations,
+ *      lambda = 25/4 = 6.25; improves on Dec 18 PLinOpt 169+43 and arXiv:2609.12027 173+109).
+ *   2. fmm_wr3a_halfint_{f32,f64}: Strictly Half-Integer {-1,-1/2,0,1/2,1} Equilibrated
+ *      Kernel (265 ops, 0 uneg, log4(gamma_{inf,2}) = 2.27155, log4(gamma_{2,2}) = 3.21002,
+ *      preserving global min gamma_2 = 64(1+sqrt(2))).
+ *   3. fmm_wr3b_a56_{f32,f64}: Rational Walsh-Hadamard Equilibrated Scheme a = 5/6
+ *      (log4(gamma_{inf,2}) = 2.21176, log4(gamma_{2,2}) = 3.20963).
  *
- * Baselines included for direct apples-to-apples benchmarking:
- *   - Cache-blocked AVX2/FMA 4x8 (double) / 4x16 (float) O(n^3) microkernel
- *   - Strassen-Winograd <2x2x2 : 7> (15 additions)
- *   - Prior Sept 2026 SOTA Standard-Basis <4x4x4 : 48> (`can_204`, arXiv:2609.12027)
- *   - Prior July 2026 Stability SOTA (`accurate_2335`, arXiv:2603.18699)
+ * Leaf GEMM Backend:
+ *   - Define FMM_USE_CBLAS before including this header (and link -lopenblas or BLIS)
+ *     to dispatch all leaf multiplications to production cblas_sgemm / cblas_dgemm.
+ *   - Without FMM_USE_CBLAS, falls back to a portable self-contained AVX2/FMA microkernel
+ *     (intended for zero-dependency verification; slower than tuned OpenBLAS/BLIS).
  *
- * Compile with: gcc -O3 -march=native -mavx2 -mfma -fopenmp
+ * Arbitrary Square Sizes:
+ *   - Supports any square n >= 1 via dynamic border peeling (n = 4*q + r, r in {1,2,3}).
+ *
+ * Compile (with OpenBLAS):
+ *   gcc -O3 -march=native -mavx2 -mfma -fopenmp -DFMM_USE_CBLAS prog.c -lopenblas -lm
+ * Compile (standalone zero-dependency):
+ *   gcc -O3 -march=native -mavx2 -mfma -fopenmp prog.c -lm
  */
 #ifndef FAST_MATMUL_4X4_48_H
 #define FAST_MATMUL_4X4_48_H
@@ -30,6 +35,20 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
+
+#ifdef FMM_USE_CBLAS
+#if defined(__has_include)
+#if __has_include(<cblas.h>)
+#include <cblas.h>
+#elif __has_include(<openblas/cblas.h>)
+#include <openblas/cblas.h>
+#else
+#include <cblas.h>
+#endif
+#else
+#include <cblas.h>
+#endif
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -192,6 +211,110 @@ static inline void fmm_gemm_avx2_f32(const float * __restrict__ A,
         }
     }
 }
+
+/* =========================================================================
+ * Pluggable Leaf GEMM & Rectangular Border-Peeling Helpers
+ * ========================================================================= */
+static inline void fmm_leaf_gemm_f64(const double * __restrict__ A,
+                                     const double * __restrict__ B,
+                                     double * __restrict__ C,
+                                     size_t n) {
+#ifdef FMM_USE_CBLAS
+    cblas_dgemm(CblasRowMajor, CblasNoTrans, CblasNoTrans,
+                (int)n, (int)n, (int)n, 1.0, A, (int)n, B, (int)n, 0.0, C, (int)n);
+#else
+    fmm_gemm_avx2_f64(A, B, C, n);
+#endif
+}
+
+static inline void fmm_leaf_gemm_f32(const float * __restrict__ A,
+                                     const float * __restrict__ B,
+                                     float * __restrict__ C,
+                                     size_t n) {
+#ifdef FMM_USE_CBLAS
+    cblas_sgemm(CblasRowMajor, CblasNoTrans, CblasNoTrans,
+                (int)n, (int)n, (int)n, 1.0f, A, (int)n, B, (int)n, 0.0f, C, (int)n);
+#else
+    fmm_gemm_avx2_f32(A, B, C, n);
+#endif
+}
+
+static inline void fmm_rect_gemm_f64(const double *A, size_t lda,
+                                     const double *B, size_t ldb,
+                                     double *C, size_t ldc,
+                                     size_t M, size_t N, size_t K, int add_to_c) {
+#ifdef FMM_USE_CBLAS
+    cblas_dgemm(CblasRowMajor, CblasNoTrans, CblasNoTrans,
+                (int)M, (int)N, (int)K, 1.0, A, (int)lda, B, (int)ldb,
+                add_to_c ? 1.0 : 0.0, C, (int)ldc);
+#else
+    if (!add_to_c) {
+        for (size_t i = 0; i < M; ++i) memset(C + i * ldc, 0, N * sizeof(double));
+    }
+    for (size_t i = 0; i < M; ++i) {
+        double *ci = C + i * ldc;
+        const double *ai = A + i * lda;
+        for (size_t k = 0; k < K; ++k) {
+            double aik = ai[k];
+            const double *bk = B + k * ldb;
+            for (size_t j = 0; j < N; ++j) ci[j] += aik * bk[j];
+        }
+    }
+#endif
+}
+
+static inline void fmm_rect_gemm_f32(const float *A, size_t lda,
+                                     const float *B, size_t ldb,
+                                     float *C, size_t ldc,
+                                     size_t M, size_t N, size_t K, int add_to_c) {
+#ifdef FMM_USE_CBLAS
+    cblas_sgemm(CblasRowMajor, CblasNoTrans, CblasNoTrans,
+                (int)M, (int)N, (int)K, 1.0f, A, (int)lda, B, (int)ldb,
+                add_to_c ? 1.0f : 0.0f, C, (int)ldc);
+#else
+    if (!add_to_c) {
+        for (size_t i = 0; i < M; ++i) memset(C + i * ldc, 0, N * sizeof(float));
+    }
+    for (size_t i = 0; i < M; ++i) {
+        float *ci = C + i * ldc;
+        const float *ai = A + i * lda;
+        for (size_t k = 0; k < K; ++k) {
+            float aik = ai[k];
+            const float *bk = B + k * ldb;
+            for (size_t j = 0; j < N; ++j) ci[j] += aik * bk[j];
+        }
+    }
+#endif
+}
+
+/* Dynamic border peeling: executes core_fn on leading m x m block (m = n - (n % 4)),
+ * then completes O(r * n^2) border strips for r = n % 4 in {1, 2, 3}. */
+#define FMM_DEFINE_PEEL_HELPER(SUF, T) \
+typedef void (*fmm_sq_kernel_##SUF)(const T*, const T*, T*, size_t, size_t); \
+static inline void fmm_peel4_##SUF(const T *A, const T *B, T *C, size_t n, size_t cutoff, fmm_sq_kernel_##SUF core_fn) { \
+    size_t r = n & 3; \
+    size_t m = n - r; \
+    if (m == 0) { fmm_leaf_gemm_##SUF(A, B, C, n); return; } \
+    T *A00 = (T*)fmm_aligned_alloc(m * m * sizeof(T)); \
+    T *B00 = (T*)fmm_aligned_alloc(m * m * sizeof(T)); \
+    T *C00 = (T*)fmm_aligned_alloc(m * m * sizeof(T)); \
+    for (size_t i = 0; i < m; ++i) { \
+        memcpy(A00 + i * m, A + i * n, m * sizeof(T)); \
+        memcpy(B00 + i * m, B + i * n, m * sizeof(T)); \
+    } \
+    core_fn(A00, B00, C00, m, cutoff); \
+    for (size_t i = 0; i < m; ++i) memcpy(C + i * n, C00 + i * m, m * sizeof(T)); \
+    fmm_aligned_free(A00); fmm_aligned_free(B00); fmm_aligned_free(C00); \
+    /* C00 += A01 * B10 */ \
+    fmm_rect_gemm_##SUF(A + m, n, B + m * n, n, C, n, m, m, r, 1); \
+    /* C01 = A[0:m, 0:n] * B[0:n, m:n] */ \
+    fmm_rect_gemm_##SUF(A, n, B + m, n, C + m, n, m, r, n, 0); \
+    /* C1* = A[m:n, 0:n] * B[0:n, 0:n] */ \
+    fmm_rect_gemm_##SUF(A + m * n, n, B, n, C + m * n, n, r, n, n, 0); \
+}
+
+FMM_DEFINE_PEEL_HELPER(f64, double)
+FMM_DEFINE_PEEL_HELPER(f32, float)
 
 /* Split / merge 4x4 block quadrants (row-major n x n <-> 16 contiguous q x q blocks, q = n/4) */
 #define FMM_DEFINE_SPLIT_MERGE(SUF, T) \
@@ -7140,28 +7263,32 @@ static inline void mat_wr3b_a56_P_f32(float * const * __restrict__ in_b, float *
 #define FMM_DEFINE_RECURSIVE_DRIVERS(SUF, T) \
 /* ---- 1. Standard-basis 4x4:48 can_204 (arXiv:2609.12027) ---- */ \
 static inline void fmm_can204_##SUF(const T *A, const T *B, T *C, size_t n, size_t cutoff) { \
-    if (n <= cutoff || (n & 3) != 0) { fmm_gemm_avx2_##SUF(A, B, C, n); return; } \
+    if (n <= cutoff) { fmm_leaf_gemm_##SUF(A, B, C, n); return; } \
+    if ((n & 3) != 0) { fmm_peel4_##SUF(A, B, C, n, cutoff, fmm_can204_##SUF); return; } \
     size_t q = n >> 2, q2 = q * q; \
     size_t max_p = FMM_POOL_CAN204_P; if (FMM_POOL_CAN204_L > max_p) max_p = FMM_POOL_CAN204_L; if (FMM_POOL_CAN204_R > max_p) max_p = FMM_POOL_CAN204_R; \
     T *bufA16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
     T *bufB16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
-    T *bufC16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
     T *bufLA  = (T*)fmm_aligned_alloc(48 * q2 * sizeof(T)); \
     T *bufRB  = (T*)fmm_aligned_alloc(48 * q2 * sizeof(T)); \
-    T *bufP   = (T*)fmm_aligned_alloc(48 * q2 * sizeof(T)); \
     T *tmp    = (T*)fmm_aligned_alloc(max_p * 2048 * sizeof(T)); \
     fmm_split4_##SUF(A, bufA16, n); \
     fmm_split4_##SUF(B, bufB16, n); \
     T *pA16[16], *pB16[16], *pC16[16], *pLA[48], *pRB[48], *pP[48]; \
-    for (int i = 0; i < 16; ++i) { pA16[i] = bufA16 + i*q2; pB16[i] = bufB16 + i*q2; pC16[i] = bufC16 + i*q2; } \
-    for (int i = 0; i < 48; ++i) { pLA[i] = bufLA + i*q2; pRB[i] = bufRB + i*q2; pP[i] = bufP + i*q2; } \
+    for (int i = 0; i < 16; ++i) { pA16[i] = bufA16 + i*q2; pB16[i] = bufB16 + i*q2; } \
+    for (int i = 0; i < 48; ++i) { pLA[i] = bufLA + i*q2; pRB[i] = bufRB + i*q2; } \
     slp_can204_L_##SUF(pA16, pLA, tmp, q2); \
     slp_can204_R_##SUF(pB16, pRB, tmp, q2); \
+    fmm_aligned_free(bufA16); fmm_aligned_free(bufB16); \
+    T *bufP   = (T*)fmm_aligned_alloc(48 * q2 * sizeof(T)); \
+    for (int i = 0; i < 48; ++i) pP[i] = bufP + i*q2; \
     for (int i = 0; i < 48; ++i) fmm_can204_##SUF(pLA[i], pRB[i], pP[i], q, cutoff); \
+    fmm_aligned_free(bufLA); fmm_aligned_free(bufRB); \
+    T *bufC16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
+    for (int i = 0; i < 16; ++i) pC16[i] = bufC16 + i*q2; \
     slp_can204_P_##SUF(pP, pC16, tmp, q2); \
     fmm_merge4_##SUF(bufC16, C, n); \
-    fmm_aligned_free(bufA16); fmm_aligned_free(bufB16); fmm_aligned_free(bufC16); \
-    fmm_aligned_free(bufLA); fmm_aligned_free(bufRB); fmm_aligned_free(bufP); fmm_aligned_free(tmp); \
+    fmm_aligned_free(bufC16); fmm_aligned_free(bufP); fmm_aligned_free(tmp); \
 } \
 \
 /* ---- 2. OUR WR #1: Square d=16 Alternative-Basis (168 pure-integer res + 38 conv) ---- */ \
@@ -7210,31 +7337,35 @@ static inline void fmm_wr1_cob_P_##SUF(T *X, size_t n, size_t cutoff) { \
     fmm_aligned_free(in16); fmm_aligned_free(out16); fmm_aligned_free(tmp); \
 } \
 static inline void fmm_wr1_res_##SUF(const T *A, const T *B, T *C, size_t n, size_t cutoff) { \
-    if (n <= cutoff || (n & 3) != 0) { fmm_gemm_avx2_##SUF(A, B, C, n); return; } \
+    if (n <= cutoff || (n & 3) != 0) { fmm_leaf_gemm_##SUF(A, B, C, n); return; } \
     size_t q = n >> 2, q2 = q * q; \
     size_t max_p = FMM_POOL_WR1_PA; if (FMM_POOL_WR1_LA > max_p) max_p = FMM_POOL_WR1_LA; if (FMM_POOL_WR1_RA > max_p) max_p = FMM_POOL_WR1_RA; \
     T *bufA16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
     T *bufB16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
-    T *bufC16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
     T *bufLA  = (T*)fmm_aligned_alloc(48 * q2 * sizeof(T)); \
     T *bufRB  = (T*)fmm_aligned_alloc(48 * q2 * sizeof(T)); \
-    T *bufP   = (T*)fmm_aligned_alloc(48 * q2 * sizeof(T)); \
     T *tmp    = (T*)fmm_aligned_alloc(max_p * 2048 * sizeof(T)); \
     fmm_split4_##SUF(A, bufA16, n); \
     fmm_split4_##SUF(B, bufB16, n); \
     T *pA16[16], *pB16[16], *pC16[16], *pLA[48], *pRB[48], *pP[48]; \
-    for (int i = 0; i < 16; ++i) { pA16[i] = bufA16 + i*q2; pB16[i] = bufB16 + i*q2; pC16[i] = bufC16 + i*q2; } \
-    for (int i = 0; i < 48; ++i) { pLA[i] = bufLA + i*q2; pRB[i] = bufRB + i*q2; pP[i] = bufP + i*q2; } \
+    for (int i = 0; i < 16; ++i) { pA16[i] = bufA16 + i*q2; pB16[i] = bufB16 + i*q2; } \
+    for (int i = 0; i < 48; ++i) { pLA[i] = bufLA + i*q2; pRB[i] = bufRB + i*q2; } \
     slp_wr1_Lalt_##SUF(pA16, pLA, tmp, q2); \
     slp_wr1_Ralt_##SUF(pB16, pRB, tmp, q2); \
+    fmm_aligned_free(bufA16); fmm_aligned_free(bufB16); \
+    T *bufP   = (T*)fmm_aligned_alloc(48 * q2 * sizeof(T)); \
+    for (int i = 0; i < 48; ++i) pP[i] = bufP + i*q2; \
     for (int i = 0; i < 48; ++i) fmm_wr1_res_##SUF(pLA[i], pRB[i], pP[i], q, cutoff); \
+    fmm_aligned_free(bufLA); fmm_aligned_free(bufRB); \
+    T *bufC16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
+    for (int i = 0; i < 16; ++i) pC16[i] = bufC16 + i*q2; \
     slp_wr1_Palt_##SUF(pP, pC16, tmp, q2); \
     fmm_merge4_##SUF(bufC16, C, n); \
-    fmm_aligned_free(bufA16); fmm_aligned_free(bufB16); fmm_aligned_free(bufC16); \
-    fmm_aligned_free(bufLA); fmm_aligned_free(bufRB); fmm_aligned_free(bufP); fmm_aligned_free(tmp); \
+    fmm_aligned_free(bufC16); fmm_aligned_free(bufP); fmm_aligned_free(tmp); \
 } \
 static inline void fmm_wr1_square16_##SUF(const T *A, const T *B, T *C, size_t n, size_t cutoff) { \
-    if (n <= cutoff || (n & 3) != 0) { fmm_gemm_avx2_##SUF(A, B, C, n); return; } \
+    if (n <= cutoff) { fmm_leaf_gemm_##SUF(A, B, C, n); return; } \
+    if ((n & 3) != 0) { fmm_peel4_##SUF(A, B, C, n, cutoff, fmm_wr1_square16_##SUF); return; } \
     T *At = (T*)fmm_aligned_alloc(n * n * sizeof(T)); \
     T *Bt = (T*)fmm_aligned_alloc(n * n * sizeof(T)); \
     memcpy(At, A, n * n * sizeof(T)); \
@@ -7246,35 +7377,40 @@ static inline void fmm_wr1_square16_##SUF(const T *A, const T *B, T *C, size_t n
     fmm_aligned_free(At); fmm_aligned_free(Bt); \
 } \
 \
-/* ---- 3. OUR WR #3A: Half-Integer Stability Record (a=1, 265 ops) ---- */ \
+/* ---- 3. Half-Integer Equilibrated Scheme (a=1, 265 ops) ---- */ \
 static inline void fmm_wr3a_halfint_##SUF(const T *A, const T *B, T *C, size_t n, size_t cutoff) { \
-    if (n <= cutoff || (n & 3) != 0) { fmm_gemm_avx2_##SUF(A, B, C, n); return; } \
+    if (n <= cutoff) { fmm_leaf_gemm_##SUF(A, B, C, n); return; } \
+    if ((n & 3) != 0) { fmm_peel4_##SUF(A, B, C, n, cutoff, fmm_wr3a_halfint_##SUF); return; } \
     size_t q = n >> 2, q2 = q * q; \
     size_t max_p = FMM_POOL_WR3A_P; if (FMM_POOL_WR3A_L > max_p) max_p = FMM_POOL_WR3A_L; if (FMM_POOL_WR3A_R > max_p) max_p = FMM_POOL_WR3A_R; \
     T *bufA16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
     T *bufB16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
-    T *bufC16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
     T *bufLA  = (T*)fmm_aligned_alloc(48 * q2 * sizeof(T)); \
     T *bufRB  = (T*)fmm_aligned_alloc(48 * q2 * sizeof(T)); \
-    T *bufP   = (T*)fmm_aligned_alloc(48 * q2 * sizeof(T)); \
     T *tmp    = (T*)fmm_aligned_alloc(max_p * 2048 * sizeof(T)); \
     fmm_split4_##SUF(A, bufA16, n); \
     fmm_split4_##SUF(B, bufB16, n); \
     T *pA16[16], *pB16[16], *pC16[16], *pLA[48], *pRB[48], *pP[48]; \
-    for (int i = 0; i < 16; ++i) { pA16[i] = bufA16 + i*q2; pB16[i] = bufB16 + i*q2; pC16[i] = bufC16 + i*q2; } \
-    for (int i = 0; i < 48; ++i) { pLA[i] = bufLA + i*q2; pRB[i] = bufRB + i*q2; pP[i] = bufP + i*q2; } \
+    for (int i = 0; i < 16; ++i) { pA16[i] = bufA16 + i*q2; pB16[i] = bufB16 + i*q2; } \
+    for (int i = 0; i < 48; ++i) { pLA[i] = bufLA + i*q2; pRB[i] = bufRB + i*q2; } \
     slp_wr3a_L_##SUF(pA16, pLA, tmp, q2); \
     slp_wr3a_R_##SUF(pB16, pRB, tmp, q2); \
+    fmm_aligned_free(bufA16); fmm_aligned_free(bufB16); \
+    T *bufP   = (T*)fmm_aligned_alloc(48 * q2 * sizeof(T)); \
+    for (int i = 0; i < 48; ++i) pP[i] = bufP + i*q2; \
     for (int i = 0; i < 48; ++i) fmm_wr3a_halfint_##SUF(pLA[i], pRB[i], pP[i], q, cutoff); \
+    fmm_aligned_free(bufLA); fmm_aligned_free(bufRB); \
+    T *bufC16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
+    for (int i = 0; i < 16; ++i) pC16[i] = bufC16 + i*q2; \
     slp_wr3a_P_##SUF(pP, pC16, tmp, q2); \
     fmm_merge4_##SUF(bufC16, C, n); \
-    fmm_aligned_free(bufA16); fmm_aligned_free(bufB16); fmm_aligned_free(bufC16); \
-    fmm_aligned_free(bufLA); fmm_aligned_free(bufRB); fmm_aligned_free(bufP); fmm_aligned_free(tmp); \
+    fmm_aligned_free(bufC16); fmm_aligned_free(bufP); fmm_aligned_free(tmp); \
 } \
 \
-/* ---- 4. Prior Stability SOTA (arXiv:2603.18699 accurate_2335) & WR #3B (a=5/6) ---- */ \
+/* ---- 4. Prior Stability SOTA (arXiv:2603.18699 accurate_2335) & Rational a=5/6 ---- */ \
 static inline void fmm_acc2335_##SUF(const T *A, const T *B, T *C, size_t n, size_t cutoff) { \
-    if (n <= cutoff || (n & 3) != 0) { fmm_gemm_avx2_##SUF(A, B, C, n); return; } \
+    if (n <= cutoff) { fmm_leaf_gemm_##SUF(A, B, C, n); return; } \
+    if ((n & 3) != 0) { fmm_peel4_##SUF(A, B, C, n, cutoff, fmm_acc2335_##SUF); return; } \
     size_t q = n >> 2, q2 = q * q; \
     T *bufA16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
     T *bufB16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
@@ -7296,7 +7432,8 @@ static inline void fmm_acc2335_##SUF(const T *A, const T *B, T *C, size_t n, siz
     fmm_aligned_free(bufLA); fmm_aligned_free(bufRB); fmm_aligned_free(bufP); \
 } \
 static inline void fmm_wr3b_a56_##SUF(const T *A, const T *B, T *C, size_t n, size_t cutoff) { \
-    if (n <= cutoff || (n & 3) != 0) { fmm_gemm_avx2_##SUF(A, B, C, n); return; } \
+    if (n <= cutoff) { fmm_leaf_gemm_##SUF(A, B, C, n); return; } \
+    if ((n & 3) != 0) { fmm_peel4_##SUF(A, B, C, n, cutoff, fmm_wr3b_a56_##SUF); return; } \
     size_t q = n >> 2, q2 = q * q; \
     T *bufA16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
     T *bufB16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
@@ -7320,7 +7457,7 @@ static inline void fmm_wr3b_a56_##SUF(const T *A, const T *B, T *C, size_t n, si
 \
 /* ---- 5. Strassen-Winograd <2x2x2 : 7> (15 additions) ---- */ \
 static inline void fmm_strassen_winograd_##SUF(const T *A, const T *B, T *C, size_t n, size_t cutoff) { \
-    if (n <= cutoff || (n & 1) != 0) { fmm_gemm_avx2_##SUF(A, B, C, n); return; } \
+    if (n <= cutoff || (n & 1) != 0) { fmm_leaf_gemm_##SUF(A, B, C, n); return; } \
     size_t h = n >> 1, h2 = h * h; \
     T *W = (T*)fmm_aligned_alloc(20 * h2 * sizeof(T)); \
     T *A11=W+0*h2, *A12=W+1*h2, *A21=W+2*h2, *A22=W+3*h2; \
@@ -7368,7 +7505,8 @@ FMM_DEFINE_RECURSIVE_DRIVERS(f32, float)
 /* ---- Parallel OpenMP Top-Level Wrapper (parallelizes the 48 independent recursive products!) ---- */
 #ifdef _OPENMP
 static inline void fmm_wr1_square16_omp_f32(const float *A, const float *B, float *C, size_t n, size_t cutoff) {
-    if (n <= cutoff || (n & 3) != 0) { fmm_gemm_avx2_f32(A, B, C, n); return; }
+    if (n <= cutoff) { fmm_leaf_gemm_f32(A, B, C, n); return; }
+    if ((n & 3) != 0) { fmm_peel4_f32(A, B, C, n, cutoff, fmm_wr1_square16_omp_f32); return; }
     size_t q = n >> 2, q2 = q * q;
     float *At = (float*)fmm_aligned_alloc(n * n * sizeof(float));
     float *Bt = (float*)fmm_aligned_alloc(n * n * sizeof(float));
@@ -7415,7 +7553,7 @@ static inline void fmm_wr1_square16_omp_f32(const float *A, const float *B, floa
 
 /* Parallel OpenMP inner-only WR1 wrapper (for amortized/pre-encoded A, B in alternative basis!) */
 static inline void fmm_wr1_res_omp_f32(const float *At, const float *Bt, float *Ct, size_t n, size_t cutoff) {
-    if (n <= cutoff || (n & 3) != 0) { fmm_gemm_avx2_f32(At, Bt, Ct, n); return; }
+    if (n <= cutoff || (n & 3) != 0) { fmm_leaf_gemm_f32(At, Bt, Ct, n); return; }
     size_t q = n >> 2, q2 = q * q;
     size_t max_p = FMM_POOL_WR1_PA; if (FMM_POOL_WR1_LA > max_p) max_p = FMM_POOL_WR1_LA; if (FMM_POOL_WR1_RA > max_p) max_p = FMM_POOL_WR1_RA;
     float *bufA16 = (float*)fmm_aligned_alloc(16 * q2 * sizeof(float));
@@ -7449,7 +7587,8 @@ static inline void fmm_wr1_res_omp_f32(const float *At, const float *Bt, float *
 
 /* Parallel OpenMP can_204 and WR3A wrappers for apples-to-apples multi-threaded comparison */
 static inline void fmm_can204_omp_f32(const float *A, const float *B, float *C, size_t n, size_t cutoff) {
-    if (n <= cutoff || (n & 3) != 0) { fmm_gemm_avx2_f32(A, B, C, n); return; }
+    if (n <= cutoff) { fmm_leaf_gemm_f32(A, B, C, n); return; }
+    if ((n & 3) != 0) { fmm_peel4_f32(A, B, C, n, cutoff, fmm_can204_omp_f32); return; }
     size_t q = n >> 2, q2 = q * q;
     size_t max_p = FMM_POOL_CAN204_P; if (FMM_POOL_CAN204_L > max_p) max_p = FMM_POOL_CAN204_L; if (FMM_POOL_CAN204_R > max_p) max_p = FMM_POOL_CAN204_R;
     float *bufA16 = (float*)fmm_aligned_alloc(16 * q2 * sizeof(float));
@@ -7481,7 +7620,8 @@ static inline void fmm_can204_omp_f32(const float *A, const float *B, float *C, 
 }
 
 static inline void fmm_wr3a_halfint_omp_f32(const float *A, const float *B, float *C, size_t n, size_t cutoff) {
-    if (n <= cutoff || (n & 3) != 0) { fmm_gemm_avx2_f32(A, B, C, n); return; }
+    if (n <= cutoff) { fmm_leaf_gemm_f32(A, B, C, n); return; }
+    if ((n & 3) != 0) { fmm_peel4_f32(A, B, C, n, cutoff, fmm_wr3a_halfint_omp_f32); return; }
     size_t q = n >> 2, q2 = q * q;
     size_t max_p = FMM_POOL_WR3A_P; if (FMM_POOL_WR3A_L > max_p) max_p = FMM_POOL_WR3A_L; if (FMM_POOL_WR3A_R > max_p) max_p = FMM_POOL_WR3A_R;
     float *bufA16 = (float*)fmm_aligned_alloc(16 * q2 * sizeof(float));
