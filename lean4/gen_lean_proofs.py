@@ -3,9 +3,9 @@
 Reproducible Generator for Standalone Zero-Dependency Lean 4.37.1 Formal Proofs
 ===============================================================================
 Reads the frozen JSON certificates in `../certs/` and emits 6 Lean 4.37.1 modules:
-  - WR1_Square16.lean         (WR #1: Square d=16, 168 res + 108 conv, det P_cob=-1, 4096/4096 Brent)
+  - WR1_Square16.lean         (WR #1: Square d=16, 168 res + 38 conv, det P_cob=-1, 4096/4096 Brent)
   - WR2_Rect18.lean           (WR #2: Rect d=(18,18,32), 112 {-1,0,1} res + 115 conv, 4096/4096 Brent)
-  - WR3_Stability.lean        (WR #3A half-int 267 ops + exact Q(sqrt(2)) stability; WR #3B rational family)
+  - WR3_Stability.lean        (WR #3A half-int 265 ops + exact Q(sqrt(2)) stability; WR #3B rational family)
   - Thm4_LWH2Adic.lean        (Theorem 4: 48 Laurent layers, 4096/4096 symbolic Brent, 64 K_{8,8} === 1/4, no Z_(2))
   - Thm5_3x3_23.lean          (Theorem 5: 3x3:23 GL_9(Z) + std55 certificates, 729/729 Brent each)
   - FastMatmulWorldRecords.lean (Root module importing all 7 modules + `#print axioms` audit)
@@ -216,8 +216,8 @@ def gen_wr1():
   Pure Lean 4.37.1 kernel (zero Mathlib, zero unproven assumptions, purely kernel-checked).
 
   Certifies:
-    - 168 pure-integer residual ops (44 + 44 + 80, 0 scalings, 0 unary negations)
-    - 108 conversion ops (41 + 41 + 26, 0 unary negations)
+    - 168 pure-integer residual ops in {{-2,-1,0,1,2}} (44 + 44 + 80, 0 scalings, 0 unary negations)
+    - 38 conversion ops (14 + 14 + 10, 0 unary negations)
     - Exact SLP replay matching all 6 matrices over Z[1/2]
     - Exact invertibility of L_16cob, R_16cob over Z[1/2] and unimodularity det(P_16cob) = -1 in GL_16(Z)
     - Exact basis factorizations L = L_16alt * L_16cob, R = R_16alt * R_16cob, P = P_16cob * P_16alt
@@ -270,16 +270,17 @@ theorem wr1_op_counts :
     slpTotalOps slp_R_16alt = 44 ∧
     slpTotalOps slp_P_16alt = 80 ∧
     slpTotalOps slp_L_16alt + slpTotalOps slp_R_16alt + slpTotalOps slp_P_16alt = 168 ∧
-    slpTotalOps slp_L_16cob = 41 ∧
-    slpTotalOps slp_R_16cob = 41 ∧
-    slpTotalOps slp_P_16cob = 26 ∧
-    slpTotalOps slp_L_16cob + slpTotalOps slp_R_16cob + slpTotalOps slp_P_16cob = 108 ∧
+    slpTotalOps slp_L_16cob = 14 ∧
+    slpTotalOps slp_R_16cob = 14 ∧
+    slpTotalOps slp_P_16cob = 10 ∧
+    slpTotalOps slp_L_16cob + slpTotalOps slp_R_16cob + slpTotalOps slp_P_16cob = 38 ∧
+    matAllIn L_16alt (-2) 2 = true ∧ matAllIn R_16alt (-2) 2 = true ∧ matAllIn P_16alt (-2) 2 = true ∧
     slpZeroScale slp_L_16alt = true ∧ slpZeroScale slp_R_16alt = true ∧
     slpZeroScale slp_P_16alt = true ∧ slpZeroScale slp_P_16cob = true ∧
     slpZeroUneg slp_L_16alt = true ∧ slpZeroUneg slp_R_16alt = true ∧
     slpZeroUneg slp_P_16alt = true ∧ slpZeroUneg slp_L_16cob = true ∧
     slpZeroUneg slp_R_16cob = true ∧ slpZeroUneg slp_P_16cob = true :=
-  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 theorem wr1_cob_invertibility :
     matMulInt P_16cob P_16cob_inv = matEyeInt 16 ∧
@@ -424,13 +425,13 @@ theorem wr2_brent_4096 :
 
 end WR2_Rect18
 """
-    with open(os.path.join(HERE, "WR2_Rect18.lean"), "w", encoding="utf-8") as f:
+    with open(os.path.join(HERE, "WR2_Rect18.lean"), "w", encoding="utf-8", newline="\n") as f:
         f.write(code)
     print(f"[GEN] WR2_Rect18.lean (B={B})")
 
 
 def gen_wr3():
-    s6 = json.load(open(os.path.join(CERTS, "cert_4x4_48_stab_halfint_267ops.json")))
+    s6 = json.load(open(os.path.join(CERTS, "cert_4x4_48_stab_halfint_265ops.json")))
     L_a1 = scale_mat(to_mat(s6["matrices"]["L"]), 2)
     R_a1 = scale_mat(to_mat(s6["matrices"]["R"]), 2)
     P_a1 = scale_mat(to_mat(s6["matrices"]["P"]), 2)
@@ -477,10 +478,10 @@ theorem wr3b_{tag}_L_rowNormSq_const :
 """
 
     code = f"""/-
-  WR3_Stability.lean — Formal Certificates for World Records #3A (Half-Int 267 Ops) & #3B (Rational WH Family)
+  WR3_Stability.lean — Formal Certificates for World Records #3A (Half-Int 265 Ops) & #3B (Rational WH Family)
   ============================================================================================================
   Generated reproducibly from:
-    - `certs/cert_4x4_48_stab_halfint_267ops.json` (WR #3A, a = 1)
+    - `certs/cert_4x4_48_stab_halfint_265ops.json` (WR #3A, a = 1)
     - `certs/cert_4x4_48_stab_rational_family.json` (WR #3B, a = 5/6, 15/16, 29/35)
   Pure Lean 4.37.1 kernel (zero Mathlib, zero floats, purely kernel-checked).
 -/
@@ -584,7 +585,7 @@ def wr3bRowGrowthScaled (R4 Ps : MatInt) (j : Nat) : Option (Nat × Nat) :=
         go k (acc.1 + a * pAbs, acc.2 + b * pAbs)
   go 48 (0, 0)
 
-/-! ## Part 1: WR #3A Strictly Half-Integer Stability Record (`a = 1`, `267` ops, `0` uneg) -/
+/-! ## Part 1: WR #3A Strictly Half-Integer Stability Record (`a = 1`, `265` ops, `0` uneg) -/
 
 def L_a1_2 : MatInt := {fmt_mat_int(L_a1)}
 def R_a1_2 : MatInt := {fmt_mat_int(R_a1)}
@@ -606,10 +607,10 @@ theorem wr3a_slp_replay_and_ops :
     evalSlpScaled 2 slp_L_a1 = some L_a1_2 ∧
     evalSlpScaled 2 slp_R_a1 = some R_a1_2 ∧
     evalSlpScaled 2 slp_P_a1 = some P_a1_2 ∧
-    slpTotalOps slp_L_a1 = 79 ∧
-    slpTotalOps slp_R_a1 = 80 ∧
+    slpTotalOps slp_L_a1 = 78 ∧
+    slpTotalOps slp_R_a1 = 79 ∧
     slpTotalOps slp_P_a1 = 108 ∧
-    slpTotalOps slp_L_a1 + slpTotalOps slp_R_a1 + slpTotalOps slp_P_a1 = 267 ∧
+    slpTotalOps slp_L_a1 + slpTotalOps slp_R_a1 + slpTotalOps slp_P_a1 = 265 ∧
     slpZeroUneg slp_L_a1 = true ∧ slpZeroUneg slp_R_a1 = true ∧ slpZeroUneg slp_P_a1 = true :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
@@ -643,8 +644,9 @@ theorem wr3a_stability_exact_and_beats_2603_18699 :
     wr3aGamma2 L_a1_2 R_a1_2 P_a1_2 = some (64, 64) ∧
     (12 * 12 < 10 * 10 * 2) ∧
     (192 * 192 * 2 < 376 * 376) ∧
-    (2560 * 2560 * 2 < 3684 * 3684) :=
-  ⟨rfl, rfl, by decide, by decide, by decide⟩
+    (2560 * 2560 * 2 < 3684 * 3684) ∧
+    (86 * 86 < 64 * 64 * 2) :=
+  ⟨rfl, rfl, by decide, by decide, by decide, by decide⟩
 
 /-! ## Part 2: WR #3B Rational 1-Parameter Walsh-Hadamard Stability Family -/
 {wr3b_defs}
@@ -656,10 +658,11 @@ theorem wr3a_stability_exact_and_beats_2603_18699 :
            - `a = 5/6`   (`sP = 5`):  even `(96, 48)` vs. odd `(80, 60)` = `10*(8, 6)` (`16^2 < 12^2 * 2`, so odd wins)
            - `a = 15/16` (`sP = 15`): even `(256, 128)` vs. odd `(240, 180)` = `30*(8, 6)` (`16^2 < 52^2 * 2`, so odd wins)
            - `a = 29/35` (`sP = 29`): even `(560, 280)` vs. odd `(464, 348)` = `58*(8, 6)` (`96^2 < 68^2 * 2`, so odd wins)
-      3. Since the winning odd row factor is identically `(8 + 6√2) * √(1 + a^2)` and
-         `2 * (8 + 6√2)^2 = 272 + 192√2 = (12 + 8√2)^2 = γ_{{∞,2}}(1)^2`, the exact integer chain
-         `2066/1225 < 61/36 < 481/256 < 2` proves
-         `γ_{{∞,2}}(29/35) < γ_{{∞,2}}(5/6) < γ_{{∞,2}}(15/16) < γ_{{∞,2}}(1) < 18√2`! -/
+      3. Since the winning odd row factor is identically `(8 + 6√2) * √(1 + a^2)`,
+         `2 * (8 + 6√2)^2 = 272 + 192√2 = (12 + 8√2)^2 = γ_{{∞,2}}(1)^2`, and
+         `46176^2 * 2 < 65656^2` proves `γ_{{∞,2}}(15/16) < 16√2` (Dec 2026 PLinOpt `accurate_261`),
+         the exact integer chain `2066/1225 < 61/36 < 481/256 < 2` proves
+         `γ_{{∞,2}}(29/35) < γ_{{∞,2}}(5/6) < γ_{{∞,2}}(15/16) < 16√2 < γ_{{∞,2}}(1) < 18√2`! -/
 theorem wr3b_strict_stability_ordering :
     L_a_5_6.all (fun row => rowNormSq row * 36 == 61 * (12 * 12)) = true ∧
     L_a_15_16.all (fun row => rowNormSq row * 256 == 481 * (32 * 32)) = true ∧
@@ -686,13 +689,14 @@ theorem wr3b_strict_stability_ordering :
     (61 * 256 < 481 * 36) ∧
     (481 < 2 * 256) ∧
     (2 * (8 * 8 + 2 * 6 * 6) = 12 * 12 + 2 * 8 * 8) ∧
-    (2 * (2 * 8 * 6) = 2 * 12 * 8) :=
+    (2 * (2 * 8 * 6) = 2 * 12 * 8) ∧
+    (46176 * 46176 * 2 < 65656 * 65656) :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl,
-   by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
+   by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
 
 end WR3_Stability
 """
-    with open(os.path.join(HERE, "WR3_Stability.lean"), "w", encoding="utf-8") as f:
+    with open(os.path.join(HERE, "WR3_Stability.lean"), "w", encoding="utf-8", newline="\n") as f:
         f.write(code)
     print(f"[GEN] WR3_Stability.lean (B_a1={B_a1}, B_3B={[x[5] for x in wr3b_blocks]})")
 
@@ -911,7 +915,7 @@ theorem lwh_curve_no_Z_equivalent
 
 end Thm4_LWH2Adic
 """
-    with open(os.path.join(HERE, "Thm4_LWH2Adic.lean"), "w", encoding="utf-8") as f:
+    with open(os.path.join(HERE, "Thm4_LWH2Adic.lean"), "w", encoding="utf-8", newline="\n") as f:
         f.write(code)
     print(f"[GEN] Thm4_LWH2Adic.lean (mU={mU}, mV={mV}, mW={mW}, B={B})")
 
@@ -1007,7 +1011,7 @@ theorem {pfx}_brent_729 :
   Thm5_3x3_23.lean — Formal Proof of Theorem 5 (Exact <3x3x3:23> Certificates over {{-1,0,1}})
   ============================================================================================
   Generated reproducibly from:
-    - `certs/cert_3x3_23_alt51_i12w219c23ci.json` (new class i12w219c23ci: 51 inner + 5 conv = 56)
+    - `certs/cert_3x3_23_alt51_i12w219c23ci.json` (i12 class i12w219c23ci per arXiv:2611.12907: 51 inner + 5 conv = 56)
     - `certs/cert_3x3_23_alt52_conv3_total55.json` (Pareto-optimal: 52 inner + 3 conv = 55)
     - `certs/cert_3x3_23_std55_14_14_27.json` (standard basis: 14 + 14 + 27 = 55)
   Pure Lean 4.37.1 kernel (zero Mathlib, zero unproven assumptions, purely kernel-checked).
@@ -1051,7 +1055,7 @@ theorem std55_brent_729 :
 
 end Thm5_3x3_23
 """
-    with open(os.path.join(HERE, "Thm5_3x3_23.lean"), "w", encoding="utf-8") as f:
+    with open(os.path.join(HERE, "Thm5_3x3_23.lean"), "w", encoding="utf-8", newline="\n") as f:
         f.write(code)
     print(f"[GEN] Thm5_3x3_23.lean (B55={B55})")
 
@@ -1080,7 +1084,7 @@ import Recurrences
 #print axioms FmmCore.not_isZ2_quarter
 #print axioms FmmCore.no_Z2_deGroote_of_quarter_invariant
 
--- Module 2: WR #1 Square d=16 (168 pure-Z res + 108 conv, det P_cob=-1, 4096/4096 Brent)
+-- Module 2: WR #1 Square d=16 (168 pure-Z res + 38 conv, det P_cob=-1, 4096/4096 Brent)
 #print axioms WR1_Square16.wr1_slp_replay_all
 #print axioms WR1_Square16.wr1_op_counts
 #print axioms WR1_Square16.wr1_cob_invertibility
@@ -1095,7 +1099,7 @@ import Recurrences
 #print axioms WR2_Rect18.wr2_factorization
 #print axioms WR2_Rect18.wr2_brent_4096
 
--- Module 4: WR #3A Half-Integer 267 Ops + WR #3B Rational Walsh-Hadamard Stability Family
+-- Module 4: WR #3A Half-Integer 265 Ops + WR #3B Rational Walsh-Hadamard Stability Family
 #print axioms WR3_Stability.wr3a_halfint_alphabet
 #print axioms WR3_Stability.wr3a_slp_replay_and_ops
 #print axioms WR3_Stability.wr3a_brent_4096
@@ -1124,11 +1128,12 @@ import Recurrences
 
 -- Module 7: Exact Inductive Recurrence Closed Forms & Dominance for All k >= 1
 #print axioms Recurrences.wr1_recurrence_exact
+#print axioms Recurrences.wr1_strictly_beats_plinopt_dec2026
 #print axioms Recurrences.wr1_strictly_beats_2609_12027
 #print axioms Recurrences.wr2_recurrence_exact
 #print axioms Recurrences.wr2_strictly_beats_2609_12027
 """
-    with open(os.path.join(HERE, "FastMatmulWorldRecords.lean"), "w", encoding="utf-8") as f:
+    with open(os.path.join(HERE, "FastMatmulWorldRecords.lean"), "w", encoding="utf-8", newline="\n") as f:
         f.write(code)
     print("[GEN] FastMatmulWorldRecords.lean")
 

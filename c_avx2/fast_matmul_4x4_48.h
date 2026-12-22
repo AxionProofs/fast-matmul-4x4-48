@@ -5,11 +5,12 @@
  *
  * Included World-Record <4x4x4 : 48> Recursive GEMM Kernels (exponent log4(48) ~= 2.7925):
  *   1. FMM_WR1_SQUARE16_168:  Square Alternative-Basis (d=16, 168 pure-integer +/- residual
- *                             ops + 108 conv ops, ZERO scaling gates inside recursion,
- *                             lambda = 25/4 = 6.25 vs arXiv:2609.12027's 173/109/6.40625).
- *   2. FMM_WR3A_HALFINT_267:  Strictly Half-Integer {-1,-1/2,0,1/2,1} High-Accuracy Kernel
- *                             (267 ops, 0 uneg, log4(gamma_{inf,2}) = 2.27155 vs 2.33496,
- *                             log4(gamma_{2,2}) = 3.21002 vs 3.25559, global min gamma_2).
+ *                             ops in {-2,-1,0,1,2} + 38 conv ops, ZERO scaling gates inside
+ *                             recursion, lambda = 25/4 = 6.25; strictly beats Dec 18 PLinOpt
+ *                             169/43/6.28125 and arXiv:2609.12027 173/109/6.40625 at all 4^k).
+ *   2. FMM_WR3A_HALFINT_265:  Strictly Half-Integer {-1,-1/2,0,1/2,1} High-Accuracy Kernel
+ *                             (265 ops, 0 uneg, log4(gamma_{inf,2}) = 2.27155 vs 2.33496,
+ *                             log4(gamma_{2,2}) = 3.21002 vs 3.25559 / 3.25000, global min gamma_2).
  *   3. FMM_WR3B_RATIONAL_5_6: Rational Walsh-Hadamard Stability Record a=5/6
  *                             (log4(gamma_{inf,2}) = 2.21176, -0.1232 vs arXiv:2603.18699).
  *
@@ -994,154 +995,152 @@ static inline void slp_wr1_Lalt_f64(
         nd[13] = in_b[13] + base;
         nd[14] = in_b[14] + base;
         nd[15] = in_b[15] + base;
-        { double * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const double * __restrict__ x = nd[9]; const double * __restrict__ y = nd[15];
+        { double * __restrict__ d = (out_b[43] + base); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[9];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[16] = d; }
-        { double * __restrict__ d = (out_b[14] + base); const double * __restrict__ x = nd[3]; const double * __restrict__ y = nd[16];
+        { double * __restrict__ d = (out_b[27] + base); const double * __restrict__ x = nd[5]; const double * __restrict__ y = nd[12];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[17] = d; }
-        { double * __restrict__ d = (out_b[24] + base); const double * __restrict__ x = nd[16]; const double * __restrict__ y = nd[14];
+        { double * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const double * __restrict__ x = nd[16]; const double * __restrict__ y = nd[10];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[18] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const double * __restrict__ x = nd[6]; const double * __restrict__ y = nd[12];
+        { double * __restrict__ d = (out_b[39] + base); const double * __restrict__ x = nd[7]; const double * __restrict__ y = nd[0];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[19] = d; }
-        { double * __restrict__ d = (out_b[16] + base); const double * __restrict__ x = nd[4]; const double * __restrict__ y = nd[19];
+        { double * __restrict__ d = (out_b[8] + base); const double * __restrict__ x = nd[5]; const double * __restrict__ y = nd[4];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[20] = d; }
-        { double * __restrict__ d = (out_b[31] + base); const double * __restrict__ x = nd[19]; const double * __restrict__ y = nd[13];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const double * __restrict__ x = nd[20]; const double * __restrict__ y = nd[16];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[21] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const double * __restrict__ x = nd[3]; const double * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[33] + base); const double * __restrict__ x = nd[3]; const double * __restrict__ y = nd[18];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[22] = d; }
-        { double * __restrict__ d = (out_b[19] + base); const double * __restrict__ x = nd[21]; const double * __restrict__ y = nd[22];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[21] + base); const double * __restrict__ x = nd[5]; const double * __restrict__ y = nd[13];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[23] = d; }
-        { double * __restrict__ d = (out_b[25] + base); const double * __restrict__ x = nd[22]; const double * __restrict__ y = nd[9];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[24] = d; }
-        { double * __restrict__ d = (out_b[35] + base); const double * __restrict__ x = nd[22]; const double * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[25] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[13];
+        { double * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const double * __restrict__ x = nd[19]; const double * __restrict__ y = nd[23];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[24] = d; }
+        { double * __restrict__ d = (out_b[31] + base); const double * __restrict__ x = nd[22]; const double * __restrict__ y = nd[24];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[25] = d; }
+        { double * __restrict__ d = (out_b[37] + base); const double * __restrict__ x = nd[17]; const double * __restrict__ y = nd[21];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[26] = d; }
-        { double * __restrict__ d = (out_b[42] + base); const double * __restrict__ x = nd[17]; const double * __restrict__ y = nd[26];
+        { double * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const double * __restrict__ x = nd[6]; const double * __restrict__ y = nd[19];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[27] = d; }
-        { double * __restrict__ d = (out_b[9] + base); const double * __restrict__ x = nd[26]; const double * __restrict__ y = nd[14];
+        { double * __restrict__ d = (out_b[36] + base); const double * __restrict__ x = nd[26]; const double * __restrict__ y = nd[27];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[28] = d; }
-        { double * __restrict__ d = (out_b[46] + base); const double * __restrict__ x = nd[20]; const double * __restrict__ y = nd[26];
+        { double * __restrict__ d = (out_b[19] + base); const double * __restrict__ x = nd[5]; const double * __restrict__ y = nd[25];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[29] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const double * __restrict__ x = nd[3]; const double * __restrict__ y = nd[10];
+        { double * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const double * __restrict__ x = nd[23]; const double * __restrict__ y = nd[1];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[30] = d; }
-        { double * __restrict__ d = (out_b[0] + base); const double * __restrict__ x = nd[9]; const double * __restrict__ y = nd[30];
+        { double * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const double * __restrict__ x = nd[15]; const double * __restrict__ y = nd[22];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[31] = d; }
-        { double * __restrict__ d = (out_b[17] + base); const double * __restrict__ x = nd[4]; const double * __restrict__ y = nd[30];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[10] + base); const double * __restrict__ x = nd[25]; const double * __restrict__ y = nd[30];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[32] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const double * __restrict__ x = nd[11]; const double * __restrict__ y = nd[13];
+        { double * __restrict__ d = (out_b[22] + base); const double * __restrict__ x = nd[31]; const double * __restrict__ y = nd[26];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[33] = d; }
-        { double * __restrict__ d = (out_b[38] + base); const double * __restrict__ x = nd[15]; const double * __restrict__ y = nd[33];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[24] + base); const double * __restrict__ x = nd[30]; const double * __restrict__ y = nd[8];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[34] = d; }
-        { double * __restrict__ d = (out_b[26] + base); const double * __restrict__ x = nd[20]; const double * __restrict__ y = nd[33];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[14] + base); const double * __restrict__ x = nd[21]; const double * __restrict__ y = nd[34];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[35] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const double * __restrict__ x = nd[2]; const double * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[36] = d; }
-        { double * __restrict__ d = (out_b[4] + base); const double * __restrict__ x = nd[36]; const double * __restrict__ y = nd[18];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[37] = d; }
-        { double * __restrict__ d = (out_b[10] + base); const double * __restrict__ x = nd[21]; const double * __restrict__ y = nd[36];
+        { double * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const double * __restrict__ x = nd[34]; const double * __restrict__ y = nd[26];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[36] = d; }
+        { double * __restrict__ d = (out_b[42] + base); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[35];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[37] = d; }
+        { double * __restrict__ d = (out_b[34] + base); const double * __restrict__ x = nd[36]; const double * __restrict__ y = nd[16];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[38] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const double * __restrict__ x = nd[17]; const double * __restrict__ y = nd[18];
+        { double * __restrict__ d = (out_b[2] + base); const double * __restrict__ x = nd[35]; const double * __restrict__ y = nd[18];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[39] = d; }
-        { double * __restrict__ d = (out_b[34] + base); const double * __restrict__ x = nd[39]; const double * __restrict__ y = nd[15];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[47] + base); const double * __restrict__ x = nd[20]; const double * __restrict__ y = nd[36];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[40] = d; }
-        { double * __restrict__ d = (out_b[37] + base); const double * __restrict__ x = nd[39]; const double * __restrict__ y = nd[9];
+        { double * __restrict__ d = (out_b[45] + base); const double * __restrict__ x = nd[38]; const double * __restrict__ y = nd[30];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[41] = d; }
-        { double * __restrict__ d = (out_b[36] + base); const double * __restrict__ x = nd[33]; const double * __restrict__ y = nd[41];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[6] + base); const double * __restrict__ x = nd[40]; const double * __restrict__ y = nd[31];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[42] = d; }
-        { double * __restrict__ d = (out_b[45] + base); const double * __restrict__ x = nd[36]; const double * __restrict__ y = nd[40];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[38] + base); const double * __restrict__ x = nd[27]; const double * __restrict__ y = nd[40];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[43] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const double * __restrict__ x = nd[5]; const double * __restrict__ y = nd[12];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const double * __restrict__ x = nd[20]; const double * __restrict__ y = nd[2];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[44] = d; }
-        { double * __restrict__ d = (out_b[2] + base); const double * __restrict__ x = nd[17]; const double * __restrict__ y = nd[44];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[45] = d; }
-        { double * __restrict__ d = (out_b[12] + base); const double * __restrict__ x = nd[44]; const double * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[46] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const double * __restrict__ x = nd[7]; const double * __restrict__ y = nd[41];
+        { double * __restrict__ d = (out_b[0] + base); const double * __restrict__ x = nd[17]; const double * __restrict__ y = nd[44];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[45] = d; }
+        { double * __restrict__ d = (out_b[11] + base); const double * __restrict__ x = nd[14]; const double * __restrict__ y = nd[44];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[46] = d; }
+        { double * __restrict__ d = (out_b[16] + base); const double * __restrict__ x = nd[24]; const double * __restrict__ y = nd[46];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[47] = d; }
-        { double * __restrict__ d = (out_b[41] + base); const double * __restrict__ x = nd[47]; const double * __restrict__ y = nd[12];
+        { double * __restrict__ d = (out_b[46] + base); const double * __restrict__ x = nd[47]; const double * __restrict__ y = nd[0];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[48] = d; }
-        { double * __restrict__ d = (out_b[6] + base); const double * __restrict__ x = nd[15]; const double * __restrict__ y = nd[47];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[26] + base); const double * __restrict__ x = nd[47]; const double * __restrict__ y = nd[27];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[49] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const double * __restrict__ x = nd[1]; const double * __restrict__ y = nd[4];
+        { double * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const double * __restrict__ x = nd[11]; const double * __restrict__ y = nd[46];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[50] = d; }
-        { double * __restrict__ d = (out_b[32] + base); const double * __restrict__ x = nd[18]; const double * __restrict__ y = nd[50];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[51] = d; }
-        { double * __restrict__ d = (out_b[44] + base); const double * __restrict__ x = nd[50]; const double * __restrict__ y = nd[40];
+        { double * __restrict__ d = (out_b[32] + base); const double * __restrict__ x = nd[34]; const double * __restrict__ y = nd[50];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[51] = d; }
+        { double * __restrict__ d = (out_b[44] + base); const double * __restrict__ x = nd[38]; const double * __restrict__ y = nd[50];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[52] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const double * __restrict__ x = nd[4]; const double * __restrict__ y = nd[12];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const double * __restrict__ x = nd[22]; const double * __restrict__ y = nd[19];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[53] = d; }
-        { double * __restrict__ d = (out_b[3] + base); const double * __restrict__ x = nd[21]; const double * __restrict__ y = nd[53];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[5] + base); const double * __restrict__ x = nd[53]; const double * __restrict__ y = nd[11];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[54] = d; }
-        { double * __restrict__ d = (out_b[29] + base); const double * __restrict__ x = nd[47]; const double * __restrict__ y = nd[54];
+        { double * __restrict__ d = (out_b[18] + base); const double * __restrict__ x = nd[46]; const double * __restrict__ y = nd[53];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[55] = d; }
-        { double * __restrict__ d = (out_b[11] + base); const double * __restrict__ x = nd[53]; const double * __restrict__ y = nd[13];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[17] + base); const double * __restrict__ x = nd[44]; const double * __restrict__ y = nd[55];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[56] = d; }
-        { double * __restrict__ d = (out_b[40] + base); const double * __restrict__ x = nd[30]; const double * __restrict__ y = nd[56];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[3] + base); const double * __restrict__ x = nd[24]; const double * __restrict__ y = nd[55];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[57] = d; }
-        { double * __restrict__ d = (out_b[13] + base); const double * __restrict__ x = nd[54]; const double * __restrict__ y = nd[44];
+        { double * __restrict__ d = (out_b[29] + base); const double * __restrict__ x = nd[57]; const double * __restrict__ y = nd[31];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[58] = d; }
-        { double * __restrict__ d = (out_b[15] + base); const double * __restrict__ x = nd[50]; const double * __restrict__ y = nd[56];
+        { double * __restrict__ d = (out_b[13] + base); const double * __restrict__ x = nd[57]; const double * __restrict__ y = nd[18];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[59] = d; }
-        memcpy(out_b[1] + base, nd[0], tlen * sizeof(double));
-        memcpy(out_b[5] + base, nd[1], tlen * sizeof(double));
-        memcpy(out_b[7] + base, nd[2], tlen * sizeof(double));
-        memcpy(out_b[8] + base, nd[3], tlen * sizeof(double));
-        memcpy(out_b[18] + base, nd[4], tlen * sizeof(double));
-        memcpy(out_b[20] + base, nd[5], tlen * sizeof(double));
-        memcpy(out_b[21] + base, nd[6], tlen * sizeof(double));
-        memcpy(out_b[22] + base, nd[7], tlen * sizeof(double));
-        memcpy(out_b[23] + base, nd[8], tlen * sizeof(double));
-        memcpy(out_b[27] + base, nd[9], tlen * sizeof(double));
-        memcpy(out_b[28] + base, nd[10], tlen * sizeof(double));
-        memcpy(out_b[30] + base, nd[11], tlen * sizeof(double));
-        memcpy(out_b[33] + base, nd[12], tlen * sizeof(double));
-        memcpy(out_b[39] + base, nd[13], tlen * sizeof(double));
-        memcpy(out_b[43] + base, nd[14], tlen * sizeof(double));
-        memcpy(out_b[47] + base, nd[15], tlen * sizeof(double));
+        memcpy(out_b[1] + base, nd[7], tlen * sizeof(double));
+        memcpy(out_b[4] + base, nd[8], tlen * sizeof(double));
+        memcpy(out_b[7] + base, nd[1], tlen * sizeof(double));
+        memcpy(out_b[9] + base, nd[9], tlen * sizeof(double));
+        memcpy(out_b[12] + base, nd[10], tlen * sizeof(double));
+        memcpy(out_b[15] + base, nd[11], tlen * sizeof(double));
+        memcpy(out_b[20] + base, nd[3], tlen * sizeof(double));
+        memcpy(out_b[23] + base, nd[4], tlen * sizeof(double));
+        memcpy(out_b[25] + base, nd[12], tlen * sizeof(double));
+        memcpy(out_b[28] + base, nd[2], tlen * sizeof(double));
+        memcpy(out_b[30] + base, nd[6], tlen * sizeof(double));
+        memcpy(out_b[35] + base, nd[13], tlen * sizeof(double));
+        memcpy(out_b[40] + base, nd[14], tlen * sizeof(double));
+        memcpy(out_b[41] + base, nd[15], tlen * sizeof(double));
     }
 }
 static inline void slp_wr1_Ralt_f64(
@@ -1170,154 +1169,152 @@ static inline void slp_wr1_Ralt_f64(
         nd[13] = in_b[13] + base;
         nd[14] = in_b[14] + base;
         nd[15] = in_b[15] + base;
-        { double * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const double * __restrict__ x = nd[9]; const double * __restrict__ y = nd[15];
+        { double * __restrict__ d = (out_b[3] + base); const double * __restrict__ x = nd[2]; const double * __restrict__ y = nd[4];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[16] = d; }
-        { double * __restrict__ d = (out_b[37] + base); const double * __restrict__ x = nd[3]; const double * __restrict__ y = nd[16];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[17] = d; }
-        { double * __restrict__ d = (out_b[33] + base); const double * __restrict__ x = nd[16]; const double * __restrict__ y = nd[14];
+        { double * __restrict__ d = (out_b[16] + base); const double * __restrict__ x = nd[2]; const double * __restrict__ y = nd[12];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[17] = d; }
+        { double * __restrict__ d = (out_b[18] + base); const double * __restrict__ x = nd[2]; const double * __restrict__ y = nd[13];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[18] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const double * __restrict__ x = nd[6]; const double * __restrict__ y = nd[12];
+        { double * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const double * __restrict__ x = nd[5]; const double * __restrict__ y = nd[16];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[19] = d; }
-        { double * __restrict__ d = (out_b[27] + base); const double * __restrict__ x = nd[4]; const double * __restrict__ y = nd[19];
+        { double * __restrict__ d = (out_b[26] + base); const double * __restrict__ x = nd[17]; const double * __restrict__ y = nd[19];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[20] = d; }
-        { double * __restrict__ d = (out_b[31] + base); const double * __restrict__ x = nd[19]; const double * __restrict__ y = nd[13];
+        { double * __restrict__ d = (out_b[11] + base); const double * __restrict__ x = nd[19]; const double * __restrict__ y = nd[14];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[21] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const double * __restrict__ x = nd[3]; const double * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const double * __restrict__ x = nd[18]; const double * __restrict__ y = nd[1];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[22] = d; }
-        { double * __restrict__ d = (out_b[19] + base); const double * __restrict__ x = nd[21]; const double * __restrict__ y = nd[22];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[33] + base); const double * __restrict__ x = nd[22]; const double * __restrict__ y = nd[8];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[23] = d; }
-        { double * __restrict__ d = (out_b[46] + base); const double * __restrict__ x = nd[22]; const double * __restrict__ y = nd[9];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const double * __restrict__ x = nd[11]; const double * __restrict__ y = nd[21];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[24] = d; }
-        { double * __restrict__ d = (out_b[17] + base); const double * __restrict__ x = nd[22]; const double * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[41] + base); const double * __restrict__ x = nd[23]; const double * __restrict__ y = nd[24];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[25] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[13];
+        { double * __restrict__ d = (out_b[34] + base); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[7];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[26] = d; }
-        { double * __restrict__ d = (out_b[36] + base); const double * __restrict__ x = nd[17]; const double * __restrict__ y = nd[26];
+        { double * __restrict__ d = (out_b[43] + base); const double * __restrict__ x = nd[7]; const double * __restrict__ y = nd[9];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[27] = d; }
-        { double * __restrict__ d = (out_b[9] + base); const double * __restrict__ x = nd[26]; const double * __restrict__ y = nd[14];
+        { double * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const double * __restrict__ x = nd[23]; const double * __restrict__ y = nd[27];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[28] = d; }
-        { double * __restrict__ d = (out_b[25] + base); const double * __restrict__ x = nd[20]; const double * __restrict__ y = nd[26];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[29] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const double * __restrict__ x = nd[3]; const double * __restrict__ y = nd[10];
+        { double * __restrict__ d = (out_b[37] + base); const double * __restrict__ x = nd[28]; const double * __restrict__ y = nd[16];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[29] = d; }
+        { double * __restrict__ d = (out_b[47] + base); const double * __restrict__ x = nd[17]; const double * __restrict__ y = nd[28];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[30] = d; }
-        { double * __restrict__ d = (out_b[26] + base); const double * __restrict__ x = nd[9]; const double * __restrict__ y = nd[30];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[36] + base); const double * __restrict__ x = nd[29]; const double * __restrict__ y = nd[7];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[31] = d; }
-        { double * __restrict__ d = (out_b[35] + base); const double * __restrict__ x = nd[4]; const double * __restrict__ y = nd[30];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const double * __restrict__ x = nd[21]; const double * __restrict__ y = nd[26];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[32] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const double * __restrict__ x = nd[11]; const double * __restrict__ y = nd[13];
+        { double * __restrict__ d = (out_b[27] + base); const double * __restrict__ x = nd[18]; const double * __restrict__ y = nd[32];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[33] = d; }
-        { double * __restrict__ d = (out_b[38] + base); const double * __restrict__ x = nd[15]; const double * __restrict__ y = nd[33];
+        { double * __restrict__ d = (out_b[25] + base); const double * __restrict__ x = nd[33]; const double * __restrict__ y = nd[7];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[34] = d; }
-        { double * __restrict__ d = (out_b[0] + base); const double * __restrict__ x = nd[20]; const double * __restrict__ y = nd[33];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const double * __restrict__ x = nd[6]; const double * __restrict__ y = nd[26];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[35] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const double * __restrict__ x = nd[2]; const double * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[0] + base); const double * __restrict__ x = nd[33]; const double * __restrict__ y = nd[35];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[36] = d; }
-        { double * __restrict__ d = (out_b[20] + base); const double * __restrict__ x = nd[36]; const double * __restrict__ y = nd[18];
+        { double * __restrict__ d = (out_b[38] + base); const double * __restrict__ x = nd[30]; const double * __restrict__ y = nd[35];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[37] = d; }
-        { double * __restrict__ d = (out_b[10] + base); const double * __restrict__ x = nd[21]; const double * __restrict__ y = nd[36];
+        { double * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const double * __restrict__ x = nd[17]; const double * __restrict__ y = nd[29];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[38] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const double * __restrict__ x = nd[17]; const double * __restrict__ y = nd[18];
+        { double * __restrict__ d = (out_b[39] + base); const double * __restrict__ x = nd[38]; const double * __restrict__ y = nd[27];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[39] = d; }
-        { double * __restrict__ d = (out_b[39] + base); const double * __restrict__ x = nd[39]; const double * __restrict__ y = nd[15];
+        { double * __restrict__ d = (out_b[1] + base); const double * __restrict__ x = nd[22]; const double * __restrict__ y = nd[39];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[40] = d; }
-        { double * __restrict__ d = (out_b[14] + base); const double * __restrict__ x = nd[39]; const double * __restrict__ y = nd[9];
+        { double * __restrict__ d = (out_b[14] + base); const double * __restrict__ x = nd[23]; const double * __restrict__ y = nd[38];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[41] = d; }
-        { double * __restrict__ d = (out_b[42] + base); const double * __restrict__ x = nd[41]; const double * __restrict__ y = nd[33];
+        { double * __restrict__ d = (out_b[42] + base); const double * __restrict__ x = nd[35]; const double * __restrict__ y = nd[41];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[42] = d; }
-        { double * __restrict__ d = (out_b[1] + base); const double * __restrict__ x = nd[36]; const double * __restrict__ y = nd[40];
+        { double * __restrict__ d = (out_b[30] + base); const double * __restrict__ x = nd[39]; const double * __restrict__ y = nd[24];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[43] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const double * __restrict__ x = nd[5]; const double * __restrict__ y = nd[12];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const double * __restrict__ x = nd[27]; const double * __restrict__ y = nd[10];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[44] = d; }
-        { double * __restrict__ d = (out_b[22] + base); const double * __restrict__ x = nd[17]; const double * __restrict__ y = nd[44];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[22] + base); const double * __restrict__ x = nd[29]; const double * __restrict__ y = nd[44];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[45] = d; }
-        { double * __restrict__ d = (out_b[12] + base); const double * __restrict__ x = nd[44]; const double * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[24] + base); const double * __restrict__ x = nd[3]; const double * __restrict__ y = nd[44];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[46] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const double * __restrict__ x = nd[7]; const double * __restrict__ y = nd[41];
+        { double * __restrict__ d = (out_b[21] + base); const double * __restrict__ x = nd[32]; const double * __restrict__ y = nd[46];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[47] = d; }
-        { double * __restrict__ d = (out_b[32] + base); const double * __restrict__ x = nd[47]; const double * __restrict__ y = nd[12];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[48] = d; }
-        { double * __restrict__ d = (out_b[6] + base); const double * __restrict__ x = nd[15]; const double * __restrict__ y = nd[47];
+        { double * __restrict__ d = (out_b[35] + base); const double * __restrict__ x = nd[19]; const double * __restrict__ y = nd[47];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[48] = d; }
+        { double * __restrict__ d = (out_b[7] + base); const double * __restrict__ x = nd[24]; const double * __restrict__ y = nd[47];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[49] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const double * __restrict__ x = nd[1]; const double * __restrict__ y = nd[4];
+        { double * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const double * __restrict__ x = nd[15]; const double * __restrict__ y = nd[46];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[50] = d; }
-        { double * __restrict__ d = (out_b[41] + base); const double * __restrict__ x = nd[18]; const double * __restrict__ y = nd[50];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[51] = d; }
-        { double * __restrict__ d = (out_b[30] + base); const double * __restrict__ x = nd[50]; const double * __restrict__ y = nd[40];
+        { double * __restrict__ d = (out_b[2] + base); const double * __restrict__ x = nd[50]; const double * __restrict__ y = nd[41];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[51] = d; }
+        { double * __restrict__ d = (out_b[6] + base); const double * __restrict__ x = nd[30]; const double * __restrict__ y = nd[50];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[52] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const double * __restrict__ x = nd[4]; const double * __restrict__ y = nd[12];
+        { double * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const double * __restrict__ x = nd[26]; const double * __restrict__ y = nd[46];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[53] = d; }
-        { double * __restrict__ d = (out_b[8] + base); const double * __restrict__ x = nd[21]; const double * __restrict__ y = nd[53];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[31] + base); const double * __restrict__ x = nd[18]; const double * __restrict__ y = nd[53];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[54] = d; }
-        { double * __restrict__ d = (out_b[28] + base); const double * __restrict__ x = nd[47]; const double * __restrict__ y = nd[54];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[8] + base); const double * __restrict__ x = nd[54]; const double * __restrict__ y = nd[32];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[55] = d; }
-        { double * __restrict__ d = (out_b[11] + base); const double * __restrict__ x = nd[53]; const double * __restrict__ y = nd[13];
+        { double * __restrict__ d = (out_b[10] + base); const double * __restrict__ x = nd[53]; const double * __restrict__ y = nd[1];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[56] = d; }
-        { double * __restrict__ d = (out_b[40] + base); const double * __restrict__ x = nd[30]; const double * __restrict__ y = nd[56];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[19] + base); const double * __restrict__ x = nd[2]; const double * __restrict__ y = nd[54];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[57] = d; }
-        { double * __restrict__ d = (out_b[23] + base); const double * __restrict__ x = nd[54]; const double * __restrict__ y = nd[44];
+        { double * __restrict__ d = (out_b[23] + base); const double * __restrict__ x = nd[55]; const double * __restrict__ y = nd[44];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[58] = d; }
-        { double * __restrict__ d = (out_b[15] + base); const double * __restrict__ x = nd[50]; const double * __restrict__ y = nd[56];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[28] + base); const double * __restrict__ x = nd[50]; const double * __restrict__ y = nd[55];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[59] = d; }
-        memcpy(out_b[2] + base, nd[7], tlen * sizeof(double));
-        memcpy(out_b[3] + base, nd[3], tlen * sizeof(double));
-        memcpy(out_b[4] + base, nd[5], tlen * sizeof(double));
-        memcpy(out_b[5] + base, nd[2], tlen * sizeof(double));
-        memcpy(out_b[7] + base, nd[1], tlen * sizeof(double));
-        memcpy(out_b[13] + base, nd[8], tlen * sizeof(double));
-        memcpy(out_b[16] + base, nd[9], tlen * sizeof(double));
-        memcpy(out_b[18] + base, nd[6], tlen * sizeof(double));
-        memcpy(out_b[21] + base, nd[4], tlen * sizeof(double));
-        memcpy(out_b[24] + base, nd[12], tlen * sizeof(double));
-        memcpy(out_b[29] + base, nd[10], tlen * sizeof(double));
-        memcpy(out_b[34] + base, nd[13], tlen * sizeof(double));
-        memcpy(out_b[43] + base, nd[14], tlen * sizeof(double));
-        memcpy(out_b[44] + base, nd[11], tlen * sizeof(double));
+        memcpy(out_b[4] + base, nd[3], tlen * sizeof(double));
+        memcpy(out_b[5] + base, nd[1], tlen * sizeof(double));
+        memcpy(out_b[9] + base, nd[9], tlen * sizeof(double));
+        memcpy(out_b[12] + base, nd[10], tlen * sizeof(double));
+        memcpy(out_b[13] + base, nd[4], tlen * sizeof(double));
+        memcpy(out_b[15] + base, nd[11], tlen * sizeof(double));
+        memcpy(out_b[17] + base, nd[13], tlen * sizeof(double));
+        memcpy(out_b[20] + base, nd[8], tlen * sizeof(double));
+        memcpy(out_b[29] + base, nd[5], tlen * sizeof(double));
+        memcpy(out_b[32] + base, nd[15], tlen * sizeof(double));
+        memcpy(out_b[40] + base, nd[14], tlen * sizeof(double));
+        memcpy(out_b[44] + base, nd[6], tlen * sizeof(double));
         memcpy(out_b[45] + base, nd[0], tlen * sizeof(double));
-        memcpy(out_b[47] + base, nd[15], tlen * sizeof(double));
+        memcpy(out_b[46] + base, nd[12], tlen * sizeof(double));
     }
 }
 static inline void slp_wr1_Palt_f64(
@@ -1378,244 +1375,244 @@ static inline void slp_wr1_Palt_f64(
         nd[45] = in_b[45] + base;
         nd[46] = in_b[46] + base;
         nd[47] = in_b[47] + base;
-        { double * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const double * __restrict__ x = nd[2]; const double * __restrict__ y = nd[42];
+        { double * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const double * __restrict__ x = nd[21]; const double * __restrict__ y = nd[35];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[48] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const double * __restrict__ x = nd[42]; const double * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const double * __restrict__ x = nd[8]; const double * __restrict__ y = nd[23];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[49] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const double * __restrict__ x = nd[10]; const double * __restrict__ y = nd[19];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const double * __restrict__ x = nd[43]; const double * __restrict__ y = nd[48];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[50] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const double * __restrict__ x = nd[19]; const double * __restrict__ y = nd[31];
+        { double * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const double * __restrict__ x = nd[50]; const double * __restrict__ y = nd[12];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[51] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const double * __restrict__ x = nd[16]; const double * __restrict__ y = nd[46];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[52] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const double * __restrict__ x = nd[46]; const double * __restrict__ y = nd[26];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[53] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const double * __restrict__ x = nd[8]; const double * __restrict__ y = nd[52];
+        { double * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const double * __restrict__ x = nd[34]; const double * __restrict__ y = nd[45];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[52] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const double * __restrict__ x = nd[25]; const double * __restrict__ y = nd[27];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[53] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const double * __restrict__ x = nd[53]; const double * __restrict__ y = nd[29];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[54] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const double * __restrict__ x = nd[49]; const double * __restrict__ y = nd[51];
+        { double * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const double * __restrict__ x = nd[54]; const double * __restrict__ y = nd[3];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[55] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const double * __restrict__ x = nd[5]; const double * __restrict__ y = nd[17];
+        { double * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const double * __restrict__ x = nd[19]; const double * __restrict__ y = nd[31];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[56] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const double * __restrict__ x = nd[18]; const double * __restrict__ y = nd[17];
+        { double * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const double * __restrict__ x = nd[11]; const double * __restrict__ y = nd[40];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[57] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const double * __restrict__ x = nd[28]; const double * __restrict__ y = nd[23];
+        { double * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const double * __restrict__ x = nd[56]; const double * __restrict__ y = nd[55];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[58] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const double * __restrict__ x = nd[54]; const double * __restrict__ y = nd[23];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const double * __restrict__ x = nd[58]; const double * __restrict__ y = nd[57];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[59] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)12 * tlen); const double * __restrict__ x = nd[59]; const double * __restrict__ y = nd[57];
+        { double * __restrict__ d = (tmp_tile + (size_t)12 * tlen); const double * __restrict__ x = nd[16]; const double * __restrict__ y = nd[46];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[60] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)13 * tlen); const double * __restrict__ x = nd[43]; const double * __restrict__ y = nd[57];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)13 * tlen); const double * __restrict__ x = nd[60]; const double * __restrict__ y = nd[49];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[61] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)14 * tlen); const double * __restrict__ x = nd[39]; const double * __restrict__ y = nd[1];
+        { double * __restrict__ d = (tmp_tile + (size_t)14 * tlen); const double * __restrict__ x = nd[36]; const double * __restrict__ y = nd[37];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[62] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)15 * tlen); const double * __restrict__ x = nd[30]; const double * __restrict__ y = nd[1];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)15 * tlen); const double * __restrict__ x = nd[62]; const double * __restrict__ y = nd[56];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[63] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)16 * tlen); const double * __restrict__ x = nd[24]; const double * __restrict__ y = nd[62];
+        { double * __restrict__ d = (tmp_tile + (size_t)16 * tlen); const double * __restrict__ x = nd[63]; const double * __restrict__ y = nd[52];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[64] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)17 * tlen); const double * __restrict__ x = nd[35]; const double * __restrict__ y = nd[21];
+        { double * __restrict__ d = (tmp_tile + (size_t)17 * tlen); const double * __restrict__ x = nd[64]; const double * __restrict__ y = nd[49];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[65] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)18 * tlen); const double * __restrict__ x = nd[35]; const double * __restrict__ y = nd[7];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)18 * tlen); const double * __restrict__ x = nd[13]; const double * __restrict__ y = nd[29];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[66] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)19 * tlen); const double * __restrict__ x = nd[29]; const double * __restrict__ y = nd[13];
+        { double * __restrict__ d = (tmp_tile + (size_t)19 * tlen); const double * __restrict__ x = nd[65]; const double * __restrict__ y = nd[51];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[67] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)20 * tlen); const double * __restrict__ x = nd[13]; const double * __restrict__ y = nd[3];
+        { double * __restrict__ d = (tmp_tile + (size_t)20 * tlen); const double * __restrict__ x = nd[22]; const double * __restrict__ y = nd[36];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[68] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)21 * tlen); const double * __restrict__ x = nd[6]; const double * __restrict__ y = nd[50];
+        { double * __restrict__ d = (tmp_tile + (size_t)21 * tlen); const double * __restrict__ x = nd[67]; const double * __restrict__ y = nd[68];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[69] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)22 * tlen); const double * __restrict__ x = nd[62]; const double * __restrict__ y = nd[55];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[70] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)23 * tlen); const double * __restrict__ x = nd[32]; const double * __restrict__ y = nd[4];
+        { double * __restrict__ d = (tmp_tile + (size_t)22 * tlen); const double * __restrict__ x = nd[24]; const double * __restrict__ y = nd[4];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[70] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)23 * tlen); const double * __restrict__ x = nd[70]; const double * __restrict__ y = nd[53];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[71] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)24 * tlen); const double * __restrict__ x = nd[64]; const double * __restrict__ y = nd[4];
+        { double * __restrict__ d = (tmp_tile + (size_t)24 * tlen); const double * __restrict__ x = nd[71]; const double * __restrict__ y = nd[51];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[72] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)25 * tlen); const double * __restrict__ x = nd[47]; const double * __restrict__ y = nd[65];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)25 * tlen); const double * __restrict__ x = nd[72]; const double * __restrict__ y = nd[63];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[73] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)26 * tlen); const double * __restrict__ x = nd[65]; const double * __restrict__ y = nd[60];
+        { double * __restrict__ d = (tmp_tile + (size_t)26 * tlen); const double * __restrict__ x = nd[18]; const double * __restrict__ y = nd[17];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[74] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)27 * tlen); const double * __restrict__ x = nd[74]; const double * __restrict__ y = nd[72];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[75] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)28 * tlen); const double * __restrict__ x = nd[50]; const double * __restrict__ y = nd[75];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[76] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)29 * tlen); const double * __restrict__ x = nd[27]; const double * __restrict__ y = nd[68];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[77] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)30 * tlen); const double * __restrict__ x = nd[70]; const double * __restrict__ y = nd[68];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[78] = d; }
-        { double * __restrict__ d = (out_b[7] + base); const double * __restrict__ x = nd[48]; const double * __restrict__ y = nd[66];
+        { double * __restrict__ d = (tmp_tile + (size_t)27 * tlen); const double * __restrict__ x = nd[26]; const double * __restrict__ y = nd[46];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[79] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)31 * tlen); const double * __restrict__ x = nd[75]; const double * __restrict__ y = nd[66];
+          nd[75] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)28 * tlen); const double * __restrict__ x = nd[74]; const double * __restrict__ y = nd[61];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[76] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)29 * tlen); const double * __restrict__ x = nd[76]; const double * __restrict__ y = nd[48];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[77] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)30 * tlen); const double * __restrict__ x = nd[77]; const double * __restrict__ y = nd[55];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[78] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)31 * tlen); const double * __restrict__ x = nd[78]; const double * __restrict__ y = nd[75];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[79] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)32 * tlen); const double * __restrict__ x = nd[9]; const double * __restrict__ y = nd[12];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[80] = d; }
-        { double * __restrict__ d = (out_b[4] + base); const double * __restrict__ x = nd[38]; const double * __restrict__ y = nd[69];
+        { double * __restrict__ d = (tmp_tile + (size_t)33 * tlen); const double * __restrict__ x = nd[80]; const double * __restrict__ y = nd[73];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[81] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)32 * tlen); const double * __restrict__ x = nd[38]; const double * __restrict__ y = nd[73];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)34 * tlen); const double * __restrict__ x = nd[81]; const double * __restrict__ y = nd[67];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[82] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)33 * tlen); const double * __restrict__ x = nd[55]; const double * __restrict__ y = nd[76];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)35 * tlen); const double * __restrict__ x = nd[73]; const double * __restrict__ y = nd[69];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[83] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)34 * tlen); const double * __restrict__ x = nd[37]; const double * __restrict__ y = nd[83];
+        { double * __restrict__ d = (tmp_tile + (size_t)36 * tlen); const double * __restrict__ x = nd[59]; const double * __restrict__ y = nd[61];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[84] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)35 * tlen); const double * __restrict__ x = nd[83]; const double * __restrict__ y = nd[52];
+        { double * __restrict__ d = (tmp_tile + (size_t)37 * tlen); const double * __restrict__ x = nd[84]; const double * __restrict__ y = nd[66];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[85] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)36 * tlen); const double * __restrict__ x = nd[82]; const double * __restrict__ y = nd[78];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)38 * tlen); const double * __restrict__ x = nd[39]; const double * __restrict__ y = nd[77];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[86] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)37 * tlen); const double * __restrict__ x = nd[80]; const double * __restrict__ y = nd[78];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)39 * tlen); const double * __restrict__ x = nd[86]; const double * __restrict__ y = nd[81];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[87] = d; }
-        { double * __restrict__ d = (out_b[15] + base); const double * __restrict__ x = nd[71]; const double * __restrict__ y = nd[53];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)40 * tlen); const double * __restrict__ x = nd[87]; const double * __restrict__ y = nd[70];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[88] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)38 * tlen); const double * __restrict__ x = nd[86]; const double * __restrict__ y = nd[53];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)41 * tlen); const double * __restrict__ x = nd[33]; const double * __restrict__ y = nd[69];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[89] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)39 * tlen); const double * __restrict__ x = nd[86]; const double * __restrict__ y = nd[63];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)42 * tlen); const double * __restrict__ x = nd[89]; const double * __restrict__ y = nd[59];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[90] = d; }
-        { double * __restrict__ d = (out_b[2] + base); const double * __restrict__ x = nd[58]; const double * __restrict__ y = nd[63];
+        { double * __restrict__ d = (tmp_tile + (size_t)43 * tlen); const double * __restrict__ x = nd[90]; const double * __restrict__ y = nd[52];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[91] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)40 * tlen); const double * __restrict__ x = nd[90]; const double * __restrict__ y = nd[74];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)44 * tlen); const double * __restrict__ x = nd[74]; const double * __restrict__ y = nd[65];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[92] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)41 * tlen); const double * __restrict__ x = nd[67]; const double * __restrict__ y = nd[90];
+        { double * __restrict__ d = (tmp_tile + (size_t)45 * tlen); const double * __restrict__ x = nd[92]; const double * __restrict__ y = nd[47];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[93] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)42 * tlen); const double * __restrict__ x = nd[45]; const double * __restrict__ y = nd[67];
+        { double * __restrict__ d = (tmp_tile + (size_t)46 * tlen); const double * __restrict__ x = nd[93]; const double * __restrict__ y = nd[79];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[94] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)43 * tlen); const double * __restrict__ x = nd[93]; const double * __restrict__ y = nd[84];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)47 * tlen); const double * __restrict__ x = nd[85]; const double * __restrict__ y = nd[78];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[95] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)44 * tlen); const double * __restrict__ x = nd[89]; const double * __restrict__ y = nd[59];
+        { double * __restrict__ d = (tmp_tile + (size_t)48 * tlen); const double * __restrict__ x = nd[79]; const double * __restrict__ y = nd[84];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[96] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)45 * tlen); const double * __restrict__ x = nd[93]; const double * __restrict__ y = nd[89];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)49 * tlen); const double * __restrict__ x = nd[14]; const double * __restrict__ y = nd[85];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[97] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)46 * tlen); const double * __restrict__ x = nd[25]; const double * __restrict__ y = nd[97];
+        { double * __restrict__ d = (tmp_tile + (size_t)50 * tlen); const double * __restrict__ x = nd[97]; const double * __restrict__ y = nd[72];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[98] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)47 * tlen); const double * __restrict__ x = nd[97]; const double * __restrict__ y = nd[41];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)51 * tlen); const double * __restrict__ x = nd[98]; const double * __restrict__ y = nd[57];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[99] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)48 * tlen); const double * __restrict__ x = nd[61]; const double * __restrict__ y = nd[87];
+        { double * __restrict__ d = (tmp_tile + (size_t)52 * tlen); const double * __restrict__ x = nd[4]; const double * __restrict__ y = nd[32];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[100] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)49 * tlen); const double * __restrict__ x = nd[85]; const double * __restrict__ y = nd[87];
+        { double * __restrict__ d = (out_b[15] + base); const double * __restrict__ x = nd[100]; const double * __restrict__ y = nd[75];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[101] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)50 * tlen); const double * __restrict__ x = nd[96]; const double * __restrict__ y = nd[51];
+        { double * __restrict__ d = (tmp_tile + (size_t)53 * tlen); const double * __restrict__ x = nd[7]; const double * __restrict__ y = nd[82];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[102] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)51 * tlen); const double * __restrict__ x = nd[96]; const double * __restrict__ y = nd[34];
+        { double * __restrict__ d = (out_b[14] + base); const double * __restrict__ x = nd[102]; const double * __restrict__ y = nd[35];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[103] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)52 * tlen); const double * __restrict__ x = nd[33]; const double * __restrict__ y = nd[101];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)54 * tlen); const double * __restrict__ x = nd[10]; const double * __restrict__ y = nd[83];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[104] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)53 * tlen); const double * __restrict__ x = nd[103]; const double * __restrict__ y = nd[101];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[13] + base); const double * __restrict__ x = nd[104]; const double * __restrict__ y = nd[19];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[105] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)54 * tlen); const double * __restrict__ x = nd[77]; const double * __restrict__ y = nd[92];
+        { double * __restrict__ d = (out_b[12] + base); const double * __restrict__ x = nd[41]; const double * __restrict__ y = nd[91];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[106] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)55 * tlen); const double * __restrict__ x = nd[102]; const double * __restrict__ y = nd[92];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)55 * tlen); const double * __restrict__ x = nd[44]; const double * __restrict__ y = nd[66];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[107] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)56 * tlen); const double * __restrict__ x = nd[95]; const double * __restrict__ y = nd[22];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[11] + base); const double * __restrict__ x = nd[107]; const double * __restrict__ y = nd[45];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[108] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)57 * tlen); const double * __restrict__ x = nd[36]; const double * __restrict__ y = nd[22];
+        { double * __restrict__ d = (tmp_tile + (size_t)56 * tlen); const double * __restrict__ x = nd[20]; const double * __restrict__ y = nd[91];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[109] = d; }
-        { double * __restrict__ d = (out_b[0] + base); const double * __restrict__ x = nd[107]; const double * __restrict__ y = nd[108];
+        { double * __restrict__ d = (out_b[10] + base); const double * __restrict__ x = nd[109]; const double * __restrict__ y = nd[95];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[110] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)58 * tlen); const double * __restrict__ x = nd[11]; const double * __restrict__ y = nd[107];
+        { double * __restrict__ d = (out_b[9] + base); const double * __restrict__ x = nd[1]; const double * __restrict__ y = nd[88];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[111] = d; }
-        { double * __restrict__ d = (out_b[5] + base); const double * __restrict__ x = nd[106]; const double * __restrict__ y = nd[0];
+        { double * __restrict__ d = (tmp_tile + (size_t)57 * tlen); const double * __restrict__ x = nd[96]; const double * __restrict__ y = nd[30];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[112] = d; }
-        { double * __restrict__ d = (out_b[9] + base); const double * __restrict__ x = nd[98]; const double * __restrict__ y = nd[106];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[8] + base); const double * __restrict__ x = nd[112]; const double * __restrict__ y = nd[88];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[113] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)59 * tlen); const double * __restrict__ x = nd[111]; const double * __restrict__ y = nd[15];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[7] + base); const double * __restrict__ x = nd[2]; const double * __restrict__ y = nd[99];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[114] = d; }
-        { double * __restrict__ d = (out_b[8] + base); const double * __restrict__ x = nd[40]; const double * __restrict__ y = nd[111];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)58 * tlen); const double * __restrict__ x = nd[42]; const double * __restrict__ y = nd[99];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[115] = d; }
-        { double * __restrict__ d = (out_b[12] + base); const double * __restrict__ x = nd[104]; const double * __restrict__ y = nd[99];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[6] + base); const double * __restrict__ x = nd[115]; const double * __restrict__ y = nd[82];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[116] = d; }
-        { double * __restrict__ d = (out_b[13] + base); const double * __restrict__ x = nd[104]; const double * __restrict__ y = nd[20];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)59 * tlen); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[95];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[117] = d; }
-        { double * __restrict__ d = (out_b[3] + base); const double * __restrict__ x = nd[56]; const double * __restrict__ y = nd[109];
+        { double * __restrict__ d = (out_b[5] + base); const double * __restrict__ x = nd[117]; const double * __restrict__ y = nd[25];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[118] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)60 * tlen); const double * __restrict__ x = nd[80]; const double * __restrict__ y = nd[56];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)60 * tlen); const double * __restrict__ x = nd[6]; const double * __restrict__ y = nd[94];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[119] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)61 * tlen); const double * __restrict__ x = nd[100]; const double * __restrict__ y = nd[9];
+        { double * __restrict__ d = (out_b[4] + base); const double * __restrict__ x = nd[119]; const double * __restrict__ y = nd[83];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[120] = d; }
-        { double * __restrict__ d = (out_b[10] + base); const double * __restrict__ x = nd[12]; const double * __restrict__ y = nd[100];
+        { double * __restrict__ d = (tmp_tile + (size_t)61 * tlen); const double * __restrict__ x = nd[17]; const double * __restrict__ y = nd[5];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[121] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)62 * tlen); const double * __restrict__ x = nd[105]; const double * __restrict__ y = nd[119];
+        { double * __restrict__ d = (out_b[3] + base); const double * __restrict__ x = nd[121]; const double * __restrict__ y = nd[68];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[122] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)63 * tlen); const double * __restrict__ x = nd[76]; const double * __restrict__ y = nd[119];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[123] = d; }
-        { double * __restrict__ d = (out_b[1] + base); const double * __restrict__ x = nd[114]; const double * __restrict__ y = nd[123];
+        { double * __restrict__ d = (tmp_tile + (size_t)62 * tlen); const double * __restrict__ x = nd[28]; const double * __restrict__ y = nd[23];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[123] = d; }
+        { double * __restrict__ d = (out_b[2] + base); const double * __restrict__ x = nd[123]; const double * __restrict__ y = nd[96];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[124] = d; }
-        { double * __restrict__ d = (out_b[6] + base); const double * __restrict__ x = nd[123]; const double * __restrict__ y = nd[120];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)63 * tlen); const double * __restrict__ x = nd[15]; const double * __restrict__ y = nd[80];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[125] = d; }
-        { double * __restrict__ d = (out_b[11] + base); const double * __restrict__ x = nd[94]; const double * __restrict__ y = nd[44];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[1] + base); const double * __restrict__ x = nd[125]; const double * __restrict__ y = nd[40];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[126] = d; }
-        { double * __restrict__ d = (out_b[14] + base); const double * __restrict__ x = nd[122]; const double * __restrict__ y = nd[44];
+        { double * __restrict__ d = (out_b[0] + base); const double * __restrict__ x = nd[38]; const double * __restrict__ y = nd[94];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[127] = d; }
     }
@@ -1629,7 +1626,7 @@ static inline void slp_wr1_Lcob_f64(
     const size_t TILE = 2048;
     for (size_t base = 0; base < Blen; base += TILE) {
         size_t tlen = (base + TILE <= Blen) ? TILE : (Blen - base);
-        const double * __restrict__ nd[57];
+        const double * __restrict__ nd[30];
         nd[0] = in_b[0] + base;
         nd[1] = in_b[1] + base;
         nd[2] = in_b[2] + base;
@@ -1646,132 +1643,58 @@ static inline void slp_wr1_Lcob_f64(
         nd[13] = in_b[13] + base;
         nd[14] = in_b[14] + base;
         nd[15] = in_b[15] + base;
-        { double * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const double * __restrict__ x = nd[14]; const double * __restrict__ y = nd[13];
+        { double * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const double * __restrict__ x = nd[10]; const double * __restrict__ y = nd[14];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[16] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const double * __restrict__ x = nd[2]; const double * __restrict__ y = nd[14];
+        { double * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const double * __restrict__ x = nd[9]; const double * __restrict__ y = nd[13];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[17] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[3];
+        { double * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const double * __restrict__ x = nd[17]; const double * __restrict__ y = nd[16];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[18] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const double * __restrict__ x = nd[18];
+        { double * __restrict__ d = (out_b[0] + base); const double * __restrict__ x = nd[18];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
           nd[19] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const double * __restrict__ x = nd[9]; const double * __restrict__ y = nd[10];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[8] + base); const double * __restrict__ x = nd[6]; const double * __restrict__ y = nd[16];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[20] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const double * __restrict__ x = nd[20]; const double * __restrict__ y = nd[16];
+        { double * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const double * __restrict__ x = nd[7]; const double * __restrict__ y = nd[6];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[21] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const double * __restrict__ x = nd[21];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
+        { double * __restrict__ d = (out_b[2] + base); const double * __restrict__ x = nd[4]; const double * __restrict__ y = nd[21];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[22] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const double * __restrict__ x = nd[7]; const double * __restrict__ y = nd[4];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[7] + base); const double * __restrict__ x = nd[5]; const double * __restrict__ y = nd[21];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[23] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const double * __restrict__ x = nd[23];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
-          nd[24] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const double * __restrict__ x = nd[19]; const double * __restrict__ y = nd[24];
+        { double * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const double * __restrict__ x = nd[1]; const double * __restrict__ y = nd[2];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[24] = d; }
+        { double * __restrict__ d = (out_b[3] + base); const double * __restrict__ x = nd[24]; const double * __restrict__ y = nd[3];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[25] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const double * __restrict__ x = nd[6]; const double * __restrict__ y = nd[5];
+        { double * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[3];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[26] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const double * __restrict__ x = nd[1]; const double * __restrict__ y = nd[17];
+        { double * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const double * __restrict__ x = nd[4]; const double * __restrict__ y = nd[7];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[27] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)12 * tlen); const double * __restrict__ x = nd[27]; const double * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const double * __restrict__ x = nd[26]; const double * __restrict__ y = nd[27];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[28] = d; }
-        { double * __restrict__ d = (out_b[5] + base); const double * __restrict__ x = nd[28]; const double * __restrict__ y = nd[3];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[29] = d; }
-        { double * __restrict__ d = (out_b[0] + base); const double * __restrict__ x = nd[26]; const double * __restrict__ y = nd[7];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[30] = d; }
-        { double * __restrict__ d = (out_b[14] + base); const double * __restrict__ x = nd[22]; const double * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[31] = d; }
-        { double * __restrict__ d = (out_b[10] + base); const double * __restrict__ x = nd[23]; const double * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[32] = d; }
-        { double * __restrict__ d = (out_b[7] + base); const double * __restrict__ x = nd[6]; const double * __restrict__ y = nd[17];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[33] = d; }
-        { double * __restrict__ d = (out_b[3] + base); const double * __restrict__ x = nd[25]; const double * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[34] = d; }
-        { double * __restrict__ d = (out_b[9] + base); const double * __restrict__ x = nd[1]; const double * __restrict__ y = nd[25];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[35] = d; }
-        { double * __restrict__ d = (out_b[6] + base); const double * __restrict__ x = nd[25]; const double * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[36] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)13 * tlen); const double * __restrict__ x = nd[30]; const double * __restrict__ y = nd[15];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[37] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)14 * tlen); const double * __restrict__ x = nd[37]; const double * __restrict__ y = nd[29];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[38] = d; }
-        { double * __restrict__ d = (out_b[1] + base); const double * __restrict__ x = nd[38]; const double * __restrict__ y = nd[16];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[39] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)15 * tlen); const double * __restrict__ x = nd[7]; const double * __restrict__ y = nd[4];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[40] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)16 * tlen); const double * __restrict__ x = nd[40];
+        { double * __restrict__ d = (out_b[5] + base); const double * __restrict__ x = nd[28];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
-          nd[41] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)17 * tlen); const double * __restrict__ x = nd[41]; const double * __restrict__ y = nd[16];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[42] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)18 * tlen); const double * __restrict__ x = nd[42]; const double * __restrict__ y = nd[19];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[43] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)19 * tlen); const double * __restrict__ x = nd[43]; const double * __restrict__ y = nd[12];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[44] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)20 * tlen); const double * __restrict__ x = nd[44]; const double * __restrict__ y = nd[29];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[45] = d; }
-        { double * __restrict__ d = (out_b[4] + base); const double * __restrict__ x = nd[45]; const double * __restrict__ y = nd[26];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[46] = d; }
-        { double * __restrict__ d = (out_b[12] + base); const double * __restrict__ x = nd[22]; const double * __restrict__ y = nd[29];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[47] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)21 * tlen); const double * __restrict__ x = nd[31]; const double * __restrict__ y = nd[13];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[48] = d; }
-        { double * __restrict__ d = (out_b[13] + base); const double * __restrict__ x = nd[48]; const double * __restrict__ y = nd[30];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[49] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)22 * tlen); const double * __restrict__ x = nd[25];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (2.0);
-          nd[50] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)23 * tlen); const double * __restrict__ x = nd[50]; const double * __restrict__ y = nd[1];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[51] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)24 * tlen); const double * __restrict__ x = nd[51]; const double * __restrict__ y = nd[10];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[52] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)25 * tlen); const double * __restrict__ x = nd[52]; const double * __restrict__ y = nd[22];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[53] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)26 * tlen); const double * __restrict__ x = nd[53]; const double * __restrict__ y = nd[11];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[54] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)27 * tlen); const double * __restrict__ x = nd[54]; const double * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[55] = d; }
-        { double * __restrict__ d = (out_b[15] + base); const double * __restrict__ x = nd[55]; const double * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[56] = d; }
-        memcpy(out_b[2] + base, nd[11], tlen * sizeof(double));
-        memcpy(out_b[8] + base, nd[6], tlen * sizeof(double));
-        memcpy(out_b[11] + base, nd[7], tlen * sizeof(double));
+          nd[29] = d; }
+        memcpy(out_b[1] + base, nd[11], tlen * sizeof(double));
+        memcpy(out_b[4] + base, nd[6], tlen * sizeof(double));
+        memcpy(out_b[6] + base, nd[7], tlen * sizeof(double));
+        memcpy(out_b[9] + base, nd[13], tlen * sizeof(double));
+        memcpy(out_b[10] + base, nd[14], tlen * sizeof(double));
+        memcpy(out_b[11] + base, nd[15], tlen * sizeof(double));
+        memcpy(out_b[12] + base, nd[1], tlen * sizeof(double));
+        memcpy(out_b[13] + base, nd[8], tlen * sizeof(double));
+        memcpy(out_b[14] + base, nd[12], tlen * sizeof(double));
+        memcpy(out_b[15] + base, nd[3], tlen * sizeof(double));
     }
 }
 static inline void slp_wr1_Rcob_f64(
@@ -1783,7 +1706,7 @@ static inline void slp_wr1_Rcob_f64(
     const size_t TILE = 2048;
     for (size_t base = 0; base < Blen; base += TILE) {
         size_t tlen = (base + TILE <= Blen) ? TILE : (Blen - base);
-        const double * __restrict__ nd[57];
+        const double * __restrict__ nd[30];
         nd[0] = in_b[0] + base;
         nd[1] = in_b[1] + base;
         nd[2] = in_b[2] + base;
@@ -1800,132 +1723,58 @@ static inline void slp_wr1_Rcob_f64(
         nd[13] = in_b[13] + base;
         nd[14] = in_b[14] + base;
         nd[15] = in_b[15] + base;
-        { double * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const double * __restrict__ x = nd[11]; const double * __restrict__ y = nd[7];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[16] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const double * __restrict__ x = nd[10]; const double * __restrict__ y = nd[11];
+        { double * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const double * __restrict__ x = nd[8]; const double * __restrict__ y = nd[12];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[16] = d; }
+        { double * __restrict__ d = (out_b[0] + base); const double * __restrict__ x = nd[4]; const double * __restrict__ y = nd[16];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[17] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const double * __restrict__ x = nd[2]; const double * __restrict__ y = nd[14];
+        { double * __restrict__ d = (out_b[5] + base); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[16];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[18] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const double * __restrict__ x = nd[18];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
-          nd[19] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const double * __restrict__ x = nd[5]; const double * __restrict__ y = nd[9];
+        { double * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const double * __restrict__ x = nd[9]; const double * __restrict__ y = nd[11];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[19] = d; }
+        { double * __restrict__ d = (out_b[8] + base); const double * __restrict__ x = nd[8]; const double * __restrict__ y = nd[19];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[20] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const double * __restrict__ x = nd[20]; const double * __restrict__ y = nd[16];
+        { double * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const double * __restrict__ x = nd[5]; const double * __restrict__ y = nd[7];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[21] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const double * __restrict__ x = nd[21];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
+        { double * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const double * __restrict__ x = nd[21]; const double * __restrict__ y = nd[19];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[22] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[12];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[23] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const double * __restrict__ x = nd[23];
+        { double * __restrict__ d = (out_b[7] + base); const double * __restrict__ x = nd[22];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
+          nd[23] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const double * __restrict__ x = nd[6]; const double * __restrict__ y = nd[10];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[24] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const double * __restrict__ x = nd[19]; const double * __restrict__ y = nd[24];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[3] + base); const double * __restrict__ x = nd[24]; const double * __restrict__ y = nd[14];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[25] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const double * __restrict__ x = nd[8]; const double * __restrict__ y = nd[4];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[2];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[26] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const double * __restrict__ x = nd[17]; const double * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const double * __restrict__ x = nd[12]; const double * __restrict__ y = nd[14];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[27] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)12 * tlen); const double * __restrict__ x = nd[27]; const double * __restrict__ y = nd[11];
+        { double * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const double * __restrict__ x = nd[26]; const double * __restrict__ y = nd[27];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[28] = d; }
-        { double * __restrict__ d = (out_b[5] + base); const double * __restrict__ x = nd[28]; const double * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[29] = d; }
-        { double * __restrict__ d = (out_b[0] + base); const double * __restrict__ x = nd[26]; const double * __restrict__ y = nd[12];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[30] = d; }
-        { double * __restrict__ d = (out_b[14] + base); const double * __restrict__ x = nd[22]; const double * __restrict__ y = nd[11];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[31] = d; }
-        { double * __restrict__ d = (out_b[10] + base); const double * __restrict__ x = nd[23]; const double * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[32] = d; }
-        { double * __restrict__ d = (out_b[7] + base); const double * __restrict__ x = nd[8]; const double * __restrict__ y = nd[17];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[33] = d; }
-        { double * __restrict__ d = (out_b[3] + base); const double * __restrict__ x = nd[25]; const double * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[34] = d; }
-        { double * __restrict__ d = (out_b[9] + base); const double * __restrict__ x = nd[25]; const double * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[35] = d; }
-        { double * __restrict__ d = (out_b[6] + base); const double * __restrict__ x = nd[25]; const double * __restrict__ y = nd[1];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[36] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)13 * tlen); const double * __restrict__ x = nd[30]; const double * __restrict__ y = nd[15];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[37] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)14 * tlen); const double * __restrict__ x = nd[37]; const double * __restrict__ y = nd[29];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[38] = d; }
-        { double * __restrict__ d = (out_b[1] + base); const double * __restrict__ x = nd[38]; const double * __restrict__ y = nd[16];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[39] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)15 * tlen); const double * __restrict__ x = nd[12]; const double * __restrict__ y = nd[0];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[40] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)16 * tlen); const double * __restrict__ x = nd[40];
+        { double * __restrict__ d = (out_b[2] + base); const double * __restrict__ x = nd[28];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
-          nd[41] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)17 * tlen); const double * __restrict__ x = nd[16]; const double * __restrict__ y = nd[41];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[42] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)18 * tlen); const double * __restrict__ x = nd[42]; const double * __restrict__ y = nd[19];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[43] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)19 * tlen); const double * __restrict__ x = nd[43]; const double * __restrict__ y = nd[3];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[44] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)20 * tlen); const double * __restrict__ x = nd[44]; const double * __restrict__ y = nd[29];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[45] = d; }
-        { double * __restrict__ d = (out_b[4] + base); const double * __restrict__ x = nd[45]; const double * __restrict__ y = nd[26];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[46] = d; }
-        { double * __restrict__ d = (out_b[12] + base); const double * __restrict__ x = nd[22]; const double * __restrict__ y = nd[29];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[47] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)21 * tlen); const double * __restrict__ x = nd[31]; const double * __restrict__ y = nd[7];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[48] = d; }
-        { double * __restrict__ d = (out_b[13] + base); const double * __restrict__ x = nd[48]; const double * __restrict__ y = nd[30];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[49] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)22 * tlen); const double * __restrict__ x = nd[25];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (2.0);
-          nd[50] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)23 * tlen); const double * __restrict__ x = nd[50]; const double * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[51] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)24 * tlen); const double * __restrict__ x = nd[51]; const double * __restrict__ y = nd[9];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[52] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)25 * tlen); const double * __restrict__ x = nd[52]; const double * __restrict__ y = nd[22];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[53] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)26 * tlen); const double * __restrict__ x = nd[53]; const double * __restrict__ y = nd[13];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[54] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)27 * tlen); const double * __restrict__ x = nd[54]; const double * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[55] = d; }
-        { double * __restrict__ d = (out_b[15] + base); const double * __restrict__ x = nd[55]; const double * __restrict__ y = nd[1];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[56] = d; }
-        memcpy(out_b[2] + base, nd[13], tlen * sizeof(double));
-        memcpy(out_b[8] + base, nd[8], tlen * sizeof(double));
-        memcpy(out_b[11] + base, nd[12], tlen * sizeof(double));
+          nd[29] = d; }
+        memcpy(out_b[1] + base, nd[13], tlen * sizeof(double));
+        memcpy(out_b[4] + base, nd[8], tlen * sizeof(double));
+        memcpy(out_b[6] + base, nd[12], tlen * sizeof(double));
+        memcpy(out_b[9] + base, nd[7], tlen * sizeof(double));
+        memcpy(out_b[10] + base, nd[11], tlen * sizeof(double));
+        memcpy(out_b[11] + base, nd[15], tlen * sizeof(double));
+        memcpy(out_b[12] + base, nd[6], tlen * sizeof(double));
+        memcpy(out_b[13] + base, nd[1], tlen * sizeof(double));
+        memcpy(out_b[14] + base, nd[3], tlen * sizeof(double));
+        memcpy(out_b[15] + base, nd[14], tlen * sizeof(double));
     }
 }
 static inline void slp_wr1_Pcob_f64(
@@ -1937,7 +1786,7 @@ static inline void slp_wr1_Pcob_f64(
     const size_t TILE = 2048;
     for (size_t base = 0; base < Blen; base += TILE) {
         size_t tlen = (base + TILE <= Blen) ? TILE : (Blen - base);
-        const double * __restrict__ nd[42];
+        const double * __restrict__ nd[26];
         nd[0] = in_b[0] + base;
         nd[1] = in_b[1] + base;
         nd[2] = in_b[2] + base;
@@ -1954,87 +1803,311 @@ static inline void slp_wr1_Pcob_f64(
         nd[13] = in_b[13] + base;
         nd[14] = in_b[14] + base;
         nd[15] = in_b[15] + base;
-        { double * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const double * __restrict__ x = nd[6]; const double * __restrict__ y = nd[9];
+        { double * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const double * __restrict__ x = nd[7]; const double * __restrict__ y = nd[2];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[16] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const double * __restrict__ x = nd[1]; const double * __restrict__ y = nd[16];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[2] + base); const double * __restrict__ x = nd[4]; const double * __restrict__ y = nd[16];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[17] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const double * __restrict__ x = nd[14]; const double * __restrict__ y = nd[16];
+        { double * __restrict__ d = (out_b[14] + base); const double * __restrict__ x = nd[15]; const double * __restrict__ y = nd[16];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[18] = d; }
-        { double * __restrict__ d = (out_b[6] + base); const double * __restrict__ x = nd[2]; const double * __restrict__ y = nd[8];
+        { double * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const double * __restrict__ x = nd[6]; const double * __restrict__ y = nd[5];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[19] = d; }
-        { double * __restrict__ d = (out_b[10] + base); const double * __restrict__ x = nd[7]; const double * __restrict__ y = nd[10];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[4] + base); const double * __restrict__ x = nd[19]; const double * __restrict__ y = nd[0];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[20] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const double * __restrict__ x = nd[20]; const double * __restrict__ y = nd[19];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[21] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[4];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[22] = d; }
-        { double * __restrict__ d = (out_b[2] + base); const double * __restrict__ x = nd[22]; const double * __restrict__ y = nd[21];
+        { double * __restrict__ d = (out_b[12] + base); const double * __restrict__ x = nd[11]; const double * __restrict__ y = nd[19];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[23] = d; }
-        { double * __restrict__ d = (out_b[14] + base); const double * __restrict__ x = nd[15]; const double * __restrict__ y = nd[21];
+          nd[21] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const double * __restrict__ x = nd[9]; const double * __restrict__ y = nd[10];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[22] = d; }
+        { double * __restrict__ d = (out_b[9] + base); const double * __restrict__ x = nd[22]; const double * __restrict__ y = nd[13];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[23] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const double * __restrict__ x = nd[3]; const double * __restrict__ y = nd[9];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[24] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const double * __restrict__ x = nd[12]; const double * __restrict__ y = nd[0];
+        { double * __restrict__ d = (out_b[13] + base); const double * __restrict__ x = nd[24]; const double * __restrict__ y = nd[10];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[25] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const double * __restrict__ x = nd[16]; const double * __restrict__ y = nd[0];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[26] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const double * __restrict__ x = nd[9]; const double * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[27] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const double * __restrict__ x = nd[10]; const double * __restrict__ y = nd[27];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[28] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const double * __restrict__ x = nd[13]; const double * __restrict__ y = nd[10];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[29] = d; }
-        { double * __restrict__ d = (out_b[5] + base); const double * __restrict__ x = nd[26]; const double * __restrict__ y = nd[3];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[30] = d; }
-        { double * __restrict__ d = (out_b[8] + base); const double * __restrict__ x = nd[11]; const double * __restrict__ y = nd[18];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[31] = d; }
-        { double * __restrict__ d = (out_b[11] + base); const double * __restrict__ x = nd[31]; const double * __restrict__ y = nd[10];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[32] = d; }
-        { double * __restrict__ d = (out_b[3] + base); const double * __restrict__ x = nd[25]; const double * __restrict__ y = nd[28];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[33] = d; }
-        { double * __restrict__ d = (out_b[15] + base); const double * __restrict__ x = nd[17]; const double * __restrict__ y = nd[28];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[34] = d; }
-        { double * __restrict__ d = (out_b[0] + base); const double * __restrict__ x = nd[27]; const double * __restrict__ y = nd[5];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[35] = d; }
-        { double * __restrict__ d = (out_b[7] + base); const double * __restrict__ x = nd[8]; const double * __restrict__ y = nd[30];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[36] = d; }
-        { double * __restrict__ d = (out_b[12] + base); const double * __restrict__ x = nd[18]; const double * __restrict__ y = nd[35];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[37] = d; }
-        { double * __restrict__ d = (out_b[13] + base); const double * __restrict__ x = nd[6]; const double * __restrict__ y = nd[29];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[38] = d; }
-        { double * __restrict__ d = (out_b[9] + base); const double * __restrict__ x = nd[29]; const double * __restrict__ y = nd[31];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[39] = d; }
-        { double * __restrict__ d = (out_b[4] + base); const double * __restrict__ x = nd[36]; const double * __restrict__ y = nd[5];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[40] = d; }
-        { double * __restrict__ d = (out_b[1] + base); const double * __restrict__ x = nd[26]; const double * __restrict__ y = nd[38];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[41] = d; }
+        memcpy(out_b[0] + base, nd[5], tlen * sizeof(double));
+        memcpy(out_b[1] + base, nd[10], tlen * sizeof(double));
+        memcpy(out_b[3] + base, nd[12], tlen * sizeof(double));
+        memcpy(out_b[5] + base, nd[9], tlen * sizeof(double));
+        memcpy(out_b[6] + base, nd[2], tlen * sizeof(double));
+        memcpy(out_b[7] + base, nd[8], tlen * sizeof(double));
+        memcpy(out_b[8] + base, nd[6], tlen * sizeof(double));
+        memcpy(out_b[10] + base, nd[7], tlen * sizeof(double));
+        memcpy(out_b[11] + base, nd[14], tlen * sizeof(double));
+        memcpy(out_b[15] + base, nd[1], tlen * sizeof(double));
     }
 }
 static inline void slp_wr3a_L_f64(
+    double * const * __restrict__ in_b,
+    double * const * __restrict__ out_b,
+    double * __restrict__ tmp_tile,
+    size_t Blen)
+{
+    const size_t TILE = 2048;
+    for (size_t base = 0; base < Blen; base += TILE) {
+        size_t tlen = (base + TILE <= Blen) ? TILE : (Blen - base);
+        const double * __restrict__ nd[94];
+        nd[0] = in_b[0] + base;
+        nd[1] = in_b[1] + base;
+        nd[2] = in_b[2] + base;
+        nd[3] = in_b[3] + base;
+        nd[4] = in_b[4] + base;
+        nd[5] = in_b[5] + base;
+        nd[6] = in_b[6] + base;
+        nd[7] = in_b[7] + base;
+        nd[8] = in_b[8] + base;
+        nd[9] = in_b[9] + base;
+        nd[10] = in_b[10] + base;
+        nd[11] = in_b[11] + base;
+        nd[12] = in_b[12] + base;
+        nd[13] = in_b[13] + base;
+        nd[14] = in_b[14] + base;
+        nd[15] = in_b[15] + base;
+        { double * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const double * __restrict__ x = nd[1]; const double * __restrict__ y = nd[2];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[16] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const double * __restrict__ x = nd[5]; const double * __restrict__ y = nd[9];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[17] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const double * __restrict__ x = nd[1]; const double * __restrict__ y = nd[3];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[18] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const double * __restrict__ x = nd[18]; const double * __restrict__ y = nd[15];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[19] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const double * __restrict__ x = nd[17]; const double * __restrict__ y = nd[6];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[20] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const double * __restrict__ x = nd[1]; const double * __restrict__ y = nd[2];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[21] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[2];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[22] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const double * __restrict__ x = nd[18]; const double * __restrict__ y = nd[22];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[23] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const double * __restrict__ x = nd[21]; const double * __restrict__ y = nd[20];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[24] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const double * __restrict__ x = nd[13]; const double * __restrict__ y = nd[19];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[25] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const double * __restrict__ x = nd[10]; const double * __restrict__ y = nd[14];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[26] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const double * __restrict__ x = nd[23];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
+          nd[27] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)12 * tlen); const double * __restrict__ x = nd[4]; const double * __restrict__ y = nd[8];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[28] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)13 * tlen); const double * __restrict__ x = nd[26]; const double * __restrict__ y = nd[24];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[29] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)14 * tlen); const double * __restrict__ x = nd[13]; const double * __restrict__ y = nd[29];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[30] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)15 * tlen); const double * __restrict__ x = nd[25]; const double * __restrict__ y = nd[17];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[31] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)16 * tlen); const double * __restrict__ x = nd[6]; const double * __restrict__ y = nd[28];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[32] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)17 * tlen); const double * __restrict__ x = nd[32]; const double * __restrict__ y = nd[12];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[33] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)18 * tlen); const double * __restrict__ x = nd[27]; const double * __restrict__ y = nd[16];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[34] = d; }
+        { double * __restrict__ d = (out_b[38] + base); const double * __restrict__ x = nd[30];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
+          nd[35] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)19 * tlen); const double * __restrict__ x = nd[27]; const double * __restrict__ y = nd[18];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[36] = d; }
+        { double * __restrict__ d = (out_b[2] + base); const double * __restrict__ x = nd[24]; const double * __restrict__ y = nd[35];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[37] = d; }
+        { double * __restrict__ d = (out_b[23] + base); const double * __restrict__ x = nd[35]; const double * __restrict__ y = nd[10];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[38] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)20 * tlen); const double * __restrict__ x = nd[21]; const double * __restrict__ y = nd[36];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[39] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)21 * tlen); const double * __restrict__ x = nd[26]; const double * __restrict__ y = nd[33];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[40] = d; }
+        { double * __restrict__ d = (out_b[35] + base); const double * __restrict__ x = nd[36]; const double * __restrict__ y = nd[37];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[41] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)22 * tlen); const double * __restrict__ x = nd[18]; const double * __restrict__ y = nd[40];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[42] = d; }
+        { double * __restrict__ d = (out_b[28] + base); const double * __restrict__ x = nd[21]; const double * __restrict__ y = nd[37];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[43] = d; }
+        { double * __restrict__ d = (out_b[6] + base); const double * __restrict__ x = nd[35]; const double * __restrict__ y = nd[9];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[44] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)23 * tlen); const double * __restrict__ x = nd[31]; const double * __restrict__ y = nd[11];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[45] = d; }
+        { double * __restrict__ d = (out_b[39] + base); const double * __restrict__ x = nd[42];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
+          nd[46] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)24 * tlen); const double * __restrict__ x = nd[7]; const double * __restrict__ y = nd[45];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[47] = d; }
+        { double * __restrict__ d = (out_b[16] + base); const double * __restrict__ x = nd[47];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
+          nd[48] = d; }
+        { double * __restrict__ d = (out_b[1] + base); const double * __restrict__ x = nd[25]; const double * __restrict__ y = nd[48];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[49] = d; }
+        { double * __restrict__ d = (out_b[22] + base); const double * __restrict__ x = nd[36]; const double * __restrict__ y = nd[46];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[50] = d; }
+        { double * __restrict__ d = (out_b[3] + base); const double * __restrict__ x = nd[22]; const double * __restrict__ y = nd[50];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[51] = d; }
+        { double * __restrict__ d = (out_b[19] + base); const double * __restrict__ x = nd[18]; const double * __restrict__ y = nd[48];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[52] = d; }
+        { double * __restrict__ d = (out_b[33] + base); const double * __restrict__ x = nd[36]; const double * __restrict__ y = nd[52];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[53] = d; }
+        { double * __restrict__ d = (out_b[36] + base); const double * __restrict__ x = nd[32]; const double * __restrict__ y = nd[51];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[54] = d; }
+        { double * __restrict__ d = (out_b[18] + base); const double * __restrict__ x = nd[10]; const double * __restrict__ y = nd[54];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[55] = d; }
+        { double * __restrict__ d = (out_b[31] + base); const double * __restrict__ x = nd[54]; const double * __restrict__ y = nd[8];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[56] = d; }
+        { double * __restrict__ d = (out_b[45] + base); const double * __restrict__ x = nd[49]; const double * __restrict__ y = nd[11];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[57] = d; }
+        { double * __restrict__ d = (out_b[21] + base); const double * __restrict__ x = nd[9]; const double * __restrict__ y = nd[57];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[58] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)25 * tlen); const double * __restrict__ x = nd[57]; const double * __restrict__ y = nd[54];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[59] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)26 * tlen); const double * __restrict__ x = nd[54]; const double * __restrict__ y = nd[41];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[60] = d; }
+        { double * __restrict__ d = (out_b[47] + base); const double * __restrict__ x = nd[57]; const double * __restrict__ y = nd[60];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[61] = d; }
+        { double * __restrict__ d = (out_b[25] + base); const double * __restrict__ x = nd[39]; const double * __restrict__ y = nd[61];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[62] = d; }
+        { double * __restrict__ d = (out_b[5] + base); const double * __restrict__ x = nd[36]; const double * __restrict__ y = nd[61];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[63] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)27 * tlen); const double * __restrict__ x = nd[12]; const double * __restrict__ y = nd[63];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[64] = d; }
+        { double * __restrict__ d = (out_b[8] + base); const double * __restrict__ x = nd[15]; const double * __restrict__ y = nd[64];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[65] = d; }
+        { double * __restrict__ d = (out_b[41] + base); const double * __restrict__ x = nd[11]; const double * __restrict__ y = nd[65];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[66] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)28 * tlen); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[64];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[67] = d; }
+        { double * __restrict__ d = (out_b[37] + base); const double * __restrict__ x = nd[67]; const double * __restrict__ y = nd[7];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[68] = d; }
+        { double * __restrict__ d = (out_b[4] + base); const double * __restrict__ x = nd[68]; const double * __restrict__ y = nd[11];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[69] = d; }
+        { double * __restrict__ d = (out_b[13] + base); const double * __restrict__ x = nd[8]; const double * __restrict__ y = nd[66];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[70] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)29 * tlen); const double * __restrict__ x = nd[68]; const double * __restrict__ y = nd[46];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[71] = d; }
+        { double * __restrict__ d = (out_b[43] + base); const double * __restrict__ x = nd[66]; const double * __restrict__ y = nd[71];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[72] = d; }
+        { double * __restrict__ d = (out_b[12] + base); const double * __restrict__ x = nd[68]; const double * __restrict__ y = nd[8];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[73] = d; }
+        { double * __restrict__ d = (out_b[15] + base); const double * __restrict__ x = nd[67]; const double * __restrict__ y = nd[28];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[74] = d; }
+        { double * __restrict__ d = (out_b[44] + base); const double * __restrict__ x = nd[27]; const double * __restrict__ y = nd[74];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[75] = d; }
+        { double * __restrict__ d = (out_b[29] + base); const double * __restrict__ x = nd[39]; const double * __restrict__ y = nd[72];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[76] = d; }
+        { double * __restrict__ d = (out_b[30] + base); const double * __restrict__ x = nd[34]; const double * __restrict__ y = nd[72];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[77] = d; }
+        { double * __restrict__ d = (out_b[34] + base); const double * __restrict__ x = nd[53]; const double * __restrict__ y = nd[71];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[78] = d; }
+        { double * __restrict__ d = (out_b[46] + base); const double * __restrict__ x = nd[59]; const double * __restrict__ y = nd[75];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[79] = d; }
+        { double * __restrict__ d = (out_b[9] + base); const double * __restrict__ x = nd[27]; const double * __restrict__ y = nd[79];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[80] = d; }
+        { double * __restrict__ d = (out_b[7] + base); const double * __restrict__ x = nd[80]; const double * __restrict__ y = nd[16];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[81] = d; }
+        { double * __restrict__ d = (out_b[26] + base); const double * __restrict__ x = nd[78]; const double * __restrict__ y = nd[10];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[82] = d; }
+        { double * __restrict__ d = (out_b[11] + base); const double * __restrict__ x = nd[9]; const double * __restrict__ y = nd[78];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[83] = d; }
+        { double * __restrict__ d = (out_b[40] + base); const double * __restrict__ x = nd[35]; const double * __restrict__ y = nd[71];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[84] = d; }
+        { double * __restrict__ d = (out_b[0] + base); const double * __restrict__ x = nd[39]; const double * __restrict__ y = nd[84];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[85] = d; }
+        { double * __restrict__ d = (out_b[32] + base); const double * __restrict__ x = nd[79]; const double * __restrict__ y = nd[60];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[86] = d; }
+        { double * __restrict__ d = (out_b[20] + base); const double * __restrict__ x = nd[10]; const double * __restrict__ y = nd[86];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[87] = d; }
+        { double * __restrict__ d = (out_b[10] + base); const double * __restrict__ x = nd[8]; const double * __restrict__ y = nd[86];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[88] = d; }
+        { double * __restrict__ d = (out_b[42] + base); const double * __restrict__ x = nd[75]; const double * __restrict__ y = nd[60];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[89] = d; }
+        { double * __restrict__ d = (out_b[14] + base); const double * __restrict__ x = nd[11]; const double * __restrict__ y = nd[89];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[90] = d; }
+        { double * __restrict__ d = (out_b[27] + base); const double * __restrict__ x = nd[89]; const double * __restrict__ y = nd[9];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[91] = d; }
+        { double * __restrict__ d = (out_b[17] + base); const double * __restrict__ x = nd[84]; const double * __restrict__ y = nd[34];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[92] = d; }
+        { double * __restrict__ d = (out_b[24] + base); const double * __restrict__ x = nd[34]; const double * __restrict__ y = nd[75];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[93] = d; }
+    }
+}
+static inline void slp_wr3a_R_f64(
     double * const * __restrict__ in_b,
     double * const * __restrict__ out_b,
     double * __restrict__ tmp_tile,
@@ -2060,511 +2133,243 @@ static inline void slp_wr3a_L_f64(
         nd[13] = in_b[13] + base;
         nd[14] = in_b[14] + base;
         nd[15] = in_b[15] + base;
-        { double * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const double * __restrict__ x = nd[4]; const double * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[16] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const double * __restrict__ x = nd[1]; const double * __restrict__ y = nd[2];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[17] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const double * __restrict__ x = nd[1]; const double * __restrict__ y = nd[3];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[18] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[2];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[19] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const double * __restrict__ x = nd[1]; const double * __restrict__ y = nd[2];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[20] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const double * __restrict__ x = nd[10]; const double * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[21] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const double * __restrict__ x = nd[18]; const double * __restrict__ y = nd[15];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[22] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const double * __restrict__ x = nd[5]; const double * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[23] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const double * __restrict__ x = nd[21]; const double * __restrict__ y = nd[16];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[24] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const double * __restrict__ x = nd[8]; const double * __restrict__ y = nd[24];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[25] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const double * __restrict__ x = nd[22]; const double * __restrict__ y = nd[11];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[26] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const double * __restrict__ x = nd[25]; const double * __restrict__ y = nd[12];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[27] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)12 * tlen); const double * __restrict__ x = nd[18]; const double * __restrict__ y = nd[27];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[28] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)13 * tlen); const double * __restrict__ x = nd[27]; const double * __restrict__ y = nd[19];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[29] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)14 * tlen); const double * __restrict__ x = nd[13]; const double * __restrict__ y = nd[26];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[30] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)15 * tlen); const double * __restrict__ x = nd[5]; const double * __restrict__ y = nd[7];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[31] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)16 * tlen); const double * __restrict__ x = nd[5]; const double * __restrict__ y = nd[9];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[32] = d; }
-        { double * __restrict__ d = (out_b[3] + base); const double * __restrict__ x = nd[29];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
-          nd[33] = d; }
-        { double * __restrict__ d = (out_b[31] + base); const double * __restrict__ x = nd[16]; const double * __restrict__ y = nd[33];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[34] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)17 * tlen); const double * __restrict__ x = nd[32]; const double * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[35] = d; }
-        { double * __restrict__ d = (out_b[22] + base); const double * __restrict__ x = nd[19]; const double * __restrict__ y = nd[33];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[36] = d; }
-        { double * __restrict__ d = (out_b[36] + base); const double * __restrict__ x = nd[8]; const double * __restrict__ y = nd[34];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[37] = d; }
-        { double * __restrict__ d = (out_b[18] + base); const double * __restrict__ x = nd[10]; const double * __restrict__ y = nd[37];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[38] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)18 * tlen); const double * __restrict__ x = nd[20]; const double * __restrict__ y = nd[35];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[39] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)19 * tlen); const double * __restrict__ x = nd[30]; const double * __restrict__ y = nd[32];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[40] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)20 * tlen); const double * __restrict__ x = nd[39]; const double * __restrict__ y = nd[21];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[41] = d; }
-        { double * __restrict__ d = (out_b[39] + base); const double * __restrict__ x = nd[28];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
-          nd[42] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)21 * tlen); const double * __restrict__ x = nd[33]; const double * __restrict__ y = nd[42];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[43] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)22 * tlen); const double * __restrict__ x = nd[43]; const double * __restrict__ y = nd[17];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[44] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)23 * tlen); const double * __restrict__ x = nd[13]; const double * __restrict__ y = nd[41];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[45] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)24 * tlen); const double * __restrict__ x = nd[43]; const double * __restrict__ y = nd[18];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[46] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)25 * tlen); const double * __restrict__ x = nd[20]; const double * __restrict__ y = nd[46];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[47] = d; }
-        { double * __restrict__ d = (out_b[38] + base); const double * __restrict__ x = nd[45];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
-          nd[48] = d; }
-        { double * __restrict__ d = (out_b[6] + base); const double * __restrict__ x = nd[48]; const double * __restrict__ y = nd[9];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[49] = d; }
-        { double * __restrict__ d = (out_b[23] + base); const double * __restrict__ x = nd[48]; const double * __restrict__ y = nd[10];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[50] = d; }
-        { double * __restrict__ d = (out_b[28] + base); const double * __restrict__ x = nd[35]; const double * __restrict__ y = nd[48];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[51] = d; }
-        { double * __restrict__ d = (out_b[2] + base); const double * __restrict__ x = nd[20]; const double * __restrict__ y = nd[51];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[52] = d; }
-        { double * __restrict__ d = (out_b[35] + base); const double * __restrict__ x = nd[52]; const double * __restrict__ y = nd[46];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[53] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)26 * tlen); const double * __restrict__ x = nd[37]; const double * __restrict__ y = nd[53];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[54] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)27 * tlen); const double * __restrict__ x = nd[7]; const double * __restrict__ y = nd[40];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[55] = d; }
-        { double * __restrict__ d = (out_b[16] + base); const double * __restrict__ x = nd[55];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
-          nd[56] = d; }
-        { double * __restrict__ d = (out_b[45] + base); const double * __restrict__ x = nd[30]; const double * __restrict__ y = nd[56];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[57] = d; }
-        { double * __restrict__ d = (out_b[19] + base); const double * __restrict__ x = nd[18]; const double * __restrict__ y = nd[56];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[58] = d; }
-        { double * __restrict__ d = (out_b[21] + base); const double * __restrict__ x = nd[9]; const double * __restrict__ y = nd[57];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[59] = d; }
-        { double * __restrict__ d = (out_b[33] + base); const double * __restrict__ x = nd[43]; const double * __restrict__ y = nd[56];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[60] = d; }
-        { double * __restrict__ d = (out_b[47] + base); const double * __restrict__ x = nd[57]; const double * __restrict__ y = nd[54];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[61] = d; }
-        { double * __restrict__ d = (out_b[25] + base); const double * __restrict__ x = nd[47]; const double * __restrict__ y = nd[61];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[62] = d; }
-        { double * __restrict__ d = (out_b[1] + base); const double * __restrict__ x = nd[11]; const double * __restrict__ y = nd[57];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[63] = d; }
-        { double * __restrict__ d = (out_b[5] + base); const double * __restrict__ x = nd[61]; const double * __restrict__ y = nd[46];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[64] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)28 * tlen); const double * __restrict__ x = nd[12]; const double * __restrict__ y = nd[64];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[65] = d; }
-        { double * __restrict__ d = (out_b[8] + base); const double * __restrict__ x = nd[15]; const double * __restrict__ y = nd[65];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[66] = d; }
-        { double * __restrict__ d = (out_b[41] + base); const double * __restrict__ x = nd[11]; const double * __restrict__ y = nd[66];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[67] = d; }
-        { double * __restrict__ d = (out_b[13] + base); const double * __restrict__ x = nd[8]; const double * __restrict__ y = nd[67];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[68] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)29 * tlen); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[65];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[69] = d; }
-        { double * __restrict__ d = (out_b[37] + base); const double * __restrict__ x = nd[69]; const double * __restrict__ y = nd[7];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[70] = d; }
-        { double * __restrict__ d = (out_b[4] + base); const double * __restrict__ x = nd[70]; const double * __restrict__ y = nd[11];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[71] = d; }
-        { double * __restrict__ d = (out_b[12] + base); const double * __restrict__ x = nd[70]; const double * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[72] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)30 * tlen); const double * __restrict__ x = nd[70]; const double * __restrict__ y = nd[42];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[73] = d; }
-        { double * __restrict__ d = (out_b[34] + base); const double * __restrict__ x = nd[60]; const double * __restrict__ y = nd[73];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[74] = d; }
-        { double * __restrict__ d = (out_b[40] + base); const double * __restrict__ x = nd[48]; const double * __restrict__ y = nd[73];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[75] = d; }
-        { double * __restrict__ d = (out_b[0] + base); const double * __restrict__ x = nd[47]; const double * __restrict__ y = nd[75];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[76] = d; }
-        { double * __restrict__ d = (out_b[11] + base); const double * __restrict__ x = nd[9]; const double * __restrict__ y = nd[74];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[77] = d; }
-        { double * __restrict__ d = (out_b[26] + base); const double * __restrict__ x = nd[74]; const double * __restrict__ y = nd[10];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[78] = d; }
-        { double * __restrict__ d = (out_b[27] + base); const double * __restrict__ x = nd[31]; const double * __restrict__ y = nd[76];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[79] = d; }
-        { double * __restrict__ d = (out_b[42] + base); const double * __restrict__ x = nd[79]; const double * __restrict__ y = nd[9];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[80] = d; }
-        { double * __restrict__ d = (out_b[17] + base); const double * __restrict__ x = nd[75]; const double * __restrict__ y = nd[44];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[81] = d; }
-        { double * __restrict__ d = (out_b[9] + base); const double * __restrict__ x = nd[23]; const double * __restrict__ y = nd[77];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[82] = d; }
-        { double * __restrict__ d = (out_b[14] + base); const double * __restrict__ x = nd[11]; const double * __restrict__ y = nd[80];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[83] = d; }
-        { double * __restrict__ d = (out_b[43] + base); const double * __restrict__ x = nd[67]; const double * __restrict__ y = nd[73];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[84] = d; }
-        { double * __restrict__ d = (out_b[44] + base); const double * __restrict__ x = nd[80]; const double * __restrict__ y = nd[54];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[85] = d; }
-        { double * __restrict__ d = (out_b[24] + base); const double * __restrict__ x = nd[44]; const double * __restrict__ y = nd[85];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[86] = d; }
-        { double * __restrict__ d = (out_b[15] + base); const double * __restrict__ x = nd[85]; const double * __restrict__ y = nd[43];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[87] = d; }
-        { double * __restrict__ d = (out_b[29] + base); const double * __restrict__ x = nd[84]; const double * __restrict__ y = nd[47];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[88] = d; }
-        { double * __restrict__ d = (out_b[30] + base); const double * __restrict__ x = nd[44]; const double * __restrict__ y = nd[84];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[89] = d; }
-        { double * __restrict__ d = (out_b[46] + base); const double * __restrict__ x = nd[82]; const double * __restrict__ y = nd[43];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[90] = d; }
-        { double * __restrict__ d = (out_b[7] + base); const double * __restrict__ x = nd[17]; const double * __restrict__ y = nd[82];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[91] = d; }
-        { double * __restrict__ d = (out_b[32] + base); const double * __restrict__ x = nd[54]; const double * __restrict__ y = nd[90];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[92] = d; }
-        { double * __restrict__ d = (out_b[20] + base); const double * __restrict__ x = nd[10]; const double * __restrict__ y = nd[92];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[93] = d; }
-        { double * __restrict__ d = (out_b[10] + base); const double * __restrict__ x = nd[8]; const double * __restrict__ y = nd[92];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[94] = d; }
-    }
-}
-static inline void slp_wr3a_R_f64(
-    double * const * __restrict__ in_b,
-    double * const * __restrict__ out_b,
-    double * __restrict__ tmp_tile,
-    size_t Blen)
-{
-    const size_t TILE = 2048;
-    for (size_t base = 0; base < Blen; base += TILE) {
-        size_t tlen = (base + TILE <= Blen) ? TILE : (Blen - base);
-        const double * __restrict__ nd[96];
-        nd[0] = in_b[0] + base;
-        nd[1] = in_b[1] + base;
-        nd[2] = in_b[2] + base;
-        nd[3] = in_b[3] + base;
-        nd[4] = in_b[4] + base;
-        nd[5] = in_b[5] + base;
-        nd[6] = in_b[6] + base;
-        nd[7] = in_b[7] + base;
-        nd[8] = in_b[8] + base;
-        nd[9] = in_b[9] + base;
-        nd[10] = in_b[10] + base;
-        nd[11] = in_b[11] + base;
-        nd[12] = in_b[12] + base;
-        nd[13] = in_b[13] + base;
-        nd[14] = in_b[14] + base;
-        nd[15] = in_b[15] + base;
-        { double * __restrict__ d = (out_b[37] + base); const double * __restrict__ x = nd[14]; const double * __restrict__ y = nd[0];
+        { double * __restrict__ d = (out_b[37] + base); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[14];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[16] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const double * __restrict__ x = nd[16]; const double * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const double * __restrict__ x = nd[4]; const double * __restrict__ y = nd[8];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[17] = d; }
-        { double * __restrict__ d = (out_b[34] + base); const double * __restrict__ x = nd[6]; const double * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[18] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const double * __restrict__ x = nd[5]; const double * __restrict__ y = nd[9];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[19] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const double * __restrict__ x = nd[1]; const double * __restrict__ y = nd[15];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[20] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const double * __restrict__ x = nd[1]; const double * __restrict__ y = nd[13];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[21] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const double * __restrict__ x = nd[21]; const double * __restrict__ y = nd[19];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[22] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const double * __restrict__ x = nd[1]; const double * __restrict__ y = nd[3];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[23] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const double * __restrict__ x = nd[12]; const double * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[24] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const double * __restrict__ x = nd[2]; const double * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[25] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const double * __restrict__ x = nd[13]; const double * __restrict__ y = nd[15];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[26] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const double * __restrict__ x = nd[24]; const double * __restrict__ y = nd[26];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[27] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const double * __restrict__ x = nd[8]; const double * __restrict__ y = nd[10];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[28] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const double * __restrict__ x = nd[17]; const double * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[29] = d; }
         { double * __restrict__ d = (out_b[38] + base); const double * __restrict__ x = nd[7]; const double * __restrict__ y = nd[9];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[18] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[14];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[19] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[12];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[20] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const double * __restrict__ x = nd[16]; const double * __restrict__ y = nd[18];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[21] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const double * __restrict__ x = nd[1]; const double * __restrict__ y = nd[3];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[22] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const double * __restrict__ x = nd[1]; const double * __restrict__ y = nd[13];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[23] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const double * __restrict__ x = nd[7]; const double * __restrict__ y = nd[11];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[24] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const double * __restrict__ x = nd[20]; const double * __restrict__ y = nd[17];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[25] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const double * __restrict__ x = nd[12]; const double * __restrict__ y = nd[14];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[26] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const double * __restrict__ x = nd[3]; const double * __restrict__ y = nd[24];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[27] = d; }
+        { double * __restrict__ d = (out_b[34] + base); const double * __restrict__ x = nd[6]; const double * __restrict__ y = nd[8];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[28] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const double * __restrict__ x = nd[5]; const double * __restrict__ y = nd[23];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[29] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const double * __restrict__ x = nd[1]; const double * __restrict__ y = nd[15];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[30] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)12 * tlen); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[12];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)12 * tlen); const double * __restrict__ x = nd[27]; const double * __restrict__ y = nd[15];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[31] = d; }
-        { double * __restrict__ d = (out_b[17] + base); const double * __restrict__ x = nd[22];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
+        { double * __restrict__ d = (out_b[41] + base); const double * __restrict__ x = nd[1]; const double * __restrict__ y = nd[15];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[32] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)13 * tlen); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)13 * tlen); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[22];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[33] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)14 * tlen); const double * __restrict__ x = nd[16]; const double * __restrict__ y = nd[30];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[34] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)15 * tlen); const double * __restrict__ x = nd[7]; const double * __restrict__ y = nd[11];
+        { double * __restrict__ d = (tmp_tile + (size_t)14 * tlen); const double * __restrict__ x = nd[9]; const double * __restrict__ y = nd[29];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[34] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)15 * tlen); const double * __restrict__ x = nd[8]; const double * __restrict__ y = nd[10];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[35] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)16 * tlen); const double * __restrict__ x = nd[6]; const double * __restrict__ y = nd[10];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[36] = d; }
-        { double * __restrict__ d = (out_b[14] + base); const double * __restrict__ x = nd[27];
+        { double * __restrict__ d = (out_b[30] + base); const double * __restrict__ x = nd[31];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
+          nd[36] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)16 * tlen); const double * __restrict__ x = nd[32]; const double * __restrict__ y = nd[28];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[37] = d; }
-        { double * __restrict__ d = (out_b[41] + base); const double * __restrict__ x = nd[15]; const double * __restrict__ y = nd[1];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[3] + base); const double * __restrict__ x = nd[24]; const double * __restrict__ y = nd[36];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[38] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)17 * tlen); const double * __restrict__ x = nd[25]; const double * __restrict__ y = nd[36];
+        { double * __restrict__ d = (tmp_tile + (size_t)17 * tlen); const double * __restrict__ x = nd[6]; const double * __restrict__ y = nd[10];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[39] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)18 * tlen); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[23];
+        { double * __restrict__ d = (tmp_tile + (size_t)18 * tlen); const double * __restrict__ x = nd[2]; const double * __restrict__ y = nd[39];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[40] = d; }
-        { double * __restrict__ d = (out_b[1] + base); const double * __restrict__ x = nd[26]; const double * __restrict__ y = nd[37];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[0] + base); const double * __restrict__ x = nd[25];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
           nd[41] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)19 * tlen); const double * __restrict__ x = nd[38]; const double * __restrict__ y = nd[18];
+        { double * __restrict__ d = (tmp_tile + (size_t)19 * tlen); const double * __restrict__ x = nd[35]; const double * __restrict__ y = nd[11];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[42] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)20 * tlen); const double * __restrict__ x = nd[4]; const double * __restrict__ y = nd[31];
+        { double * __restrict__ d = (tmp_tile + (size_t)20 * tlen); const double * __restrict__ x = nd[14]; const double * __restrict__ y = nd[40];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[43] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)21 * tlen); const double * __restrict__ x = nd[38]; const double * __restrict__ y = nd[35];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[44] = d; }
-        { double * __restrict__ d = (out_b[22] + base); const double * __restrict__ x = nd[39];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
-          nd[45] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)22 * tlen); const double * __restrict__ x = nd[43]; const double * __restrict__ y = nd[8];
+        { double * __restrict__ d = (out_b[19] + base); const double * __restrict__ x = nd[41]; const double * __restrict__ y = nd[17];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[46] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)23 * tlen); const double * __restrict__ x = nd[44]; const double * __restrict__ y = nd[23];
+          nd[44] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)21 * tlen); const double * __restrict__ x = nd[2]; const double * __restrict__ y = nd[33];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[47] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)24 * tlen); const double * __restrict__ x = nd[11]; const double * __restrict__ y = nd[28];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[48] = d; }
-        { double * __restrict__ d = (out_b[0] + base); const double * __restrict__ x = nd[46];
+          nd[45] = d; }
+        { double * __restrict__ d = (out_b[22] + base); const double * __restrict__ x = nd[43];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
+          nd[46] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)22 * tlen); const double * __restrict__ x = nd[42]; const double * __restrict__ y = nd[9];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[47] = d; }
+        { double * __restrict__ d = (out_b[16] + base); const double * __restrict__ x = nd[34];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
+          nd[48] = d; }
+        { double * __restrict__ d = (out_b[29] + base); const double * __restrict__ x = nd[39]; const double * __restrict__ y = nd[46];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[49] = d; }
-        { double * __restrict__ d = (out_b[19] + base); const double * __restrict__ x = nd[31]; const double * __restrict__ y = nd[49];
+        { double * __restrict__ d = (tmp_tile + (size_t)23 * tlen); const double * __restrict__ x = nd[13]; const double * __restrict__ y = nd[15];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[50] = d; }
-        { double * __restrict__ d = (out_b[30] + base); const double * __restrict__ x = nd[47];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
+        { double * __restrict__ d = (out_b[33] + base); const double * __restrict__ x = nd[48]; const double * __restrict__ y = nd[44];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[51] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)25 * tlen); const double * __restrict__ x = nd[2]; const double * __restrict__ y = nd[40];
+        { double * __restrict__ d = (out_b[39] + base); const double * __restrict__ x = nd[38]; const double * __restrict__ y = nd[46];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[52] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)26 * tlen); const double * __restrict__ x = nd[9]; const double * __restrict__ y = nd[48];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[43] + base); const double * __restrict__ x = nd[49]; const double * __restrict__ y = nd[36];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[53] = d; }
-        { double * __restrict__ d = (out_b[40] + base); const double * __restrict__ x = nd[49]; const double * __restrict__ y = nd[32];
+        { double * __restrict__ d = (out_b[17] + base); const double * __restrict__ x = nd[23]; const double * __restrict__ y = nd[48];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[54] = d; }
-        { double * __restrict__ d = (out_b[18] + base); const double * __restrict__ x = nd[53];
+        { double * __restrict__ d = (out_b[20] + base); const double * __restrict__ x = nd[47];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
           nd[55] = d; }
-        { double * __restrict__ d = (out_b[10] + base); const double * __restrict__ x = nd[52];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
+        { double * __restrict__ d = (out_b[18] + base); const double * __restrict__ x = nd[35]; const double * __restrict__ y = nd[55];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[56] = d; }
-        { double * __restrict__ d = (out_b[29] + base); const double * __restrict__ x = nd[25]; const double * __restrict__ y = nd[45];
+        { double * __restrict__ d = (out_b[40] + base); const double * __restrict__ x = nd[41]; const double * __restrict__ y = nd[54];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[57] = d; }
-        { double * __restrict__ d = (out_b[16] + base); const double * __restrict__ x = nd[19]; const double * __restrict__ y = nd[32];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[10] + base); const double * __restrict__ x = nd[45];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
           nd[58] = d; }
-        { double * __restrict__ d = (out_b[20] + base); const double * __restrict__ x = nd[28]; const double * __restrict__ y = nd[55];
+        { double * __restrict__ d = (out_b[32] + base); const double * __restrict__ x = nd[58]; const double * __restrict__ y = nd[55];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[59] = d; }
-        { double * __restrict__ d = (out_b[31] + base); const double * __restrict__ x = nd[23]; const double * __restrict__ y = nd[56];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)24 * tlen); const double * __restrict__ x = nd[59]; const double * __restrict__ y = nd[57];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[60] = d; }
-        { double * __restrict__ d = (out_b[33] + base); const double * __restrict__ x = nd[50]; const double * __restrict__ y = nd[58];
+        { double * __restrict__ d = (tmp_tile + (size_t)25 * tlen); const double * __restrict__ x = nd[53]; const double * __restrict__ y = nd[57];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[61] = d; }
-        { double * __restrict__ d = (out_b[3] + base); const double * __restrict__ x = nd[35]; const double * __restrict__ y = nd[51];
+        { double * __restrict__ d = (out_b[45] + base); const double * __restrict__ x = nd[52]; const double * __restrict__ y = nd[60];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[62] = d; }
-        { double * __restrict__ d = (out_b[43] + base); const double * __restrict__ x = nd[57]; const double * __restrict__ y = nd[51];
+        { double * __restrict__ d = (tmp_tile + (size_t)26 * tlen); const double * __restrict__ x = nd[26]; const double * __restrict__ y = nd[50];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[63] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)27 * tlen); const double * __restrict__ x = nd[63]; const double * __restrict__ y = nd[54];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[1] + base); const double * __restrict__ x = nd[63];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
           nd[64] = d; }
-        { double * __restrict__ d = (out_b[7] + base); const double * __restrict__ x = nd[29]; const double * __restrict__ y = nd[64];
+        { double * __restrict__ d = (out_b[14] + base); const double * __restrict__ x = nd[26]; const double * __restrict__ y = nd[64];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[65] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)28 * tlen); const double * __restrict__ x = nd[64]; const double * __restrict__ y = nd[20];
+        { double * __restrict__ d = (tmp_tile + (size_t)27 * tlen); const double * __restrict__ x = nd[57]; const double * __restrict__ y = nd[53];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[66] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)29 * tlen); const double * __restrict__ x = nd[63]; const double * __restrict__ y = nd[54];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)28 * tlen); const double * __restrict__ x = nd[16]; const double * __restrict__ y = nd[66];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[67] = d; }
-        { double * __restrict__ d = (out_b[39] + base); const double * __restrict__ x = nd[45]; const double * __restrict__ y = nd[62];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)29 * tlen); const double * __restrict__ x = nd[67]; const double * __restrict__ y = nd[30];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[68] = d; }
-        { double * __restrict__ d = (out_b[25] + base); const double * __restrict__ x = nd[30]; const double * __restrict__ y = nd[66];
+        { double * __restrict__ d = (out_b[25] + base); const double * __restrict__ x = nd[21]; const double * __restrict__ y = nd[68];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[69] = d; }
-        { double * __restrict__ d = (out_b[36] + base); const double * __restrict__ x = nd[55]; const double * __restrict__ y = nd[60];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)30 * tlen); const double * __restrict__ x = nd[67]; const double * __restrict__ y = nd[6];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[70] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)30 * tlen); const double * __restrict__ x = nd[70]; const double * __restrict__ y = nd[61];
+        { double * __restrict__ d = (out_b[7] + base); const double * __restrict__ x = nd[70]; const double * __restrict__ y = nd[8];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[71] = d; }
-        { double * __restrict__ d = (out_b[42] + base); const double * __restrict__ x = nd[71]; const double * __restrict__ y = nd[63];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[72] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)31 * tlen); const double * __restrict__ x = nd[67]; const double * __restrict__ y = nd[38];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[73] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)32 * tlen); const double * __restrict__ x = nd[73]; const double * __restrict__ y = nd[7];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[74] = d; }
-        { double * __restrict__ d = (out_b[27] + base); const double * __restrict__ x = nd[37]; const double * __restrict__ y = nd[72];
+        { double * __restrict__ d = (out_b[31] + base); const double * __restrict__ x = nd[22]; const double * __restrict__ y = nd[58];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[72] = d; }
+        { double * __restrict__ d = (out_b[36] + base); const double * __restrict__ x = nd[56]; const double * __restrict__ y = nd[72];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[73] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)31 * tlen); const double * __restrict__ x = nd[32]; const double * __restrict__ y = nd[61];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[74] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)32 * tlen); const double * __restrict__ x = nd[73]; const double * __restrict__ y = nd[51];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[75] = d; }
-        { double * __restrict__ d = (out_b[32] + base); const double * __restrict__ x = nd[56]; const double * __restrict__ y = nd[59];
+        { double * __restrict__ d = (tmp_tile + (size_t)33 * tlen); const double * __restrict__ x = nd[74]; const double * __restrict__ y = nd[9];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[76] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)33 * tlen); const double * __restrict__ x = nd[33]; const double * __restrict__ y = nd[73];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)34 * tlen); const double * __restrict__ x = nd[60]; const double * __restrict__ y = nd[75];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[77] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)34 * tlen); const double * __restrict__ x = nd[54]; const double * __restrict__ y = nd[76];
+        { double * __restrict__ d = (out_b[42] + base); const double * __restrict__ x = nd[75]; const double * __restrict__ y = nd[53];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[78] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)35 * tlen); const double * __restrict__ x = nd[78]; const double * __restrict__ y = nd[71];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)35 * tlen); const double * __restrict__ x = nd[60]; const double * __restrict__ y = nd[75];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[79] = d; }
-        { double * __restrict__ d = (out_b[45] + base); const double * __restrict__ x = nd[68]; const double * __restrict__ y = nd[78];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)36 * tlen); const double * __restrict__ x = nd[37]; const double * __restrict__ y = nd[79];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[80] = d; }
-        { double * __restrict__ d = (out_b[28] + base); const double * __restrict__ x = nd[9]; const double * __restrict__ y = nd[74];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[81] = d; }
-        { double * __restrict__ d = (out_b[21] + base); const double * __restrict__ x = nd[80]; const double * __restrict__ y = nd[41];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[82] = d; }
-        { double * __restrict__ d = (out_b[15] + base); const double * __restrict__ x = nd[77]; const double * __restrict__ y = nd[79];
+        { double * __restrict__ d = (out_b[27] + base); const double * __restrict__ x = nd[65]; const double * __restrict__ y = nd[78];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[81] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)37 * tlen); const double * __restrict__ x = nd[21]; const double * __restrict__ y = nd[77];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[82] = d; }
+        { double * __restrict__ d = (out_b[46] + base); const double * __restrict__ x = nd[82];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
           nd[83] = d; }
-        { double * __restrict__ d = (out_b[24] + base); const double * __restrict__ x = nd[77]; const double * __restrict__ y = nd[42];
+        { double * __restrict__ d = (out_b[5] + base); const double * __restrict__ x = nd[68]; const double * __restrict__ y = nd[77];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[84] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)36 * tlen); const double * __restrict__ x = nd[42]; const double * __restrict__ y = nd[79];
+        { double * __restrict__ d = (out_b[47] + base); const double * __restrict__ x = nd[21]; const double * __restrict__ y = nd[83];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[85] = d; }
-        { double * __restrict__ d = (out_b[35] + base); const double * __restrict__ x = nd[85];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
-          nd[86] = d; }
-        { double * __restrict__ d = (out_b[44] + base); const double * __restrict__ x = nd[86]; const double * __restrict__ y = nd[42];
+        { double * __restrict__ d = (out_b[21] + base); const double * __restrict__ x = nd[62]; const double * __restrict__ y = nd[64];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[86] = d; }
+        { double * __restrict__ d = (out_b[35] + base); const double * __restrict__ x = nd[80];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
           nd[87] = d; }
-        { double * __restrict__ d = (out_b[2] + base); const double * __restrict__ x = nd[85]; const double * __restrict__ y = nd[81];
+        { double * __restrict__ d = (out_b[28] + base); const double * __restrict__ x = nd[76]; const double * __restrict__ y = nd[7];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[88] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)37 * tlen); const double * __restrict__ x = nd[71]; const double * __restrict__ y = nd[78];
+        { double * __restrict__ d = (out_b[2] + base); const double * __restrict__ x = nd[88]; const double * __restrict__ y = nd[80];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[89] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)38 * tlen); const double * __restrict__ x = nd[34]; const double * __restrict__ y = nd[89];
+        { double * __restrict__ d = (out_b[9] + base); const double * __restrict__ x = nd[82]; const double * __restrict__ y = nd[71];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[90] = d; }
-        { double * __restrict__ d = (out_b[46] + base); const double * __restrict__ x = nd[90];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
+        { double * __restrict__ d = (tmp_tile + (size_t)38 * tlen); const double * __restrict__ x = nd[19]; const double * __restrict__ y = nd[74];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[91] = d; }
-        { double * __restrict__ d = (out_b[9] + base); const double * __restrict__ x = nd[65]; const double * __restrict__ y = nd[90];
+        { double * __restrict__ d = (out_b[15] + base); const double * __restrict__ x = nd[91]; const double * __restrict__ y = nd[79];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[92] = d; }
-        { double * __restrict__ d = (out_b[47] + base); const double * __restrict__ x = nd[91]; const double * __restrict__ y = nd[34];
+        { double * __restrict__ d = (out_b[44] + base); const double * __restrict__ x = nd[37]; const double * __restrict__ y = nd[87];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[93] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)39 * tlen); const double * __restrict__ x = nd[66]; const double * __restrict__ y = nd[89];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[24] + base); const double * __restrict__ x = nd[37]; const double * __restrict__ y = nd[91];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[94] = d; }
-        { double * __restrict__ d = (out_b[5] + base); const double * __restrict__ x = nd[94]; const double * __restrict__ y = nd[16];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[95] = d; }
         memcpy(out_b[4] + base, nd[14], tlen * sizeof(double));
         memcpy(out_b[6] + base, nd[7], tlen * sizeof(double));
         memcpy(out_b[8] + base, nd[15], tlen * sizeof(double));
@@ -2642,28 +2447,28 @@ static inline void slp_wr3a_P_f64(
         { double * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const double * __restrict__ x = nd[49]; const double * __restrict__ y = nd[23];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[50] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const double * __restrict__ x = nd[34]; const double * __restrict__ y = nd[11];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const double * __restrict__ x = nd[11]; const double * __restrict__ y = nd[34];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[51] = d; }
         { double * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const double * __restrict__ x = nd[51]; const double * __restrict__ y = nd[26];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[52] = d; }
         { double * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const double * __restrict__ x = nd[50]; const double * __restrict__ y = nd[48];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[53] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const double * __restrict__ x = nd[52]; const double * __restrict__ y = nd[53];
+        { double * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const double * __restrict__ x = nd[53]; const double * __restrict__ y = nd[52];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[54] = d; }
         { double * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const double * __restrict__ x = nd[32]; const double * __restrict__ y = nd[54];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[55] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const double * __restrict__ x = nd[20]; const double * __restrict__ y = nd[55];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const double * __restrict__ x = nd[55]; const double * __restrict__ y = nd[20];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[56] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const double * __restrict__ x = nd[45]; const double * __restrict__ y = nd[50];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const double * __restrict__ x = nd[50]; const double * __restrict__ y = nd[21];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[57] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const double * __restrict__ x = nd[57]; const double * __restrict__ y = nd[21];
+        { double * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const double * __restrict__ x = nd[57]; const double * __restrict__ y = nd[45];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[58] = d; }
         { double * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const double * __restrict__ x = nd[36]; const double * __restrict__ y = nd[52];
@@ -2673,69 +2478,69 @@ static inline void slp_wr3a_P_f64(
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[60] = d; }
         { double * __restrict__ d = (tmp_tile + (size_t)13 * tlen); const double * __restrict__ x = nd[60]; const double * __restrict__ y = nd[58];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[61] = d; }
         { double * __restrict__ d = (tmp_tile + (size_t)14 * tlen); const double * __restrict__ x = nd[1]; const double * __restrict__ y = nd[58];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[62] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)15 * tlen); const double * __restrict__ x = nd[48]; const double * __restrict__ y = nd[41];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)15 * tlen); const double * __restrict__ x = nd[48]; const double * __restrict__ y = nd[13];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[63] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)16 * tlen); const double * __restrict__ x = nd[13]; const double * __restrict__ y = nd[63];
+        { double * __restrict__ d = (tmp_tile + (size_t)16 * tlen); const double * __restrict__ x = nd[63]; const double * __restrict__ y = nd[41];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[64] = d; }
         { double * __restrict__ d = (tmp_tile + (size_t)17 * tlen); const double * __restrict__ x = nd[64]; const double * __restrict__ y = nd[8];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[65] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)18 * tlen); const double * __restrict__ x = nd[62]; const double * __restrict__ y = nd[65];
+        { double * __restrict__ d = (tmp_tile + (size_t)18 * tlen); const double * __restrict__ x = nd[65]; const double * __restrict__ y = nd[62];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[66] = d; }
         { double * __restrict__ d = (out_b[9] + base); const double * __restrict__ x = nd[66]; const double * __restrict__ y = nd[14];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[67] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)19 * tlen); const double * __restrict__ x = nd[56]; const double * __restrict__ y = nd[35];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)19 * tlen); const double * __restrict__ x = nd[35]; const double * __restrict__ y = nd[56];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[68] = d; }
         { double * __restrict__ d = (tmp_tile + (size_t)20 * tlen); const double * __restrict__ x = nd[68]; const double * __restrict__ y = nd[61];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[69] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)21 * tlen); const double * __restrict__ x = nd[16]; const double * __restrict__ y = nd[69];
+        { double * __restrict__ d = (tmp_tile + (size_t)21 * tlen); const double * __restrict__ x = nd[33]; const double * __restrict__ y = nd[69];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[70] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)22 * tlen); const double * __restrict__ x = nd[70]; const double * __restrict__ y = nd[19];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)22 * tlen); const double * __restrict__ x = nd[70]; const double * __restrict__ y = nd[16];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[71] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)23 * tlen); const double * __restrict__ x = nd[71]; const double * __restrict__ y = nd[33];
+        { double * __restrict__ d = (tmp_tile + (size_t)23 * tlen); const double * __restrict__ x = nd[71]; const double * __restrict__ y = nd[19];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[72] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)24 * tlen); const double * __restrict__ x = nd[27]; const double * __restrict__ y = nd[20];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[73] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)25 * tlen); const double * __restrict__ x = nd[47]; const double * __restrict__ y = nd[69];
+        { double * __restrict__ d = (tmp_tile + (size_t)24 * tlen); const double * __restrict__ x = nd[20]; const double * __restrict__ y = nd[27];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[73] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)25 * tlen); const double * __restrict__ x = nd[46]; const double * __restrict__ y = nd[47];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[74] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)26 * tlen); const double * __restrict__ x = nd[74]; const double * __restrict__ y = nd[46];
+        { double * __restrict__ d = (tmp_tile + (size_t)26 * tlen); const double * __restrict__ x = nd[74]; const double * __restrict__ y = nd[69];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[75] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)27 * tlen); const double * __restrict__ x = nd[44]; const double * __restrict__ y = nd[73];
+        { double * __restrict__ d = (tmp_tile + (size_t)27 * tlen); const double * __restrict__ x = nd[75]; const double * __restrict__ y = nd[73];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[76] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)28 * tlen); const double * __restrict__ x = nd[76]; const double * __restrict__ y = nd[75];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)28 * tlen); const double * __restrict__ x = nd[76]; const double * __restrict__ y = nd[44];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[77] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)29 * tlen); const double * __restrict__ x = nd[21]; const double * __restrict__ y = nd[18];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)29 * tlen); const double * __restrict__ x = nd[77]; const double * __restrict__ y = nd[18];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[78] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)30 * tlen); const double * __restrict__ x = nd[77]; const double * __restrict__ y = nd[78];
+        { double * __restrict__ d = (tmp_tile + (size_t)30 * tlen); const double * __restrict__ x = nd[78]; const double * __restrict__ y = nd[21];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[79] = d; }
         { double * __restrict__ d = (tmp_tile + (size_t)31 * tlen); const double * __restrict__ x = nd[5]; const double * __restrict__ y = nd[79];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[80] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)32 * tlen); const double * __restrict__ x = nd[54]; const double * __restrict__ y = nd[37];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)32 * tlen); const double * __restrict__ x = nd[54]; const double * __restrict__ y = nd[12];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[81] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)33 * tlen); const double * __restrict__ x = nd[12]; const double * __restrict__ y = nd[81];
+        { double * __restrict__ d = (tmp_tile + (size_t)33 * tlen); const double * __restrict__ x = nd[81]; const double * __restrict__ y = nd[37];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[82] = d; }
         { double * __restrict__ d = (tmp_tile + (size_t)34 * tlen); const double * __restrict__ x = nd[82]; const double * __restrict__ y = nd[4];
@@ -2744,218 +2549,218 @@ static inline void slp_wr3a_P_f64(
         { double * __restrict__ d = (tmp_tile + (size_t)35 * tlen); const double * __restrict__ x = nd[2]; const double * __restrict__ y = nd[80];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[84] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)36 * tlen); const double * __restrict__ x = nd[84];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
+        { double * __restrict__ d = (tmp_tile + (size_t)36 * tlen); const double * __restrict__ x = nd[3]; const double * __restrict__ y = nd[6];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[85] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)37 * tlen); const double * __restrict__ x = nd[3]; const double * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)37 * tlen); const double * __restrict__ x = nd[85]; const double * __restrict__ y = nd[8];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[86] = d; }
         { double * __restrict__ d = (tmp_tile + (size_t)38 * tlen); const double * __restrict__ x = nd[86]; const double * __restrict__ y = nd[30];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[87] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)39 * tlen); const double * __restrict__ x = nd[87]; const double * __restrict__ y = nd[6];
+        { double * __restrict__ d = (tmp_tile + (size_t)39 * tlen); const double * __restrict__ x = nd[9]; const double * __restrict__ y = nd[15];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[88] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)40 * tlen); const double * __restrict__ x = nd[15]; const double * __restrict__ y = nd[79];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)40 * tlen); const double * __restrict__ x = nd[88]; const double * __restrict__ y = nd[79];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[89] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)41 * tlen); const double * __restrict__ x = nd[89]; const double * __restrict__ y = nd[9];
+        { double * __restrict__ d = (tmp_tile + (size_t)41 * tlen); const double * __restrict__ x = nd[22]; const double * __restrict__ y = nd[46];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[90] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)42 * tlen); const double * __restrict__ x = nd[90];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
+        { double * __restrict__ d = (tmp_tile + (size_t)42 * tlen); const double * __restrict__ x = nd[90]; const double * __restrict__ y = nd[39];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[91] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)43 * tlen); const double * __restrict__ x = nd[3]; const double * __restrict__ y = nd[46];
+        { double * __restrict__ d = (tmp_tile + (size_t)43 * tlen); const double * __restrict__ x = nd[91]; const double * __restrict__ y = nd[3];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[92] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)44 * tlen); const double * __restrict__ x = nd[39]; const double * __restrict__ y = nd[92];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)44 * tlen); const double * __restrict__ x = nd[62]; const double * __restrict__ y = nd[14];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[93] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)45 * tlen); const double * __restrict__ x = nd[93]; const double * __restrict__ y = nd[22];
+        { double * __restrict__ d = (out_b[8] + base); const double * __restrict__ x = nd[93]; const double * __restrict__ y = nd[83];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[94] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)46 * tlen); const double * __restrict__ x = nd[62]; const double * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[95] = d; }
-        { double * __restrict__ d = (out_b[8] + base); const double * __restrict__ x = nd[95]; const double * __restrict__ y = nd[83];
+        { double * __restrict__ d = (tmp_tile + (size_t)45 * tlen); const double * __restrict__ x = nd[10]; const double * __restrict__ y = nd[56];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[95] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)46 * tlen); const double * __restrict__ x = nd[84];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
           nd[96] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)47 * tlen); const double * __restrict__ x = nd[56]; const double * __restrict__ y = nd[10];
+        { double * __restrict__ d = (tmp_tile + (size_t)47 * tlen); const double * __restrict__ x = nd[96]; const double * __restrict__ y = nd[56];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[97] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)48 * tlen); const double * __restrict__ x = nd[56]; const double * __restrict__ y = nd[85];
+        { double * __restrict__ d = (tmp_tile + (size_t)48 * tlen); const double * __restrict__ x = nd[79]; const double * __restrict__ y = nd[25];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[98] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)49 * tlen); const double * __restrict__ x = nd[79]; const double * __restrict__ y = nd[25];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[99] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)50 * tlen); const double * __restrict__ x = nd[73]; const double * __restrict__ y = nd[91];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[100] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)51 * tlen); const double * __restrict__ x = nd[99]; const double * __restrict__ y = nd[28];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[101] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)52 * tlen); const double * __restrict__ x = nd[101];
+        { double * __restrict__ d = (tmp_tile + (size_t)49 * tlen); const double * __restrict__ x = nd[89];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
+          nd[99] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)50 * tlen); const double * __restrict__ x = nd[99]; const double * __restrict__ y = nd[73];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[100] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)51 * tlen); const double * __restrict__ x = nd[28]; const double * __restrict__ y = nd[98];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[101] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)52 * tlen); const double * __restrict__ x = nd[97]; const double * __restrict__ y = nd[72];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[102] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)53 * tlen); const double * __restrict__ x = nd[72]; const double * __restrict__ y = nd[98];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)53 * tlen); const double * __restrict__ x = nd[97]; const double * __restrict__ y = nd[92];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[103] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)54 * tlen); const double * __restrict__ x = nd[80]; const double * __restrict__ y = nd[94];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)54 * tlen); const double * __restrict__ x = nd[103]; const double * __restrict__ y = nd[80];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[104] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)55 * tlen); const double * __restrict__ x = nd[104]; const double * __restrict__ y = nd[98];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)55 * tlen); const double * __restrict__ x = nd[43]; const double * __restrict__ y = nd[75];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[105] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)56 * tlen); const double * __restrict__ x = nd[43]; const double * __restrict__ y = nd[75];
+        { double * __restrict__ d = (tmp_tile + (size_t)56 * tlen); const double * __restrict__ x = nd[105]; const double * __restrict__ y = nd[29];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[106] = d; }
         { double * __restrict__ d = (tmp_tile + (size_t)57 * tlen); const double * __restrict__ x = nd[106]; const double * __restrict__ y = nd[30];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[107] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)58 * tlen); const double * __restrict__ x = nd[107]; const double * __restrict__ y = nd[29];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)58 * tlen); const double * __restrict__ x = nd[79]; const double * __restrict__ y = nd[7];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[108] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)59 * tlen); const double * __restrict__ x = nd[79]; const double * __restrict__ y = nd[7];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[109] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)60 * tlen); const double * __restrict__ x = nd[109]; const double * __restrict__ y = nd[24];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[110] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)61 * tlen); const double * __restrict__ x = nd[110];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
-          nd[111] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)62 * tlen); const double * __restrict__ x = nd[111]; const double * __restrict__ y = nd[77];
+        { double * __restrict__ d = (tmp_tile + (size_t)59 * tlen); const double * __restrict__ x = nd[108]; const double * __restrict__ y = nd[24];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[112] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)63 * tlen); const double * __restrict__ x = nd[108]; const double * __restrict__ y = nd[112];
+          nd[109] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)60 * tlen); const double * __restrict__ x = nd[109];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
+          nd[110] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)61 * tlen); const double * __restrict__ x = nd[110]; const double * __restrict__ y = nd[77];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[111] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)62 * tlen); const double * __restrict__ x = nd[111]; const double * __restrict__ y = nd[107];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[112] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)63 * tlen); const double * __restrict__ x = nd[101];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5);
           nd[113] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)64 * tlen); const double * __restrict__ x = nd[61]; const double * __restrict__ y = nd[102];
+        { double * __restrict__ d = (tmp_tile + (size_t)64 * tlen); const double * __restrict__ x = nd[113]; const double * __restrict__ y = nd[61];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[114] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)65 * tlen); const double * __restrict__ x = nd[100]; const double * __restrict__ y = nd[94];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)65 * tlen); const double * __restrict__ x = nd[100]; const double * __restrict__ y = nd[92];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[115] = d; }
         { double * __restrict__ d = (tmp_tile + (size_t)66 * tlen); const double * __restrict__ x = nd[47]; const double * __restrict__ y = nd[40];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[116] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)67 * tlen); const double * __restrict__ x = nd[116]; const double * __restrict__ y = nd[17];
+        { double * __restrict__ d = (tmp_tile + (size_t)67 * tlen); const double * __restrict__ x = nd[116]; const double * __restrict__ y = nd[0];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[117] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)68 * tlen); const double * __restrict__ x = nd[117]; const double * __restrict__ y = nd[0];
+        { double * __restrict__ d = (tmp_tile + (size_t)68 * tlen); const double * __restrict__ x = nd[117]; const double * __restrict__ y = nd[17];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[118] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)69 * tlen); const double * __restrict__ x = nd[12]; const double * __restrict__ y = nd[19];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)69 * tlen); const double * __restrict__ x = nd[0]; const double * __restrict__ y = nd[12];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[119] = d; }
         { double * __restrict__ d = (tmp_tile + (size_t)70 * tlen); const double * __restrict__ x = nd[119]; const double * __restrict__ y = nd[26];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[120] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)71 * tlen); const double * __restrict__ x = nd[120]; const double * __restrict__ y = nd[0];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[120] = d; }
+        { double * __restrict__ d = (tmp_tile + (size_t)71 * tlen); const double * __restrict__ x = nd[120]; const double * __restrict__ y = nd[19];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[121] = d; }
         { double * __restrict__ d = (tmp_tile + (size_t)72 * tlen); const double * __restrict__ x = nd[60]; const double * __restrict__ y = nd[31];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[122] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)73 * tlen); const double * __restrict__ x = nd[23]; const double * __restrict__ y = nd[13];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)73 * tlen); const double * __restrict__ x = nd[13]; const double * __restrict__ y = nd[16];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[123] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)74 * tlen); const double * __restrict__ x = nd[16]; const double * __restrict__ y = nd[123];
+        { double * __restrict__ d = (tmp_tile + (size_t)74 * tlen); const double * __restrict__ x = nd[123]; const double * __restrict__ y = nd[17];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[124] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)75 * tlen); const double * __restrict__ x = nd[124]; const double * __restrict__ y = nd[17];
+        { double * __restrict__ d = (tmp_tile + (size_t)75 * tlen); const double * __restrict__ x = nd[124]; const double * __restrict__ y = nd[23];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[125] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)76 * tlen); const double * __restrict__ x = nd[65]; const double * __restrict__ y = nd[97];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)76 * tlen); const double * __restrict__ x = nd[95]; const double * __restrict__ y = nd[65];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[126] = d; }
         { double * __restrict__ d = (out_b[11] + base); const double * __restrict__ x = nd[126]; const double * __restrict__ y = nd[122];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[127] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)77 * tlen); const double * __restrict__ x = nd[108]; const double * __restrict__ y = nd[114];
+        { double * __restrict__ d = (tmp_tile + (size_t)77 * tlen); const double * __restrict__ x = nd[107]; const double * __restrict__ y = nd[114];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[128] = d; }
         { double * __restrict__ d = (tmp_tile + (size_t)78 * tlen); const double * __restrict__ x = nd[72]; const double * __restrict__ y = nd[9];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[129] = d; }
         { double * __restrict__ d = (tmp_tile + (size_t)79 * tlen); const double * __restrict__ x = nd[129]; const double * __restrict__ y = nd[100];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[130] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)80 * tlen); const double * __restrict__ x = nd[99]; const double * __restrict__ y = nd[114];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)80 * tlen); const double * __restrict__ x = nd[118]; const double * __restrict__ y = nd[114];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[131] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)81 * tlen); const double * __restrict__ x = nd[118]; const double * __restrict__ y = nd[131];
+        { double * __restrict__ d = (tmp_tile + (size_t)81 * tlen); const double * __restrict__ x = nd[131]; const double * __restrict__ y = nd[98];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[132] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)82 * tlen); const double * __restrict__ x = nd[11]; const double * __restrict__ y = nd[4];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)82 * tlen); const double * __restrict__ x = nd[11]; const double * __restrict__ y = nd[22];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[133] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)83 * tlen); const double * __restrict__ x = nd[133]; const double * __restrict__ y = nd[22];
+        { double * __restrict__ d = (tmp_tile + (size_t)83 * tlen); const double * __restrict__ x = nd[133]; const double * __restrict__ y = nd[29];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[134] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)84 * tlen); const double * __restrict__ x = nd[134]; const double * __restrict__ y = nd[29];
+        { double * __restrict__ d = (tmp_tile + (size_t)84 * tlen); const double * __restrict__ x = nd[134]; const double * __restrict__ y = nd[4];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[135] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)85 * tlen); const double * __restrict__ x = nd[7]; const double * __restrict__ y = nd[112];
+        { double * __restrict__ d = (tmp_tile + (size_t)85 * tlen); const double * __restrict__ x = nd[7]; const double * __restrict__ y = nd[118];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[136] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)86 * tlen); const double * __restrict__ x = nd[136]; const double * __restrict__ y = nd[118];
+        { double * __restrict__ d = (tmp_tile + (size_t)86 * tlen); const double * __restrict__ x = nd[136]; const double * __restrict__ y = nd[111];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[137] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)87 * tlen); const double * __restrict__ x = nd[97]; const double * __restrict__ y = nd[83];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)87 * tlen); const double * __restrict__ x = nd[122]; const double * __restrict__ y = nd[95];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[138] = d; }
-        { double * __restrict__ d = (out_b[10] + base); const double * __restrict__ x = nd[122]; const double * __restrict__ y = nd[138];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[10] + base); const double * __restrict__ x = nd[138]; const double * __restrict__ y = nd[83];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[139] = d; }
-        { double * __restrict__ d = (out_b[0] + base); const double * __restrict__ x = nd[130]; const double * __restrict__ y = nd[137];
+        { double * __restrict__ d = (out_b[15] + base); const double * __restrict__ x = nd[104]; const double * __restrict__ y = nd[87];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[140] = d; }
-        { double * __restrict__ d = (out_b[1] + base); const double * __restrict__ x = nd[103]; const double * __restrict__ y = nd[132];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[14] + base); const double * __restrict__ x = nd[112]; const double * __restrict__ y = nd[135];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[141] = d; }
-        { double * __restrict__ d = (out_b[2] + base); const double * __restrict__ x = nd[113]; const double * __restrict__ y = nd[115];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (tmp_tile + (size_t)88 * tlen); const double * __restrict__ x = nd[125]; const double * __restrict__ y = nd[102];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[142] = d; }
-        { double * __restrict__ d = (out_b[3] + base); const double * __restrict__ x = nd[128]; const double * __restrict__ y = nd[105];
+        { double * __restrict__ d = (out_b[13] + base); const double * __restrict__ x = nd[142]; const double * __restrict__ y = nd[67];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[143] = d; }
-        { double * __restrict__ d = (out_b[4] + base); const double * __restrict__ x = nd[121]; const double * __restrict__ y = nd[130];
+        { double * __restrict__ d = (tmp_tile + (size_t)89 * tlen); const double * __restrict__ x = nd[137]; const double * __restrict__ y = nd[121];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[144] = d; }
-        { double * __restrict__ d = (out_b[5] + base); const double * __restrict__ x = nd[132]; const double * __restrict__ y = nd[125];
+        { double * __restrict__ d = (out_b[12] + base); const double * __restrict__ x = nd[144]; const double * __restrict__ y = nd[94];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[145] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)88 * tlen); const double * __restrict__ x = nd[135]; const double * __restrict__ y = nd[115];
+        { double * __restrict__ d = (tmp_tile + (size_t)90 * tlen); const double * __restrict__ x = nd[128]; const double * __restrict__ y = nd[127];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[146] = d; }
-        { double * __restrict__ d = (out_b[6] + base); const double * __restrict__ x = nd[146]; const double * __restrict__ y = nd[139];
+        { double * __restrict__ d = (out_b[7] + base); const double * __restrict__ x = nd[146]; const double * __restrict__ y = nd[87];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[147] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)89 * tlen); const double * __restrict__ x = nd[88]; const double * __restrict__ y = nd[127];
+        { double * __restrict__ d = (tmp_tile + (size_t)91 * tlen); const double * __restrict__ x = nd[135]; const double * __restrict__ y = nd[139];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[148] = d; }
-        { double * __restrict__ d = (out_b[7] + base); const double * __restrict__ x = nd[148]; const double * __restrict__ y = nd[128];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[6] + base); const double * __restrict__ x = nd[148]; const double * __restrict__ y = nd[115];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[149] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)90 * tlen); const double * __restrict__ x = nd[137]; const double * __restrict__ y = nd[121];
+        { double * __restrict__ d = (out_b[5] + base); const double * __restrict__ x = nd[132]; const double * __restrict__ y = nd[125];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[150] = d; }
-        { double * __restrict__ d = (out_b[12] + base); const double * __restrict__ x = nd[150]; const double * __restrict__ y = nd[96];
+        { double * __restrict__ d = (out_b[4] + base); const double * __restrict__ x = nd[121]; const double * __restrict__ y = nd[130];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[151] = d; }
-        { double * __restrict__ d = (tmp_tile + (size_t)91 * tlen); const double * __restrict__ x = nd[67]; const double * __restrict__ y = nd[103];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { double * __restrict__ d = (out_b[3] + base); const double * __restrict__ x = nd[128]; const double * __restrict__ y = nd[104];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[152] = d; }
-        { double * __restrict__ d = (out_b[13] + base); const double * __restrict__ x = nd[125]; const double * __restrict__ y = nd[152];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[2] + base); const double * __restrict__ x = nd[115]; const double * __restrict__ y = nd[112];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[153] = d; }
-        { double * __restrict__ d = (out_b[14] + base); const double * __restrict__ x = nd[113]; const double * __restrict__ y = nd[135];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[1] + base); const double * __restrict__ x = nd[132]; const double * __restrict__ y = nd[102];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[154] = d; }
-        { double * __restrict__ d = (out_b[15] + base); const double * __restrict__ x = nd[105]; const double * __restrict__ y = nd[88];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { double * __restrict__ d = (out_b[0] + base); const double * __restrict__ x = nd[137]; const double * __restrict__ y = nd[130];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[155] = d; }
     }
 }
@@ -4641,154 +4446,152 @@ static inline void slp_wr1_Lalt_f32(
         nd[13] = in_b[13] + base;
         nd[14] = in_b[14] + base;
         nd[15] = in_b[15] + base;
-        { float * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const float * __restrict__ x = nd[9]; const float * __restrict__ y = nd[15];
+        { float * __restrict__ d = (out_b[43] + base); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[9];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[16] = d; }
-        { float * __restrict__ d = (out_b[14] + base); const float * __restrict__ x = nd[3]; const float * __restrict__ y = nd[16];
+        { float * __restrict__ d = (out_b[27] + base); const float * __restrict__ x = nd[5]; const float * __restrict__ y = nd[12];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[17] = d; }
-        { float * __restrict__ d = (out_b[24] + base); const float * __restrict__ x = nd[16]; const float * __restrict__ y = nd[14];
+        { float * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const float * __restrict__ x = nd[16]; const float * __restrict__ y = nd[10];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[18] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const float * __restrict__ x = nd[6]; const float * __restrict__ y = nd[12];
+        { float * __restrict__ d = (out_b[39] + base); const float * __restrict__ x = nd[7]; const float * __restrict__ y = nd[0];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[19] = d; }
-        { float * __restrict__ d = (out_b[16] + base); const float * __restrict__ x = nd[4]; const float * __restrict__ y = nd[19];
+        { float * __restrict__ d = (out_b[8] + base); const float * __restrict__ x = nd[5]; const float * __restrict__ y = nd[4];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[20] = d; }
-        { float * __restrict__ d = (out_b[31] + base); const float * __restrict__ x = nd[19]; const float * __restrict__ y = nd[13];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const float * __restrict__ x = nd[20]; const float * __restrict__ y = nd[16];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[21] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const float * __restrict__ x = nd[3]; const float * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[33] + base); const float * __restrict__ x = nd[3]; const float * __restrict__ y = nd[18];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[22] = d; }
-        { float * __restrict__ d = (out_b[19] + base); const float * __restrict__ x = nd[21]; const float * __restrict__ y = nd[22];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[21] + base); const float * __restrict__ x = nd[5]; const float * __restrict__ y = nd[13];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[23] = d; }
-        { float * __restrict__ d = (out_b[25] + base); const float * __restrict__ x = nd[22]; const float * __restrict__ y = nd[9];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[24] = d; }
-        { float * __restrict__ d = (out_b[35] + base); const float * __restrict__ x = nd[22]; const float * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[25] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[13];
+        { float * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const float * __restrict__ x = nd[19]; const float * __restrict__ y = nd[23];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[24] = d; }
+        { float * __restrict__ d = (out_b[31] + base); const float * __restrict__ x = nd[22]; const float * __restrict__ y = nd[24];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[25] = d; }
+        { float * __restrict__ d = (out_b[37] + base); const float * __restrict__ x = nd[17]; const float * __restrict__ y = nd[21];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[26] = d; }
-        { float * __restrict__ d = (out_b[42] + base); const float * __restrict__ x = nd[17]; const float * __restrict__ y = nd[26];
+        { float * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const float * __restrict__ x = nd[6]; const float * __restrict__ y = nd[19];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[27] = d; }
-        { float * __restrict__ d = (out_b[9] + base); const float * __restrict__ x = nd[26]; const float * __restrict__ y = nd[14];
+        { float * __restrict__ d = (out_b[36] + base); const float * __restrict__ x = nd[26]; const float * __restrict__ y = nd[27];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[28] = d; }
-        { float * __restrict__ d = (out_b[46] + base); const float * __restrict__ x = nd[20]; const float * __restrict__ y = nd[26];
+        { float * __restrict__ d = (out_b[19] + base); const float * __restrict__ x = nd[5]; const float * __restrict__ y = nd[25];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[29] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const float * __restrict__ x = nd[3]; const float * __restrict__ y = nd[10];
+        { float * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const float * __restrict__ x = nd[23]; const float * __restrict__ y = nd[1];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[30] = d; }
-        { float * __restrict__ d = (out_b[0] + base); const float * __restrict__ x = nd[9]; const float * __restrict__ y = nd[30];
+        { float * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const float * __restrict__ x = nd[15]; const float * __restrict__ y = nd[22];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[31] = d; }
-        { float * __restrict__ d = (out_b[17] + base); const float * __restrict__ x = nd[4]; const float * __restrict__ y = nd[30];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[10] + base); const float * __restrict__ x = nd[25]; const float * __restrict__ y = nd[30];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[32] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const float * __restrict__ x = nd[11]; const float * __restrict__ y = nd[13];
+        { float * __restrict__ d = (out_b[22] + base); const float * __restrict__ x = nd[31]; const float * __restrict__ y = nd[26];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[33] = d; }
-        { float * __restrict__ d = (out_b[38] + base); const float * __restrict__ x = nd[15]; const float * __restrict__ y = nd[33];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[24] + base); const float * __restrict__ x = nd[30]; const float * __restrict__ y = nd[8];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[34] = d; }
-        { float * __restrict__ d = (out_b[26] + base); const float * __restrict__ x = nd[20]; const float * __restrict__ y = nd[33];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[14] + base); const float * __restrict__ x = nd[21]; const float * __restrict__ y = nd[34];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[35] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const float * __restrict__ x = nd[2]; const float * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[36] = d; }
-        { float * __restrict__ d = (out_b[4] + base); const float * __restrict__ x = nd[36]; const float * __restrict__ y = nd[18];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[37] = d; }
-        { float * __restrict__ d = (out_b[10] + base); const float * __restrict__ x = nd[21]; const float * __restrict__ y = nd[36];
+        { float * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const float * __restrict__ x = nd[34]; const float * __restrict__ y = nd[26];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[36] = d; }
+        { float * __restrict__ d = (out_b[42] + base); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[35];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[37] = d; }
+        { float * __restrict__ d = (out_b[34] + base); const float * __restrict__ x = nd[36]; const float * __restrict__ y = nd[16];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[38] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const float * __restrict__ x = nd[17]; const float * __restrict__ y = nd[18];
+        { float * __restrict__ d = (out_b[2] + base); const float * __restrict__ x = nd[35]; const float * __restrict__ y = nd[18];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[39] = d; }
-        { float * __restrict__ d = (out_b[34] + base); const float * __restrict__ x = nd[39]; const float * __restrict__ y = nd[15];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[47] + base); const float * __restrict__ x = nd[20]; const float * __restrict__ y = nd[36];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[40] = d; }
-        { float * __restrict__ d = (out_b[37] + base); const float * __restrict__ x = nd[39]; const float * __restrict__ y = nd[9];
+        { float * __restrict__ d = (out_b[45] + base); const float * __restrict__ x = nd[38]; const float * __restrict__ y = nd[30];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[41] = d; }
-        { float * __restrict__ d = (out_b[36] + base); const float * __restrict__ x = nd[33]; const float * __restrict__ y = nd[41];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[6] + base); const float * __restrict__ x = nd[40]; const float * __restrict__ y = nd[31];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[42] = d; }
-        { float * __restrict__ d = (out_b[45] + base); const float * __restrict__ x = nd[36]; const float * __restrict__ y = nd[40];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[38] + base); const float * __restrict__ x = nd[27]; const float * __restrict__ y = nd[40];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[43] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const float * __restrict__ x = nd[5]; const float * __restrict__ y = nd[12];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const float * __restrict__ x = nd[20]; const float * __restrict__ y = nd[2];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[44] = d; }
-        { float * __restrict__ d = (out_b[2] + base); const float * __restrict__ x = nd[17]; const float * __restrict__ y = nd[44];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[45] = d; }
-        { float * __restrict__ d = (out_b[12] + base); const float * __restrict__ x = nd[44]; const float * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[46] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const float * __restrict__ x = nd[7]; const float * __restrict__ y = nd[41];
+        { float * __restrict__ d = (out_b[0] + base); const float * __restrict__ x = nd[17]; const float * __restrict__ y = nd[44];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[45] = d; }
+        { float * __restrict__ d = (out_b[11] + base); const float * __restrict__ x = nd[14]; const float * __restrict__ y = nd[44];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[46] = d; }
+        { float * __restrict__ d = (out_b[16] + base); const float * __restrict__ x = nd[24]; const float * __restrict__ y = nd[46];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[47] = d; }
-        { float * __restrict__ d = (out_b[41] + base); const float * __restrict__ x = nd[47]; const float * __restrict__ y = nd[12];
+        { float * __restrict__ d = (out_b[46] + base); const float * __restrict__ x = nd[47]; const float * __restrict__ y = nd[0];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[48] = d; }
-        { float * __restrict__ d = (out_b[6] + base); const float * __restrict__ x = nd[15]; const float * __restrict__ y = nd[47];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[26] + base); const float * __restrict__ x = nd[47]; const float * __restrict__ y = nd[27];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[49] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const float * __restrict__ x = nd[1]; const float * __restrict__ y = nd[4];
+        { float * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const float * __restrict__ x = nd[11]; const float * __restrict__ y = nd[46];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[50] = d; }
-        { float * __restrict__ d = (out_b[32] + base); const float * __restrict__ x = nd[18]; const float * __restrict__ y = nd[50];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[51] = d; }
-        { float * __restrict__ d = (out_b[44] + base); const float * __restrict__ x = nd[50]; const float * __restrict__ y = nd[40];
+        { float * __restrict__ d = (out_b[32] + base); const float * __restrict__ x = nd[34]; const float * __restrict__ y = nd[50];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[51] = d; }
+        { float * __restrict__ d = (out_b[44] + base); const float * __restrict__ x = nd[38]; const float * __restrict__ y = nd[50];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[52] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const float * __restrict__ x = nd[4]; const float * __restrict__ y = nd[12];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const float * __restrict__ x = nd[22]; const float * __restrict__ y = nd[19];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[53] = d; }
-        { float * __restrict__ d = (out_b[3] + base); const float * __restrict__ x = nd[21]; const float * __restrict__ y = nd[53];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[5] + base); const float * __restrict__ x = nd[53]; const float * __restrict__ y = nd[11];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[54] = d; }
-        { float * __restrict__ d = (out_b[29] + base); const float * __restrict__ x = nd[47]; const float * __restrict__ y = nd[54];
+        { float * __restrict__ d = (out_b[18] + base); const float * __restrict__ x = nd[46]; const float * __restrict__ y = nd[53];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[55] = d; }
-        { float * __restrict__ d = (out_b[11] + base); const float * __restrict__ x = nd[53]; const float * __restrict__ y = nd[13];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[17] + base); const float * __restrict__ x = nd[44]; const float * __restrict__ y = nd[55];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[56] = d; }
-        { float * __restrict__ d = (out_b[40] + base); const float * __restrict__ x = nd[30]; const float * __restrict__ y = nd[56];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[3] + base); const float * __restrict__ x = nd[24]; const float * __restrict__ y = nd[55];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[57] = d; }
-        { float * __restrict__ d = (out_b[13] + base); const float * __restrict__ x = nd[54]; const float * __restrict__ y = nd[44];
+        { float * __restrict__ d = (out_b[29] + base); const float * __restrict__ x = nd[57]; const float * __restrict__ y = nd[31];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[58] = d; }
-        { float * __restrict__ d = (out_b[15] + base); const float * __restrict__ x = nd[50]; const float * __restrict__ y = nd[56];
+        { float * __restrict__ d = (out_b[13] + base); const float * __restrict__ x = nd[57]; const float * __restrict__ y = nd[18];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[59] = d; }
-        memcpy(out_b[1] + base, nd[0], tlen * sizeof(float));
-        memcpy(out_b[5] + base, nd[1], tlen * sizeof(float));
-        memcpy(out_b[7] + base, nd[2], tlen * sizeof(float));
-        memcpy(out_b[8] + base, nd[3], tlen * sizeof(float));
-        memcpy(out_b[18] + base, nd[4], tlen * sizeof(float));
-        memcpy(out_b[20] + base, nd[5], tlen * sizeof(float));
-        memcpy(out_b[21] + base, nd[6], tlen * sizeof(float));
-        memcpy(out_b[22] + base, nd[7], tlen * sizeof(float));
-        memcpy(out_b[23] + base, nd[8], tlen * sizeof(float));
-        memcpy(out_b[27] + base, nd[9], tlen * sizeof(float));
-        memcpy(out_b[28] + base, nd[10], tlen * sizeof(float));
-        memcpy(out_b[30] + base, nd[11], tlen * sizeof(float));
-        memcpy(out_b[33] + base, nd[12], tlen * sizeof(float));
-        memcpy(out_b[39] + base, nd[13], tlen * sizeof(float));
-        memcpy(out_b[43] + base, nd[14], tlen * sizeof(float));
-        memcpy(out_b[47] + base, nd[15], tlen * sizeof(float));
+        memcpy(out_b[1] + base, nd[7], tlen * sizeof(float));
+        memcpy(out_b[4] + base, nd[8], tlen * sizeof(float));
+        memcpy(out_b[7] + base, nd[1], tlen * sizeof(float));
+        memcpy(out_b[9] + base, nd[9], tlen * sizeof(float));
+        memcpy(out_b[12] + base, nd[10], tlen * sizeof(float));
+        memcpy(out_b[15] + base, nd[11], tlen * sizeof(float));
+        memcpy(out_b[20] + base, nd[3], tlen * sizeof(float));
+        memcpy(out_b[23] + base, nd[4], tlen * sizeof(float));
+        memcpy(out_b[25] + base, nd[12], tlen * sizeof(float));
+        memcpy(out_b[28] + base, nd[2], tlen * sizeof(float));
+        memcpy(out_b[30] + base, nd[6], tlen * sizeof(float));
+        memcpy(out_b[35] + base, nd[13], tlen * sizeof(float));
+        memcpy(out_b[40] + base, nd[14], tlen * sizeof(float));
+        memcpy(out_b[41] + base, nd[15], tlen * sizeof(float));
     }
 }
 static inline void slp_wr1_Ralt_f32(
@@ -4817,154 +4620,152 @@ static inline void slp_wr1_Ralt_f32(
         nd[13] = in_b[13] + base;
         nd[14] = in_b[14] + base;
         nd[15] = in_b[15] + base;
-        { float * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const float * __restrict__ x = nd[9]; const float * __restrict__ y = nd[15];
+        { float * __restrict__ d = (out_b[3] + base); const float * __restrict__ x = nd[2]; const float * __restrict__ y = nd[4];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[16] = d; }
-        { float * __restrict__ d = (out_b[37] + base); const float * __restrict__ x = nd[3]; const float * __restrict__ y = nd[16];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[17] = d; }
-        { float * __restrict__ d = (out_b[33] + base); const float * __restrict__ x = nd[16]; const float * __restrict__ y = nd[14];
+        { float * __restrict__ d = (out_b[16] + base); const float * __restrict__ x = nd[2]; const float * __restrict__ y = nd[12];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[17] = d; }
+        { float * __restrict__ d = (out_b[18] + base); const float * __restrict__ x = nd[2]; const float * __restrict__ y = nd[13];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[18] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const float * __restrict__ x = nd[6]; const float * __restrict__ y = nd[12];
+        { float * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const float * __restrict__ x = nd[5]; const float * __restrict__ y = nd[16];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[19] = d; }
-        { float * __restrict__ d = (out_b[27] + base); const float * __restrict__ x = nd[4]; const float * __restrict__ y = nd[19];
+        { float * __restrict__ d = (out_b[26] + base); const float * __restrict__ x = nd[17]; const float * __restrict__ y = nd[19];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[20] = d; }
-        { float * __restrict__ d = (out_b[31] + base); const float * __restrict__ x = nd[19]; const float * __restrict__ y = nd[13];
+        { float * __restrict__ d = (out_b[11] + base); const float * __restrict__ x = nd[19]; const float * __restrict__ y = nd[14];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[21] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const float * __restrict__ x = nd[3]; const float * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const float * __restrict__ x = nd[18]; const float * __restrict__ y = nd[1];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[22] = d; }
-        { float * __restrict__ d = (out_b[19] + base); const float * __restrict__ x = nd[21]; const float * __restrict__ y = nd[22];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[33] + base); const float * __restrict__ x = nd[22]; const float * __restrict__ y = nd[8];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[23] = d; }
-        { float * __restrict__ d = (out_b[46] + base); const float * __restrict__ x = nd[22]; const float * __restrict__ y = nd[9];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const float * __restrict__ x = nd[11]; const float * __restrict__ y = nd[21];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[24] = d; }
-        { float * __restrict__ d = (out_b[17] + base); const float * __restrict__ x = nd[22]; const float * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[41] + base); const float * __restrict__ x = nd[23]; const float * __restrict__ y = nd[24];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[25] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[13];
+        { float * __restrict__ d = (out_b[34] + base); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[7];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[26] = d; }
-        { float * __restrict__ d = (out_b[36] + base); const float * __restrict__ x = nd[17]; const float * __restrict__ y = nd[26];
+        { float * __restrict__ d = (out_b[43] + base); const float * __restrict__ x = nd[7]; const float * __restrict__ y = nd[9];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[27] = d; }
-        { float * __restrict__ d = (out_b[9] + base); const float * __restrict__ x = nd[26]; const float * __restrict__ y = nd[14];
+        { float * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const float * __restrict__ x = nd[23]; const float * __restrict__ y = nd[27];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[28] = d; }
-        { float * __restrict__ d = (out_b[25] + base); const float * __restrict__ x = nd[20]; const float * __restrict__ y = nd[26];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[29] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const float * __restrict__ x = nd[3]; const float * __restrict__ y = nd[10];
+        { float * __restrict__ d = (out_b[37] + base); const float * __restrict__ x = nd[28]; const float * __restrict__ y = nd[16];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[29] = d; }
+        { float * __restrict__ d = (out_b[47] + base); const float * __restrict__ x = nd[17]; const float * __restrict__ y = nd[28];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[30] = d; }
-        { float * __restrict__ d = (out_b[26] + base); const float * __restrict__ x = nd[9]; const float * __restrict__ y = nd[30];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[36] + base); const float * __restrict__ x = nd[29]; const float * __restrict__ y = nd[7];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[31] = d; }
-        { float * __restrict__ d = (out_b[35] + base); const float * __restrict__ x = nd[4]; const float * __restrict__ y = nd[30];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const float * __restrict__ x = nd[21]; const float * __restrict__ y = nd[26];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[32] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const float * __restrict__ x = nd[11]; const float * __restrict__ y = nd[13];
+        { float * __restrict__ d = (out_b[27] + base); const float * __restrict__ x = nd[18]; const float * __restrict__ y = nd[32];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[33] = d; }
-        { float * __restrict__ d = (out_b[38] + base); const float * __restrict__ x = nd[15]; const float * __restrict__ y = nd[33];
+        { float * __restrict__ d = (out_b[25] + base); const float * __restrict__ x = nd[33]; const float * __restrict__ y = nd[7];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[34] = d; }
-        { float * __restrict__ d = (out_b[0] + base); const float * __restrict__ x = nd[20]; const float * __restrict__ y = nd[33];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const float * __restrict__ x = nd[6]; const float * __restrict__ y = nd[26];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[35] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const float * __restrict__ x = nd[2]; const float * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[0] + base); const float * __restrict__ x = nd[33]; const float * __restrict__ y = nd[35];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[36] = d; }
-        { float * __restrict__ d = (out_b[20] + base); const float * __restrict__ x = nd[36]; const float * __restrict__ y = nd[18];
+        { float * __restrict__ d = (out_b[38] + base); const float * __restrict__ x = nd[30]; const float * __restrict__ y = nd[35];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[37] = d; }
-        { float * __restrict__ d = (out_b[10] + base); const float * __restrict__ x = nd[21]; const float * __restrict__ y = nd[36];
+        { float * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const float * __restrict__ x = nd[17]; const float * __restrict__ y = nd[29];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[38] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const float * __restrict__ x = nd[17]; const float * __restrict__ y = nd[18];
+        { float * __restrict__ d = (out_b[39] + base); const float * __restrict__ x = nd[38]; const float * __restrict__ y = nd[27];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[39] = d; }
-        { float * __restrict__ d = (out_b[39] + base); const float * __restrict__ x = nd[39]; const float * __restrict__ y = nd[15];
+        { float * __restrict__ d = (out_b[1] + base); const float * __restrict__ x = nd[22]; const float * __restrict__ y = nd[39];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[40] = d; }
-        { float * __restrict__ d = (out_b[14] + base); const float * __restrict__ x = nd[39]; const float * __restrict__ y = nd[9];
+        { float * __restrict__ d = (out_b[14] + base); const float * __restrict__ x = nd[23]; const float * __restrict__ y = nd[38];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[41] = d; }
-        { float * __restrict__ d = (out_b[42] + base); const float * __restrict__ x = nd[41]; const float * __restrict__ y = nd[33];
+        { float * __restrict__ d = (out_b[42] + base); const float * __restrict__ x = nd[35]; const float * __restrict__ y = nd[41];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[42] = d; }
-        { float * __restrict__ d = (out_b[1] + base); const float * __restrict__ x = nd[36]; const float * __restrict__ y = nd[40];
+        { float * __restrict__ d = (out_b[30] + base); const float * __restrict__ x = nd[39]; const float * __restrict__ y = nd[24];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[43] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const float * __restrict__ x = nd[5]; const float * __restrict__ y = nd[12];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const float * __restrict__ x = nd[27]; const float * __restrict__ y = nd[10];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[44] = d; }
-        { float * __restrict__ d = (out_b[22] + base); const float * __restrict__ x = nd[17]; const float * __restrict__ y = nd[44];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[22] + base); const float * __restrict__ x = nd[29]; const float * __restrict__ y = nd[44];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[45] = d; }
-        { float * __restrict__ d = (out_b[12] + base); const float * __restrict__ x = nd[44]; const float * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[24] + base); const float * __restrict__ x = nd[3]; const float * __restrict__ y = nd[44];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[46] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const float * __restrict__ x = nd[7]; const float * __restrict__ y = nd[41];
+        { float * __restrict__ d = (out_b[21] + base); const float * __restrict__ x = nd[32]; const float * __restrict__ y = nd[46];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[47] = d; }
-        { float * __restrict__ d = (out_b[32] + base); const float * __restrict__ x = nd[47]; const float * __restrict__ y = nd[12];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[48] = d; }
-        { float * __restrict__ d = (out_b[6] + base); const float * __restrict__ x = nd[15]; const float * __restrict__ y = nd[47];
+        { float * __restrict__ d = (out_b[35] + base); const float * __restrict__ x = nd[19]; const float * __restrict__ y = nd[47];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[48] = d; }
+        { float * __restrict__ d = (out_b[7] + base); const float * __restrict__ x = nd[24]; const float * __restrict__ y = nd[47];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[49] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const float * __restrict__ x = nd[1]; const float * __restrict__ y = nd[4];
+        { float * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const float * __restrict__ x = nd[15]; const float * __restrict__ y = nd[46];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[50] = d; }
-        { float * __restrict__ d = (out_b[41] + base); const float * __restrict__ x = nd[18]; const float * __restrict__ y = nd[50];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[51] = d; }
-        { float * __restrict__ d = (out_b[30] + base); const float * __restrict__ x = nd[50]; const float * __restrict__ y = nd[40];
+        { float * __restrict__ d = (out_b[2] + base); const float * __restrict__ x = nd[50]; const float * __restrict__ y = nd[41];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[51] = d; }
+        { float * __restrict__ d = (out_b[6] + base); const float * __restrict__ x = nd[30]; const float * __restrict__ y = nd[50];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[52] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const float * __restrict__ x = nd[4]; const float * __restrict__ y = nd[12];
+        { float * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const float * __restrict__ x = nd[26]; const float * __restrict__ y = nd[46];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[53] = d; }
-        { float * __restrict__ d = (out_b[8] + base); const float * __restrict__ x = nd[21]; const float * __restrict__ y = nd[53];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[31] + base); const float * __restrict__ x = nd[18]; const float * __restrict__ y = nd[53];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[54] = d; }
-        { float * __restrict__ d = (out_b[28] + base); const float * __restrict__ x = nd[47]; const float * __restrict__ y = nd[54];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[8] + base); const float * __restrict__ x = nd[54]; const float * __restrict__ y = nd[32];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[55] = d; }
-        { float * __restrict__ d = (out_b[11] + base); const float * __restrict__ x = nd[53]; const float * __restrict__ y = nd[13];
+        { float * __restrict__ d = (out_b[10] + base); const float * __restrict__ x = nd[53]; const float * __restrict__ y = nd[1];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[56] = d; }
-        { float * __restrict__ d = (out_b[40] + base); const float * __restrict__ x = nd[30]; const float * __restrict__ y = nd[56];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[19] + base); const float * __restrict__ x = nd[2]; const float * __restrict__ y = nd[54];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[57] = d; }
-        { float * __restrict__ d = (out_b[23] + base); const float * __restrict__ x = nd[54]; const float * __restrict__ y = nd[44];
+        { float * __restrict__ d = (out_b[23] + base); const float * __restrict__ x = nd[55]; const float * __restrict__ y = nd[44];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[58] = d; }
-        { float * __restrict__ d = (out_b[15] + base); const float * __restrict__ x = nd[50]; const float * __restrict__ y = nd[56];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[28] + base); const float * __restrict__ x = nd[50]; const float * __restrict__ y = nd[55];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[59] = d; }
-        memcpy(out_b[2] + base, nd[7], tlen * sizeof(float));
-        memcpy(out_b[3] + base, nd[3], tlen * sizeof(float));
-        memcpy(out_b[4] + base, nd[5], tlen * sizeof(float));
-        memcpy(out_b[5] + base, nd[2], tlen * sizeof(float));
-        memcpy(out_b[7] + base, nd[1], tlen * sizeof(float));
-        memcpy(out_b[13] + base, nd[8], tlen * sizeof(float));
-        memcpy(out_b[16] + base, nd[9], tlen * sizeof(float));
-        memcpy(out_b[18] + base, nd[6], tlen * sizeof(float));
-        memcpy(out_b[21] + base, nd[4], tlen * sizeof(float));
-        memcpy(out_b[24] + base, nd[12], tlen * sizeof(float));
-        memcpy(out_b[29] + base, nd[10], tlen * sizeof(float));
-        memcpy(out_b[34] + base, nd[13], tlen * sizeof(float));
-        memcpy(out_b[43] + base, nd[14], tlen * sizeof(float));
-        memcpy(out_b[44] + base, nd[11], tlen * sizeof(float));
+        memcpy(out_b[4] + base, nd[3], tlen * sizeof(float));
+        memcpy(out_b[5] + base, nd[1], tlen * sizeof(float));
+        memcpy(out_b[9] + base, nd[9], tlen * sizeof(float));
+        memcpy(out_b[12] + base, nd[10], tlen * sizeof(float));
+        memcpy(out_b[13] + base, nd[4], tlen * sizeof(float));
+        memcpy(out_b[15] + base, nd[11], tlen * sizeof(float));
+        memcpy(out_b[17] + base, nd[13], tlen * sizeof(float));
+        memcpy(out_b[20] + base, nd[8], tlen * sizeof(float));
+        memcpy(out_b[29] + base, nd[5], tlen * sizeof(float));
+        memcpy(out_b[32] + base, nd[15], tlen * sizeof(float));
+        memcpy(out_b[40] + base, nd[14], tlen * sizeof(float));
+        memcpy(out_b[44] + base, nd[6], tlen * sizeof(float));
         memcpy(out_b[45] + base, nd[0], tlen * sizeof(float));
-        memcpy(out_b[47] + base, nd[15], tlen * sizeof(float));
+        memcpy(out_b[46] + base, nd[12], tlen * sizeof(float));
     }
 }
 static inline void slp_wr1_Palt_f32(
@@ -5025,244 +4826,244 @@ static inline void slp_wr1_Palt_f32(
         nd[45] = in_b[45] + base;
         nd[46] = in_b[46] + base;
         nd[47] = in_b[47] + base;
-        { float * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const float * __restrict__ x = nd[2]; const float * __restrict__ y = nd[42];
+        { float * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const float * __restrict__ x = nd[21]; const float * __restrict__ y = nd[35];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[48] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const float * __restrict__ x = nd[42]; const float * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const float * __restrict__ x = nd[8]; const float * __restrict__ y = nd[23];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[49] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const float * __restrict__ x = nd[10]; const float * __restrict__ y = nd[19];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const float * __restrict__ x = nd[43]; const float * __restrict__ y = nd[48];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[50] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const float * __restrict__ x = nd[19]; const float * __restrict__ y = nd[31];
+        { float * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const float * __restrict__ x = nd[50]; const float * __restrict__ y = nd[12];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[51] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const float * __restrict__ x = nd[16]; const float * __restrict__ y = nd[46];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[52] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const float * __restrict__ x = nd[46]; const float * __restrict__ y = nd[26];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[53] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const float * __restrict__ x = nd[8]; const float * __restrict__ y = nd[52];
+        { float * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const float * __restrict__ x = nd[34]; const float * __restrict__ y = nd[45];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[52] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const float * __restrict__ x = nd[25]; const float * __restrict__ y = nd[27];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[53] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const float * __restrict__ x = nd[53]; const float * __restrict__ y = nd[29];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[54] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const float * __restrict__ x = nd[49]; const float * __restrict__ y = nd[51];
+        { float * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const float * __restrict__ x = nd[54]; const float * __restrict__ y = nd[3];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[55] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const float * __restrict__ x = nd[5]; const float * __restrict__ y = nd[17];
+        { float * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const float * __restrict__ x = nd[19]; const float * __restrict__ y = nd[31];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[56] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const float * __restrict__ x = nd[18]; const float * __restrict__ y = nd[17];
+        { float * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const float * __restrict__ x = nd[11]; const float * __restrict__ y = nd[40];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[57] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const float * __restrict__ x = nd[28]; const float * __restrict__ y = nd[23];
+        { float * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const float * __restrict__ x = nd[56]; const float * __restrict__ y = nd[55];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[58] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const float * __restrict__ x = nd[54]; const float * __restrict__ y = nd[23];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const float * __restrict__ x = nd[58]; const float * __restrict__ y = nd[57];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[59] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)12 * tlen); const float * __restrict__ x = nd[59]; const float * __restrict__ y = nd[57];
+        { float * __restrict__ d = (tmp_tile + (size_t)12 * tlen); const float * __restrict__ x = nd[16]; const float * __restrict__ y = nd[46];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[60] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)13 * tlen); const float * __restrict__ x = nd[43]; const float * __restrict__ y = nd[57];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)13 * tlen); const float * __restrict__ x = nd[60]; const float * __restrict__ y = nd[49];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[61] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)14 * tlen); const float * __restrict__ x = nd[39]; const float * __restrict__ y = nd[1];
+        { float * __restrict__ d = (tmp_tile + (size_t)14 * tlen); const float * __restrict__ x = nd[36]; const float * __restrict__ y = nd[37];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[62] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)15 * tlen); const float * __restrict__ x = nd[30]; const float * __restrict__ y = nd[1];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)15 * tlen); const float * __restrict__ x = nd[62]; const float * __restrict__ y = nd[56];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[63] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)16 * tlen); const float * __restrict__ x = nd[24]; const float * __restrict__ y = nd[62];
+        { float * __restrict__ d = (tmp_tile + (size_t)16 * tlen); const float * __restrict__ x = nd[63]; const float * __restrict__ y = nd[52];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[64] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)17 * tlen); const float * __restrict__ x = nd[35]; const float * __restrict__ y = nd[21];
+        { float * __restrict__ d = (tmp_tile + (size_t)17 * tlen); const float * __restrict__ x = nd[64]; const float * __restrict__ y = nd[49];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[65] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)18 * tlen); const float * __restrict__ x = nd[35]; const float * __restrict__ y = nd[7];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)18 * tlen); const float * __restrict__ x = nd[13]; const float * __restrict__ y = nd[29];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[66] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)19 * tlen); const float * __restrict__ x = nd[29]; const float * __restrict__ y = nd[13];
+        { float * __restrict__ d = (tmp_tile + (size_t)19 * tlen); const float * __restrict__ x = nd[65]; const float * __restrict__ y = nd[51];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[67] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)20 * tlen); const float * __restrict__ x = nd[13]; const float * __restrict__ y = nd[3];
+        { float * __restrict__ d = (tmp_tile + (size_t)20 * tlen); const float * __restrict__ x = nd[22]; const float * __restrict__ y = nd[36];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[68] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)21 * tlen); const float * __restrict__ x = nd[6]; const float * __restrict__ y = nd[50];
+        { float * __restrict__ d = (tmp_tile + (size_t)21 * tlen); const float * __restrict__ x = nd[67]; const float * __restrict__ y = nd[68];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[69] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)22 * tlen); const float * __restrict__ x = nd[62]; const float * __restrict__ y = nd[55];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[70] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)23 * tlen); const float * __restrict__ x = nd[32]; const float * __restrict__ y = nd[4];
+        { float * __restrict__ d = (tmp_tile + (size_t)22 * tlen); const float * __restrict__ x = nd[24]; const float * __restrict__ y = nd[4];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[70] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)23 * tlen); const float * __restrict__ x = nd[70]; const float * __restrict__ y = nd[53];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[71] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)24 * tlen); const float * __restrict__ x = nd[64]; const float * __restrict__ y = nd[4];
+        { float * __restrict__ d = (tmp_tile + (size_t)24 * tlen); const float * __restrict__ x = nd[71]; const float * __restrict__ y = nd[51];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[72] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)25 * tlen); const float * __restrict__ x = nd[47]; const float * __restrict__ y = nd[65];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)25 * tlen); const float * __restrict__ x = nd[72]; const float * __restrict__ y = nd[63];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[73] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)26 * tlen); const float * __restrict__ x = nd[65]; const float * __restrict__ y = nd[60];
+        { float * __restrict__ d = (tmp_tile + (size_t)26 * tlen); const float * __restrict__ x = nd[18]; const float * __restrict__ y = nd[17];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[74] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)27 * tlen); const float * __restrict__ x = nd[74]; const float * __restrict__ y = nd[72];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[75] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)28 * tlen); const float * __restrict__ x = nd[50]; const float * __restrict__ y = nd[75];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[76] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)29 * tlen); const float * __restrict__ x = nd[27]; const float * __restrict__ y = nd[68];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[77] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)30 * tlen); const float * __restrict__ x = nd[70]; const float * __restrict__ y = nd[68];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[78] = d; }
-        { float * __restrict__ d = (out_b[7] + base); const float * __restrict__ x = nd[48]; const float * __restrict__ y = nd[66];
+        { float * __restrict__ d = (tmp_tile + (size_t)27 * tlen); const float * __restrict__ x = nd[26]; const float * __restrict__ y = nd[46];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[79] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)31 * tlen); const float * __restrict__ x = nd[75]; const float * __restrict__ y = nd[66];
+          nd[75] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)28 * tlen); const float * __restrict__ x = nd[74]; const float * __restrict__ y = nd[61];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[76] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)29 * tlen); const float * __restrict__ x = nd[76]; const float * __restrict__ y = nd[48];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[77] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)30 * tlen); const float * __restrict__ x = nd[77]; const float * __restrict__ y = nd[55];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[78] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)31 * tlen); const float * __restrict__ x = nd[78]; const float * __restrict__ y = nd[75];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[79] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)32 * tlen); const float * __restrict__ x = nd[9]; const float * __restrict__ y = nd[12];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[80] = d; }
-        { float * __restrict__ d = (out_b[4] + base); const float * __restrict__ x = nd[38]; const float * __restrict__ y = nd[69];
+        { float * __restrict__ d = (tmp_tile + (size_t)33 * tlen); const float * __restrict__ x = nd[80]; const float * __restrict__ y = nd[73];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[81] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)32 * tlen); const float * __restrict__ x = nd[38]; const float * __restrict__ y = nd[73];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)34 * tlen); const float * __restrict__ x = nd[81]; const float * __restrict__ y = nd[67];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[82] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)33 * tlen); const float * __restrict__ x = nd[55]; const float * __restrict__ y = nd[76];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)35 * tlen); const float * __restrict__ x = nd[73]; const float * __restrict__ y = nd[69];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[83] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)34 * tlen); const float * __restrict__ x = nd[37]; const float * __restrict__ y = nd[83];
+        { float * __restrict__ d = (tmp_tile + (size_t)36 * tlen); const float * __restrict__ x = nd[59]; const float * __restrict__ y = nd[61];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[84] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)35 * tlen); const float * __restrict__ x = nd[83]; const float * __restrict__ y = nd[52];
+        { float * __restrict__ d = (tmp_tile + (size_t)37 * tlen); const float * __restrict__ x = nd[84]; const float * __restrict__ y = nd[66];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[85] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)36 * tlen); const float * __restrict__ x = nd[82]; const float * __restrict__ y = nd[78];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)38 * tlen); const float * __restrict__ x = nd[39]; const float * __restrict__ y = nd[77];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[86] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)37 * tlen); const float * __restrict__ x = nd[80]; const float * __restrict__ y = nd[78];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)39 * tlen); const float * __restrict__ x = nd[86]; const float * __restrict__ y = nd[81];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[87] = d; }
-        { float * __restrict__ d = (out_b[15] + base); const float * __restrict__ x = nd[71]; const float * __restrict__ y = nd[53];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)40 * tlen); const float * __restrict__ x = nd[87]; const float * __restrict__ y = nd[70];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[88] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)38 * tlen); const float * __restrict__ x = nd[86]; const float * __restrict__ y = nd[53];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)41 * tlen); const float * __restrict__ x = nd[33]; const float * __restrict__ y = nd[69];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[89] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)39 * tlen); const float * __restrict__ x = nd[86]; const float * __restrict__ y = nd[63];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)42 * tlen); const float * __restrict__ x = nd[89]; const float * __restrict__ y = nd[59];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[90] = d; }
-        { float * __restrict__ d = (out_b[2] + base); const float * __restrict__ x = nd[58]; const float * __restrict__ y = nd[63];
+        { float * __restrict__ d = (tmp_tile + (size_t)43 * tlen); const float * __restrict__ x = nd[90]; const float * __restrict__ y = nd[52];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[91] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)40 * tlen); const float * __restrict__ x = nd[90]; const float * __restrict__ y = nd[74];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)44 * tlen); const float * __restrict__ x = nd[74]; const float * __restrict__ y = nd[65];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[92] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)41 * tlen); const float * __restrict__ x = nd[67]; const float * __restrict__ y = nd[90];
+        { float * __restrict__ d = (tmp_tile + (size_t)45 * tlen); const float * __restrict__ x = nd[92]; const float * __restrict__ y = nd[47];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[93] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)42 * tlen); const float * __restrict__ x = nd[45]; const float * __restrict__ y = nd[67];
+        { float * __restrict__ d = (tmp_tile + (size_t)46 * tlen); const float * __restrict__ x = nd[93]; const float * __restrict__ y = nd[79];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[94] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)43 * tlen); const float * __restrict__ x = nd[93]; const float * __restrict__ y = nd[84];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)47 * tlen); const float * __restrict__ x = nd[85]; const float * __restrict__ y = nd[78];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[95] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)44 * tlen); const float * __restrict__ x = nd[89]; const float * __restrict__ y = nd[59];
+        { float * __restrict__ d = (tmp_tile + (size_t)48 * tlen); const float * __restrict__ x = nd[79]; const float * __restrict__ y = nd[84];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[96] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)45 * tlen); const float * __restrict__ x = nd[93]; const float * __restrict__ y = nd[89];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)49 * tlen); const float * __restrict__ x = nd[14]; const float * __restrict__ y = nd[85];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[97] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)46 * tlen); const float * __restrict__ x = nd[25]; const float * __restrict__ y = nd[97];
+        { float * __restrict__ d = (tmp_tile + (size_t)50 * tlen); const float * __restrict__ x = nd[97]; const float * __restrict__ y = nd[72];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[98] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)47 * tlen); const float * __restrict__ x = nd[97]; const float * __restrict__ y = nd[41];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)51 * tlen); const float * __restrict__ x = nd[98]; const float * __restrict__ y = nd[57];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[99] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)48 * tlen); const float * __restrict__ x = nd[61]; const float * __restrict__ y = nd[87];
+        { float * __restrict__ d = (tmp_tile + (size_t)52 * tlen); const float * __restrict__ x = nd[4]; const float * __restrict__ y = nd[32];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[100] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)49 * tlen); const float * __restrict__ x = nd[85]; const float * __restrict__ y = nd[87];
+        { float * __restrict__ d = (out_b[15] + base); const float * __restrict__ x = nd[100]; const float * __restrict__ y = nd[75];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[101] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)50 * tlen); const float * __restrict__ x = nd[96]; const float * __restrict__ y = nd[51];
+        { float * __restrict__ d = (tmp_tile + (size_t)53 * tlen); const float * __restrict__ x = nd[7]; const float * __restrict__ y = nd[82];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[102] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)51 * tlen); const float * __restrict__ x = nd[96]; const float * __restrict__ y = nd[34];
+        { float * __restrict__ d = (out_b[14] + base); const float * __restrict__ x = nd[102]; const float * __restrict__ y = nd[35];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[103] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)52 * tlen); const float * __restrict__ x = nd[33]; const float * __restrict__ y = nd[101];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)54 * tlen); const float * __restrict__ x = nd[10]; const float * __restrict__ y = nd[83];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[104] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)53 * tlen); const float * __restrict__ x = nd[103]; const float * __restrict__ y = nd[101];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[13] + base); const float * __restrict__ x = nd[104]; const float * __restrict__ y = nd[19];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[105] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)54 * tlen); const float * __restrict__ x = nd[77]; const float * __restrict__ y = nd[92];
+        { float * __restrict__ d = (out_b[12] + base); const float * __restrict__ x = nd[41]; const float * __restrict__ y = nd[91];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[106] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)55 * tlen); const float * __restrict__ x = nd[102]; const float * __restrict__ y = nd[92];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)55 * tlen); const float * __restrict__ x = nd[44]; const float * __restrict__ y = nd[66];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[107] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)56 * tlen); const float * __restrict__ x = nd[95]; const float * __restrict__ y = nd[22];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[11] + base); const float * __restrict__ x = nd[107]; const float * __restrict__ y = nd[45];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[108] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)57 * tlen); const float * __restrict__ x = nd[36]; const float * __restrict__ y = nd[22];
+        { float * __restrict__ d = (tmp_tile + (size_t)56 * tlen); const float * __restrict__ x = nd[20]; const float * __restrict__ y = nd[91];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[109] = d; }
-        { float * __restrict__ d = (out_b[0] + base); const float * __restrict__ x = nd[107]; const float * __restrict__ y = nd[108];
+        { float * __restrict__ d = (out_b[10] + base); const float * __restrict__ x = nd[109]; const float * __restrict__ y = nd[95];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[110] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)58 * tlen); const float * __restrict__ x = nd[11]; const float * __restrict__ y = nd[107];
+        { float * __restrict__ d = (out_b[9] + base); const float * __restrict__ x = nd[1]; const float * __restrict__ y = nd[88];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[111] = d; }
-        { float * __restrict__ d = (out_b[5] + base); const float * __restrict__ x = nd[106]; const float * __restrict__ y = nd[0];
+        { float * __restrict__ d = (tmp_tile + (size_t)57 * tlen); const float * __restrict__ x = nd[96]; const float * __restrict__ y = nd[30];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[112] = d; }
-        { float * __restrict__ d = (out_b[9] + base); const float * __restrict__ x = nd[98]; const float * __restrict__ y = nd[106];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[8] + base); const float * __restrict__ x = nd[112]; const float * __restrict__ y = nd[88];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[113] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)59 * tlen); const float * __restrict__ x = nd[111]; const float * __restrict__ y = nd[15];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[7] + base); const float * __restrict__ x = nd[2]; const float * __restrict__ y = nd[99];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[114] = d; }
-        { float * __restrict__ d = (out_b[8] + base); const float * __restrict__ x = nd[40]; const float * __restrict__ y = nd[111];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)58 * tlen); const float * __restrict__ x = nd[42]; const float * __restrict__ y = nd[99];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[115] = d; }
-        { float * __restrict__ d = (out_b[12] + base); const float * __restrict__ x = nd[104]; const float * __restrict__ y = nd[99];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[6] + base); const float * __restrict__ x = nd[115]; const float * __restrict__ y = nd[82];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[116] = d; }
-        { float * __restrict__ d = (out_b[13] + base); const float * __restrict__ x = nd[104]; const float * __restrict__ y = nd[20];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)59 * tlen); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[95];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[117] = d; }
-        { float * __restrict__ d = (out_b[3] + base); const float * __restrict__ x = nd[56]; const float * __restrict__ y = nd[109];
+        { float * __restrict__ d = (out_b[5] + base); const float * __restrict__ x = nd[117]; const float * __restrict__ y = nd[25];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[118] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)60 * tlen); const float * __restrict__ x = nd[80]; const float * __restrict__ y = nd[56];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)60 * tlen); const float * __restrict__ x = nd[6]; const float * __restrict__ y = nd[94];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[119] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)61 * tlen); const float * __restrict__ x = nd[100]; const float * __restrict__ y = nd[9];
+        { float * __restrict__ d = (out_b[4] + base); const float * __restrict__ x = nd[119]; const float * __restrict__ y = nd[83];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[120] = d; }
-        { float * __restrict__ d = (out_b[10] + base); const float * __restrict__ x = nd[12]; const float * __restrict__ y = nd[100];
+        { float * __restrict__ d = (tmp_tile + (size_t)61 * tlen); const float * __restrict__ x = nd[17]; const float * __restrict__ y = nd[5];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[121] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)62 * tlen); const float * __restrict__ x = nd[105]; const float * __restrict__ y = nd[119];
+        { float * __restrict__ d = (out_b[3] + base); const float * __restrict__ x = nd[121]; const float * __restrict__ y = nd[68];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[122] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)63 * tlen); const float * __restrict__ x = nd[76]; const float * __restrict__ y = nd[119];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[123] = d; }
-        { float * __restrict__ d = (out_b[1] + base); const float * __restrict__ x = nd[114]; const float * __restrict__ y = nd[123];
+        { float * __restrict__ d = (tmp_tile + (size_t)62 * tlen); const float * __restrict__ x = nd[28]; const float * __restrict__ y = nd[23];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[123] = d; }
+        { float * __restrict__ d = (out_b[2] + base); const float * __restrict__ x = nd[123]; const float * __restrict__ y = nd[96];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[124] = d; }
-        { float * __restrict__ d = (out_b[6] + base); const float * __restrict__ x = nd[123]; const float * __restrict__ y = nd[120];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)63 * tlen); const float * __restrict__ x = nd[15]; const float * __restrict__ y = nd[80];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[125] = d; }
-        { float * __restrict__ d = (out_b[11] + base); const float * __restrict__ x = nd[94]; const float * __restrict__ y = nd[44];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[1] + base); const float * __restrict__ x = nd[125]; const float * __restrict__ y = nd[40];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[126] = d; }
-        { float * __restrict__ d = (out_b[14] + base); const float * __restrict__ x = nd[122]; const float * __restrict__ y = nd[44];
+        { float * __restrict__ d = (out_b[0] + base); const float * __restrict__ x = nd[38]; const float * __restrict__ y = nd[94];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[127] = d; }
     }
@@ -5276,7 +5077,7 @@ static inline void slp_wr1_Lcob_f32(
     const size_t TILE = 2048;
     for (size_t base = 0; base < Blen; base += TILE) {
         size_t tlen = (base + TILE <= Blen) ? TILE : (Blen - base);
-        const float * __restrict__ nd[57];
+        const float * __restrict__ nd[30];
         nd[0] = in_b[0] + base;
         nd[1] = in_b[1] + base;
         nd[2] = in_b[2] + base;
@@ -5293,132 +5094,58 @@ static inline void slp_wr1_Lcob_f32(
         nd[13] = in_b[13] + base;
         nd[14] = in_b[14] + base;
         nd[15] = in_b[15] + base;
-        { float * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const float * __restrict__ x = nd[14]; const float * __restrict__ y = nd[13];
+        { float * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const float * __restrict__ x = nd[10]; const float * __restrict__ y = nd[14];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[16] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const float * __restrict__ x = nd[2]; const float * __restrict__ y = nd[14];
+        { float * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const float * __restrict__ x = nd[9]; const float * __restrict__ y = nd[13];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[17] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[3];
+        { float * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const float * __restrict__ x = nd[17]; const float * __restrict__ y = nd[16];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[18] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const float * __restrict__ x = nd[18];
+        { float * __restrict__ d = (out_b[0] + base); const float * __restrict__ x = nd[18];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
           nd[19] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const float * __restrict__ x = nd[9]; const float * __restrict__ y = nd[10];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[8] + base); const float * __restrict__ x = nd[6]; const float * __restrict__ y = nd[16];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[20] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const float * __restrict__ x = nd[20]; const float * __restrict__ y = nd[16];
+        { float * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const float * __restrict__ x = nd[7]; const float * __restrict__ y = nd[6];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[21] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const float * __restrict__ x = nd[21];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
+        { float * __restrict__ d = (out_b[2] + base); const float * __restrict__ x = nd[4]; const float * __restrict__ y = nd[21];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[22] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const float * __restrict__ x = nd[7]; const float * __restrict__ y = nd[4];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[7] + base); const float * __restrict__ x = nd[5]; const float * __restrict__ y = nd[21];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[23] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const float * __restrict__ x = nd[23];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
-          nd[24] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const float * __restrict__ x = nd[19]; const float * __restrict__ y = nd[24];
+        { float * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const float * __restrict__ x = nd[1]; const float * __restrict__ y = nd[2];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[24] = d; }
+        { float * __restrict__ d = (out_b[3] + base); const float * __restrict__ x = nd[24]; const float * __restrict__ y = nd[3];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[25] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const float * __restrict__ x = nd[6]; const float * __restrict__ y = nd[5];
+        { float * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[3];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[26] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const float * __restrict__ x = nd[1]; const float * __restrict__ y = nd[17];
+        { float * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const float * __restrict__ x = nd[4]; const float * __restrict__ y = nd[7];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[27] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)12 * tlen); const float * __restrict__ x = nd[27]; const float * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const float * __restrict__ x = nd[26]; const float * __restrict__ y = nd[27];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[28] = d; }
-        { float * __restrict__ d = (out_b[5] + base); const float * __restrict__ x = nd[28]; const float * __restrict__ y = nd[3];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[29] = d; }
-        { float * __restrict__ d = (out_b[0] + base); const float * __restrict__ x = nd[26]; const float * __restrict__ y = nd[7];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[30] = d; }
-        { float * __restrict__ d = (out_b[14] + base); const float * __restrict__ x = nd[22]; const float * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[31] = d; }
-        { float * __restrict__ d = (out_b[10] + base); const float * __restrict__ x = nd[23]; const float * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[32] = d; }
-        { float * __restrict__ d = (out_b[7] + base); const float * __restrict__ x = nd[6]; const float * __restrict__ y = nd[17];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[33] = d; }
-        { float * __restrict__ d = (out_b[3] + base); const float * __restrict__ x = nd[25]; const float * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[34] = d; }
-        { float * __restrict__ d = (out_b[9] + base); const float * __restrict__ x = nd[1]; const float * __restrict__ y = nd[25];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[35] = d; }
-        { float * __restrict__ d = (out_b[6] + base); const float * __restrict__ x = nd[25]; const float * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[36] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)13 * tlen); const float * __restrict__ x = nd[30]; const float * __restrict__ y = nd[15];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[37] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)14 * tlen); const float * __restrict__ x = nd[37]; const float * __restrict__ y = nd[29];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[38] = d; }
-        { float * __restrict__ d = (out_b[1] + base); const float * __restrict__ x = nd[38]; const float * __restrict__ y = nd[16];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[39] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)15 * tlen); const float * __restrict__ x = nd[7]; const float * __restrict__ y = nd[4];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[40] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)16 * tlen); const float * __restrict__ x = nd[40];
+        { float * __restrict__ d = (out_b[5] + base); const float * __restrict__ x = nd[28];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
-          nd[41] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)17 * tlen); const float * __restrict__ x = nd[41]; const float * __restrict__ y = nd[16];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[42] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)18 * tlen); const float * __restrict__ x = nd[42]; const float * __restrict__ y = nd[19];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[43] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)19 * tlen); const float * __restrict__ x = nd[43]; const float * __restrict__ y = nd[12];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[44] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)20 * tlen); const float * __restrict__ x = nd[44]; const float * __restrict__ y = nd[29];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[45] = d; }
-        { float * __restrict__ d = (out_b[4] + base); const float * __restrict__ x = nd[45]; const float * __restrict__ y = nd[26];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[46] = d; }
-        { float * __restrict__ d = (out_b[12] + base); const float * __restrict__ x = nd[22]; const float * __restrict__ y = nd[29];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[47] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)21 * tlen); const float * __restrict__ x = nd[31]; const float * __restrict__ y = nd[13];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[48] = d; }
-        { float * __restrict__ d = (out_b[13] + base); const float * __restrict__ x = nd[48]; const float * __restrict__ y = nd[30];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[49] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)22 * tlen); const float * __restrict__ x = nd[25];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (2.0f);
-          nd[50] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)23 * tlen); const float * __restrict__ x = nd[50]; const float * __restrict__ y = nd[1];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[51] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)24 * tlen); const float * __restrict__ x = nd[51]; const float * __restrict__ y = nd[10];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[52] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)25 * tlen); const float * __restrict__ x = nd[52]; const float * __restrict__ y = nd[22];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[53] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)26 * tlen); const float * __restrict__ x = nd[53]; const float * __restrict__ y = nd[11];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[54] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)27 * tlen); const float * __restrict__ x = nd[54]; const float * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[55] = d; }
-        { float * __restrict__ d = (out_b[15] + base); const float * __restrict__ x = nd[55]; const float * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[56] = d; }
-        memcpy(out_b[2] + base, nd[11], tlen * sizeof(float));
-        memcpy(out_b[8] + base, nd[6], tlen * sizeof(float));
-        memcpy(out_b[11] + base, nd[7], tlen * sizeof(float));
+          nd[29] = d; }
+        memcpy(out_b[1] + base, nd[11], tlen * sizeof(float));
+        memcpy(out_b[4] + base, nd[6], tlen * sizeof(float));
+        memcpy(out_b[6] + base, nd[7], tlen * sizeof(float));
+        memcpy(out_b[9] + base, nd[13], tlen * sizeof(float));
+        memcpy(out_b[10] + base, nd[14], tlen * sizeof(float));
+        memcpy(out_b[11] + base, nd[15], tlen * sizeof(float));
+        memcpy(out_b[12] + base, nd[1], tlen * sizeof(float));
+        memcpy(out_b[13] + base, nd[8], tlen * sizeof(float));
+        memcpy(out_b[14] + base, nd[12], tlen * sizeof(float));
+        memcpy(out_b[15] + base, nd[3], tlen * sizeof(float));
     }
 }
 static inline void slp_wr1_Rcob_f32(
@@ -5430,7 +5157,7 @@ static inline void slp_wr1_Rcob_f32(
     const size_t TILE = 2048;
     for (size_t base = 0; base < Blen; base += TILE) {
         size_t tlen = (base + TILE <= Blen) ? TILE : (Blen - base);
-        const float * __restrict__ nd[57];
+        const float * __restrict__ nd[30];
         nd[0] = in_b[0] + base;
         nd[1] = in_b[1] + base;
         nd[2] = in_b[2] + base;
@@ -5447,132 +5174,58 @@ static inline void slp_wr1_Rcob_f32(
         nd[13] = in_b[13] + base;
         nd[14] = in_b[14] + base;
         nd[15] = in_b[15] + base;
-        { float * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const float * __restrict__ x = nd[11]; const float * __restrict__ y = nd[7];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[16] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const float * __restrict__ x = nd[10]; const float * __restrict__ y = nd[11];
+        { float * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const float * __restrict__ x = nd[8]; const float * __restrict__ y = nd[12];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[16] = d; }
+        { float * __restrict__ d = (out_b[0] + base); const float * __restrict__ x = nd[4]; const float * __restrict__ y = nd[16];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[17] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const float * __restrict__ x = nd[2]; const float * __restrict__ y = nd[14];
+        { float * __restrict__ d = (out_b[5] + base); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[16];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[18] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const float * __restrict__ x = nd[18];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
-          nd[19] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const float * __restrict__ x = nd[5]; const float * __restrict__ y = nd[9];
+        { float * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const float * __restrict__ x = nd[9]; const float * __restrict__ y = nd[11];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[19] = d; }
+        { float * __restrict__ d = (out_b[8] + base); const float * __restrict__ x = nd[8]; const float * __restrict__ y = nd[19];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[20] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const float * __restrict__ x = nd[20]; const float * __restrict__ y = nd[16];
+        { float * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const float * __restrict__ x = nd[5]; const float * __restrict__ y = nd[7];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[21] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const float * __restrict__ x = nd[21];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
+        { float * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const float * __restrict__ x = nd[21]; const float * __restrict__ y = nd[19];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[22] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[12];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[23] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const float * __restrict__ x = nd[23];
+        { float * __restrict__ d = (out_b[7] + base); const float * __restrict__ x = nd[22];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
+          nd[23] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const float * __restrict__ x = nd[6]; const float * __restrict__ y = nd[10];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[24] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const float * __restrict__ x = nd[19]; const float * __restrict__ y = nd[24];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[3] + base); const float * __restrict__ x = nd[24]; const float * __restrict__ y = nd[14];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[25] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const float * __restrict__ x = nd[8]; const float * __restrict__ y = nd[4];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[2];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[26] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const float * __restrict__ x = nd[17]; const float * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const float * __restrict__ x = nd[12]; const float * __restrict__ y = nd[14];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[27] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)12 * tlen); const float * __restrict__ x = nd[27]; const float * __restrict__ y = nd[11];
+        { float * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const float * __restrict__ x = nd[26]; const float * __restrict__ y = nd[27];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[28] = d; }
-        { float * __restrict__ d = (out_b[5] + base); const float * __restrict__ x = nd[28]; const float * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[29] = d; }
-        { float * __restrict__ d = (out_b[0] + base); const float * __restrict__ x = nd[26]; const float * __restrict__ y = nd[12];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[30] = d; }
-        { float * __restrict__ d = (out_b[14] + base); const float * __restrict__ x = nd[22]; const float * __restrict__ y = nd[11];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[31] = d; }
-        { float * __restrict__ d = (out_b[10] + base); const float * __restrict__ x = nd[23]; const float * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[32] = d; }
-        { float * __restrict__ d = (out_b[7] + base); const float * __restrict__ x = nd[8]; const float * __restrict__ y = nd[17];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[33] = d; }
-        { float * __restrict__ d = (out_b[3] + base); const float * __restrict__ x = nd[25]; const float * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[34] = d; }
-        { float * __restrict__ d = (out_b[9] + base); const float * __restrict__ x = nd[25]; const float * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[35] = d; }
-        { float * __restrict__ d = (out_b[6] + base); const float * __restrict__ x = nd[25]; const float * __restrict__ y = nd[1];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[36] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)13 * tlen); const float * __restrict__ x = nd[30]; const float * __restrict__ y = nd[15];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[37] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)14 * tlen); const float * __restrict__ x = nd[37]; const float * __restrict__ y = nd[29];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[38] = d; }
-        { float * __restrict__ d = (out_b[1] + base); const float * __restrict__ x = nd[38]; const float * __restrict__ y = nd[16];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[39] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)15 * tlen); const float * __restrict__ x = nd[12]; const float * __restrict__ y = nd[0];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[40] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)16 * tlen); const float * __restrict__ x = nd[40];
+        { float * __restrict__ d = (out_b[2] + base); const float * __restrict__ x = nd[28];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
-          nd[41] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)17 * tlen); const float * __restrict__ x = nd[16]; const float * __restrict__ y = nd[41];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[42] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)18 * tlen); const float * __restrict__ x = nd[42]; const float * __restrict__ y = nd[19];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[43] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)19 * tlen); const float * __restrict__ x = nd[43]; const float * __restrict__ y = nd[3];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[44] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)20 * tlen); const float * __restrict__ x = nd[44]; const float * __restrict__ y = nd[29];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[45] = d; }
-        { float * __restrict__ d = (out_b[4] + base); const float * __restrict__ x = nd[45]; const float * __restrict__ y = nd[26];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[46] = d; }
-        { float * __restrict__ d = (out_b[12] + base); const float * __restrict__ x = nd[22]; const float * __restrict__ y = nd[29];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[47] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)21 * tlen); const float * __restrict__ x = nd[31]; const float * __restrict__ y = nd[7];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[48] = d; }
-        { float * __restrict__ d = (out_b[13] + base); const float * __restrict__ x = nd[48]; const float * __restrict__ y = nd[30];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[49] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)22 * tlen); const float * __restrict__ x = nd[25];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (2.0f);
-          nd[50] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)23 * tlen); const float * __restrict__ x = nd[50]; const float * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[51] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)24 * tlen); const float * __restrict__ x = nd[51]; const float * __restrict__ y = nd[9];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[52] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)25 * tlen); const float * __restrict__ x = nd[52]; const float * __restrict__ y = nd[22];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[53] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)26 * tlen); const float * __restrict__ x = nd[53]; const float * __restrict__ y = nd[13];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[54] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)27 * tlen); const float * __restrict__ x = nd[54]; const float * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[55] = d; }
-        { float * __restrict__ d = (out_b[15] + base); const float * __restrict__ x = nd[55]; const float * __restrict__ y = nd[1];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[56] = d; }
-        memcpy(out_b[2] + base, nd[13], tlen * sizeof(float));
-        memcpy(out_b[8] + base, nd[8], tlen * sizeof(float));
-        memcpy(out_b[11] + base, nd[12], tlen * sizeof(float));
+          nd[29] = d; }
+        memcpy(out_b[1] + base, nd[13], tlen * sizeof(float));
+        memcpy(out_b[4] + base, nd[8], tlen * sizeof(float));
+        memcpy(out_b[6] + base, nd[12], tlen * sizeof(float));
+        memcpy(out_b[9] + base, nd[7], tlen * sizeof(float));
+        memcpy(out_b[10] + base, nd[11], tlen * sizeof(float));
+        memcpy(out_b[11] + base, nd[15], tlen * sizeof(float));
+        memcpy(out_b[12] + base, nd[6], tlen * sizeof(float));
+        memcpy(out_b[13] + base, nd[1], tlen * sizeof(float));
+        memcpy(out_b[14] + base, nd[3], tlen * sizeof(float));
+        memcpy(out_b[15] + base, nd[14], tlen * sizeof(float));
     }
 }
 static inline void slp_wr1_Pcob_f32(
@@ -5584,7 +5237,7 @@ static inline void slp_wr1_Pcob_f32(
     const size_t TILE = 2048;
     for (size_t base = 0; base < Blen; base += TILE) {
         size_t tlen = (base + TILE <= Blen) ? TILE : (Blen - base);
-        const float * __restrict__ nd[42];
+        const float * __restrict__ nd[26];
         nd[0] = in_b[0] + base;
         nd[1] = in_b[1] + base;
         nd[2] = in_b[2] + base;
@@ -5601,87 +5254,311 @@ static inline void slp_wr1_Pcob_f32(
         nd[13] = in_b[13] + base;
         nd[14] = in_b[14] + base;
         nd[15] = in_b[15] + base;
-        { float * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const float * __restrict__ x = nd[6]; const float * __restrict__ y = nd[9];
+        { float * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const float * __restrict__ x = nd[7]; const float * __restrict__ y = nd[2];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[16] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const float * __restrict__ x = nd[1]; const float * __restrict__ y = nd[16];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[2] + base); const float * __restrict__ x = nd[4]; const float * __restrict__ y = nd[16];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[17] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const float * __restrict__ x = nd[14]; const float * __restrict__ y = nd[16];
+        { float * __restrict__ d = (out_b[14] + base); const float * __restrict__ x = nd[15]; const float * __restrict__ y = nd[16];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[18] = d; }
-        { float * __restrict__ d = (out_b[6] + base); const float * __restrict__ x = nd[2]; const float * __restrict__ y = nd[8];
+        { float * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const float * __restrict__ x = nd[6]; const float * __restrict__ y = nd[5];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[19] = d; }
-        { float * __restrict__ d = (out_b[10] + base); const float * __restrict__ x = nd[7]; const float * __restrict__ y = nd[10];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[4] + base); const float * __restrict__ x = nd[19]; const float * __restrict__ y = nd[0];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[20] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const float * __restrict__ x = nd[20]; const float * __restrict__ y = nd[19];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[21] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[4];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[22] = d; }
-        { float * __restrict__ d = (out_b[2] + base); const float * __restrict__ x = nd[22]; const float * __restrict__ y = nd[21];
+        { float * __restrict__ d = (out_b[12] + base); const float * __restrict__ x = nd[11]; const float * __restrict__ y = nd[19];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[23] = d; }
-        { float * __restrict__ d = (out_b[14] + base); const float * __restrict__ x = nd[15]; const float * __restrict__ y = nd[21];
+          nd[21] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const float * __restrict__ x = nd[9]; const float * __restrict__ y = nd[10];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[22] = d; }
+        { float * __restrict__ d = (out_b[9] + base); const float * __restrict__ x = nd[22]; const float * __restrict__ y = nd[13];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[23] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const float * __restrict__ x = nd[3]; const float * __restrict__ y = nd[9];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[24] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const float * __restrict__ x = nd[12]; const float * __restrict__ y = nd[0];
+        { float * __restrict__ d = (out_b[13] + base); const float * __restrict__ x = nd[24]; const float * __restrict__ y = nd[10];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[25] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const float * __restrict__ x = nd[16]; const float * __restrict__ y = nd[0];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[26] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const float * __restrict__ x = nd[9]; const float * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[27] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const float * __restrict__ x = nd[10]; const float * __restrict__ y = nd[27];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[28] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const float * __restrict__ x = nd[13]; const float * __restrict__ y = nd[10];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[29] = d; }
-        { float * __restrict__ d = (out_b[5] + base); const float * __restrict__ x = nd[26]; const float * __restrict__ y = nd[3];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[30] = d; }
-        { float * __restrict__ d = (out_b[8] + base); const float * __restrict__ x = nd[11]; const float * __restrict__ y = nd[18];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[31] = d; }
-        { float * __restrict__ d = (out_b[11] + base); const float * __restrict__ x = nd[31]; const float * __restrict__ y = nd[10];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[32] = d; }
-        { float * __restrict__ d = (out_b[3] + base); const float * __restrict__ x = nd[25]; const float * __restrict__ y = nd[28];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[33] = d; }
-        { float * __restrict__ d = (out_b[15] + base); const float * __restrict__ x = nd[17]; const float * __restrict__ y = nd[28];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[34] = d; }
-        { float * __restrict__ d = (out_b[0] + base); const float * __restrict__ x = nd[27]; const float * __restrict__ y = nd[5];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[35] = d; }
-        { float * __restrict__ d = (out_b[7] + base); const float * __restrict__ x = nd[8]; const float * __restrict__ y = nd[30];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[36] = d; }
-        { float * __restrict__ d = (out_b[12] + base); const float * __restrict__ x = nd[18]; const float * __restrict__ y = nd[35];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[37] = d; }
-        { float * __restrict__ d = (out_b[13] + base); const float * __restrict__ x = nd[6]; const float * __restrict__ y = nd[29];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[38] = d; }
-        { float * __restrict__ d = (out_b[9] + base); const float * __restrict__ x = nd[29]; const float * __restrict__ y = nd[31];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[39] = d; }
-        { float * __restrict__ d = (out_b[4] + base); const float * __restrict__ x = nd[36]; const float * __restrict__ y = nd[5];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[40] = d; }
-        { float * __restrict__ d = (out_b[1] + base); const float * __restrict__ x = nd[26]; const float * __restrict__ y = nd[38];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[41] = d; }
+        memcpy(out_b[0] + base, nd[5], tlen * sizeof(float));
+        memcpy(out_b[1] + base, nd[10], tlen * sizeof(float));
+        memcpy(out_b[3] + base, nd[12], tlen * sizeof(float));
+        memcpy(out_b[5] + base, nd[9], tlen * sizeof(float));
+        memcpy(out_b[6] + base, nd[2], tlen * sizeof(float));
+        memcpy(out_b[7] + base, nd[8], tlen * sizeof(float));
+        memcpy(out_b[8] + base, nd[6], tlen * sizeof(float));
+        memcpy(out_b[10] + base, nd[7], tlen * sizeof(float));
+        memcpy(out_b[11] + base, nd[14], tlen * sizeof(float));
+        memcpy(out_b[15] + base, nd[1], tlen * sizeof(float));
     }
 }
 static inline void slp_wr3a_L_f32(
+    float * const * __restrict__ in_b,
+    float * const * __restrict__ out_b,
+    float * __restrict__ tmp_tile,
+    size_t Blen)
+{
+    const size_t TILE = 2048;
+    for (size_t base = 0; base < Blen; base += TILE) {
+        size_t tlen = (base + TILE <= Blen) ? TILE : (Blen - base);
+        const float * __restrict__ nd[94];
+        nd[0] = in_b[0] + base;
+        nd[1] = in_b[1] + base;
+        nd[2] = in_b[2] + base;
+        nd[3] = in_b[3] + base;
+        nd[4] = in_b[4] + base;
+        nd[5] = in_b[5] + base;
+        nd[6] = in_b[6] + base;
+        nd[7] = in_b[7] + base;
+        nd[8] = in_b[8] + base;
+        nd[9] = in_b[9] + base;
+        nd[10] = in_b[10] + base;
+        nd[11] = in_b[11] + base;
+        nd[12] = in_b[12] + base;
+        nd[13] = in_b[13] + base;
+        nd[14] = in_b[14] + base;
+        nd[15] = in_b[15] + base;
+        { float * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const float * __restrict__ x = nd[1]; const float * __restrict__ y = nd[2];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[16] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const float * __restrict__ x = nd[5]; const float * __restrict__ y = nd[9];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[17] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const float * __restrict__ x = nd[1]; const float * __restrict__ y = nd[3];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[18] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const float * __restrict__ x = nd[18]; const float * __restrict__ y = nd[15];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[19] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const float * __restrict__ x = nd[17]; const float * __restrict__ y = nd[6];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[20] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const float * __restrict__ x = nd[1]; const float * __restrict__ y = nd[2];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[21] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[2];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[22] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const float * __restrict__ x = nd[18]; const float * __restrict__ y = nd[22];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[23] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const float * __restrict__ x = nd[21]; const float * __restrict__ y = nd[20];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[24] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const float * __restrict__ x = nd[13]; const float * __restrict__ y = nd[19];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[25] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const float * __restrict__ x = nd[10]; const float * __restrict__ y = nd[14];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[26] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const float * __restrict__ x = nd[23];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
+          nd[27] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)12 * tlen); const float * __restrict__ x = nd[4]; const float * __restrict__ y = nd[8];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[28] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)13 * tlen); const float * __restrict__ x = nd[26]; const float * __restrict__ y = nd[24];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[29] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)14 * tlen); const float * __restrict__ x = nd[13]; const float * __restrict__ y = nd[29];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[30] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)15 * tlen); const float * __restrict__ x = nd[25]; const float * __restrict__ y = nd[17];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[31] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)16 * tlen); const float * __restrict__ x = nd[6]; const float * __restrict__ y = nd[28];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[32] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)17 * tlen); const float * __restrict__ x = nd[32]; const float * __restrict__ y = nd[12];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[33] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)18 * tlen); const float * __restrict__ x = nd[27]; const float * __restrict__ y = nd[16];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[34] = d; }
+        { float * __restrict__ d = (out_b[38] + base); const float * __restrict__ x = nd[30];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
+          nd[35] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)19 * tlen); const float * __restrict__ x = nd[27]; const float * __restrict__ y = nd[18];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[36] = d; }
+        { float * __restrict__ d = (out_b[2] + base); const float * __restrict__ x = nd[24]; const float * __restrict__ y = nd[35];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[37] = d; }
+        { float * __restrict__ d = (out_b[23] + base); const float * __restrict__ x = nd[35]; const float * __restrict__ y = nd[10];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[38] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)20 * tlen); const float * __restrict__ x = nd[21]; const float * __restrict__ y = nd[36];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[39] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)21 * tlen); const float * __restrict__ x = nd[26]; const float * __restrict__ y = nd[33];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[40] = d; }
+        { float * __restrict__ d = (out_b[35] + base); const float * __restrict__ x = nd[36]; const float * __restrict__ y = nd[37];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[41] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)22 * tlen); const float * __restrict__ x = nd[18]; const float * __restrict__ y = nd[40];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[42] = d; }
+        { float * __restrict__ d = (out_b[28] + base); const float * __restrict__ x = nd[21]; const float * __restrict__ y = nd[37];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[43] = d; }
+        { float * __restrict__ d = (out_b[6] + base); const float * __restrict__ x = nd[35]; const float * __restrict__ y = nd[9];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[44] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)23 * tlen); const float * __restrict__ x = nd[31]; const float * __restrict__ y = nd[11];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[45] = d; }
+        { float * __restrict__ d = (out_b[39] + base); const float * __restrict__ x = nd[42];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
+          nd[46] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)24 * tlen); const float * __restrict__ x = nd[7]; const float * __restrict__ y = nd[45];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[47] = d; }
+        { float * __restrict__ d = (out_b[16] + base); const float * __restrict__ x = nd[47];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
+          nd[48] = d; }
+        { float * __restrict__ d = (out_b[1] + base); const float * __restrict__ x = nd[25]; const float * __restrict__ y = nd[48];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[49] = d; }
+        { float * __restrict__ d = (out_b[22] + base); const float * __restrict__ x = nd[36]; const float * __restrict__ y = nd[46];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[50] = d; }
+        { float * __restrict__ d = (out_b[3] + base); const float * __restrict__ x = nd[22]; const float * __restrict__ y = nd[50];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[51] = d; }
+        { float * __restrict__ d = (out_b[19] + base); const float * __restrict__ x = nd[18]; const float * __restrict__ y = nd[48];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[52] = d; }
+        { float * __restrict__ d = (out_b[33] + base); const float * __restrict__ x = nd[36]; const float * __restrict__ y = nd[52];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[53] = d; }
+        { float * __restrict__ d = (out_b[36] + base); const float * __restrict__ x = nd[32]; const float * __restrict__ y = nd[51];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[54] = d; }
+        { float * __restrict__ d = (out_b[18] + base); const float * __restrict__ x = nd[10]; const float * __restrict__ y = nd[54];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[55] = d; }
+        { float * __restrict__ d = (out_b[31] + base); const float * __restrict__ x = nd[54]; const float * __restrict__ y = nd[8];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[56] = d; }
+        { float * __restrict__ d = (out_b[45] + base); const float * __restrict__ x = nd[49]; const float * __restrict__ y = nd[11];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[57] = d; }
+        { float * __restrict__ d = (out_b[21] + base); const float * __restrict__ x = nd[9]; const float * __restrict__ y = nd[57];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[58] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)25 * tlen); const float * __restrict__ x = nd[57]; const float * __restrict__ y = nd[54];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[59] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)26 * tlen); const float * __restrict__ x = nd[54]; const float * __restrict__ y = nd[41];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[60] = d; }
+        { float * __restrict__ d = (out_b[47] + base); const float * __restrict__ x = nd[57]; const float * __restrict__ y = nd[60];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[61] = d; }
+        { float * __restrict__ d = (out_b[25] + base); const float * __restrict__ x = nd[39]; const float * __restrict__ y = nd[61];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[62] = d; }
+        { float * __restrict__ d = (out_b[5] + base); const float * __restrict__ x = nd[36]; const float * __restrict__ y = nd[61];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[63] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)27 * tlen); const float * __restrict__ x = nd[12]; const float * __restrict__ y = nd[63];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[64] = d; }
+        { float * __restrict__ d = (out_b[8] + base); const float * __restrict__ x = nd[15]; const float * __restrict__ y = nd[64];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[65] = d; }
+        { float * __restrict__ d = (out_b[41] + base); const float * __restrict__ x = nd[11]; const float * __restrict__ y = nd[65];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[66] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)28 * tlen); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[64];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[67] = d; }
+        { float * __restrict__ d = (out_b[37] + base); const float * __restrict__ x = nd[67]; const float * __restrict__ y = nd[7];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[68] = d; }
+        { float * __restrict__ d = (out_b[4] + base); const float * __restrict__ x = nd[68]; const float * __restrict__ y = nd[11];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[69] = d; }
+        { float * __restrict__ d = (out_b[13] + base); const float * __restrict__ x = nd[8]; const float * __restrict__ y = nd[66];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[70] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)29 * tlen); const float * __restrict__ x = nd[68]; const float * __restrict__ y = nd[46];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[71] = d; }
+        { float * __restrict__ d = (out_b[43] + base); const float * __restrict__ x = nd[66]; const float * __restrict__ y = nd[71];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[72] = d; }
+        { float * __restrict__ d = (out_b[12] + base); const float * __restrict__ x = nd[68]; const float * __restrict__ y = nd[8];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[73] = d; }
+        { float * __restrict__ d = (out_b[15] + base); const float * __restrict__ x = nd[67]; const float * __restrict__ y = nd[28];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[74] = d; }
+        { float * __restrict__ d = (out_b[44] + base); const float * __restrict__ x = nd[27]; const float * __restrict__ y = nd[74];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[75] = d; }
+        { float * __restrict__ d = (out_b[29] + base); const float * __restrict__ x = nd[39]; const float * __restrict__ y = nd[72];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[76] = d; }
+        { float * __restrict__ d = (out_b[30] + base); const float * __restrict__ x = nd[34]; const float * __restrict__ y = nd[72];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[77] = d; }
+        { float * __restrict__ d = (out_b[34] + base); const float * __restrict__ x = nd[53]; const float * __restrict__ y = nd[71];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[78] = d; }
+        { float * __restrict__ d = (out_b[46] + base); const float * __restrict__ x = nd[59]; const float * __restrict__ y = nd[75];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[79] = d; }
+        { float * __restrict__ d = (out_b[9] + base); const float * __restrict__ x = nd[27]; const float * __restrict__ y = nd[79];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[80] = d; }
+        { float * __restrict__ d = (out_b[7] + base); const float * __restrict__ x = nd[80]; const float * __restrict__ y = nd[16];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[81] = d; }
+        { float * __restrict__ d = (out_b[26] + base); const float * __restrict__ x = nd[78]; const float * __restrict__ y = nd[10];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[82] = d; }
+        { float * __restrict__ d = (out_b[11] + base); const float * __restrict__ x = nd[9]; const float * __restrict__ y = nd[78];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[83] = d; }
+        { float * __restrict__ d = (out_b[40] + base); const float * __restrict__ x = nd[35]; const float * __restrict__ y = nd[71];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[84] = d; }
+        { float * __restrict__ d = (out_b[0] + base); const float * __restrict__ x = nd[39]; const float * __restrict__ y = nd[84];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[85] = d; }
+        { float * __restrict__ d = (out_b[32] + base); const float * __restrict__ x = nd[79]; const float * __restrict__ y = nd[60];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[86] = d; }
+        { float * __restrict__ d = (out_b[20] + base); const float * __restrict__ x = nd[10]; const float * __restrict__ y = nd[86];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[87] = d; }
+        { float * __restrict__ d = (out_b[10] + base); const float * __restrict__ x = nd[8]; const float * __restrict__ y = nd[86];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[88] = d; }
+        { float * __restrict__ d = (out_b[42] + base); const float * __restrict__ x = nd[75]; const float * __restrict__ y = nd[60];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[89] = d; }
+        { float * __restrict__ d = (out_b[14] + base); const float * __restrict__ x = nd[11]; const float * __restrict__ y = nd[89];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[90] = d; }
+        { float * __restrict__ d = (out_b[27] + base); const float * __restrict__ x = nd[89]; const float * __restrict__ y = nd[9];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[91] = d; }
+        { float * __restrict__ d = (out_b[17] + base); const float * __restrict__ x = nd[84]; const float * __restrict__ y = nd[34];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[92] = d; }
+        { float * __restrict__ d = (out_b[24] + base); const float * __restrict__ x = nd[34]; const float * __restrict__ y = nd[75];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[93] = d; }
+    }
+}
+static inline void slp_wr3a_R_f32(
     float * const * __restrict__ in_b,
     float * const * __restrict__ out_b,
     float * __restrict__ tmp_tile,
@@ -5707,511 +5584,243 @@ static inline void slp_wr3a_L_f32(
         nd[13] = in_b[13] + base;
         nd[14] = in_b[14] + base;
         nd[15] = in_b[15] + base;
-        { float * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const float * __restrict__ x = nd[4]; const float * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[16] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const float * __restrict__ x = nd[1]; const float * __restrict__ y = nd[2];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[17] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const float * __restrict__ x = nd[1]; const float * __restrict__ y = nd[3];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[18] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[2];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[19] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const float * __restrict__ x = nd[1]; const float * __restrict__ y = nd[2];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[20] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const float * __restrict__ x = nd[10]; const float * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[21] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const float * __restrict__ x = nd[18]; const float * __restrict__ y = nd[15];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[22] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const float * __restrict__ x = nd[5]; const float * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[23] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const float * __restrict__ x = nd[21]; const float * __restrict__ y = nd[16];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[24] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const float * __restrict__ x = nd[8]; const float * __restrict__ y = nd[24];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[25] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const float * __restrict__ x = nd[22]; const float * __restrict__ y = nd[11];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[26] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const float * __restrict__ x = nd[25]; const float * __restrict__ y = nd[12];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[27] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)12 * tlen); const float * __restrict__ x = nd[18]; const float * __restrict__ y = nd[27];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[28] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)13 * tlen); const float * __restrict__ x = nd[27]; const float * __restrict__ y = nd[19];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[29] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)14 * tlen); const float * __restrict__ x = nd[13]; const float * __restrict__ y = nd[26];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[30] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)15 * tlen); const float * __restrict__ x = nd[5]; const float * __restrict__ y = nd[7];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[31] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)16 * tlen); const float * __restrict__ x = nd[5]; const float * __restrict__ y = nd[9];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[32] = d; }
-        { float * __restrict__ d = (out_b[3] + base); const float * __restrict__ x = nd[29];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
-          nd[33] = d; }
-        { float * __restrict__ d = (out_b[31] + base); const float * __restrict__ x = nd[16]; const float * __restrict__ y = nd[33];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[34] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)17 * tlen); const float * __restrict__ x = nd[32]; const float * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[35] = d; }
-        { float * __restrict__ d = (out_b[22] + base); const float * __restrict__ x = nd[19]; const float * __restrict__ y = nd[33];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[36] = d; }
-        { float * __restrict__ d = (out_b[36] + base); const float * __restrict__ x = nd[8]; const float * __restrict__ y = nd[34];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[37] = d; }
-        { float * __restrict__ d = (out_b[18] + base); const float * __restrict__ x = nd[10]; const float * __restrict__ y = nd[37];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[38] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)18 * tlen); const float * __restrict__ x = nd[20]; const float * __restrict__ y = nd[35];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[39] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)19 * tlen); const float * __restrict__ x = nd[30]; const float * __restrict__ y = nd[32];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[40] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)20 * tlen); const float * __restrict__ x = nd[39]; const float * __restrict__ y = nd[21];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[41] = d; }
-        { float * __restrict__ d = (out_b[39] + base); const float * __restrict__ x = nd[28];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
-          nd[42] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)21 * tlen); const float * __restrict__ x = nd[33]; const float * __restrict__ y = nd[42];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[43] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)22 * tlen); const float * __restrict__ x = nd[43]; const float * __restrict__ y = nd[17];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[44] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)23 * tlen); const float * __restrict__ x = nd[13]; const float * __restrict__ y = nd[41];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[45] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)24 * tlen); const float * __restrict__ x = nd[43]; const float * __restrict__ y = nd[18];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[46] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)25 * tlen); const float * __restrict__ x = nd[20]; const float * __restrict__ y = nd[46];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[47] = d; }
-        { float * __restrict__ d = (out_b[38] + base); const float * __restrict__ x = nd[45];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
-          nd[48] = d; }
-        { float * __restrict__ d = (out_b[6] + base); const float * __restrict__ x = nd[48]; const float * __restrict__ y = nd[9];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[49] = d; }
-        { float * __restrict__ d = (out_b[23] + base); const float * __restrict__ x = nd[48]; const float * __restrict__ y = nd[10];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[50] = d; }
-        { float * __restrict__ d = (out_b[28] + base); const float * __restrict__ x = nd[35]; const float * __restrict__ y = nd[48];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[51] = d; }
-        { float * __restrict__ d = (out_b[2] + base); const float * __restrict__ x = nd[20]; const float * __restrict__ y = nd[51];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[52] = d; }
-        { float * __restrict__ d = (out_b[35] + base); const float * __restrict__ x = nd[52]; const float * __restrict__ y = nd[46];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[53] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)26 * tlen); const float * __restrict__ x = nd[37]; const float * __restrict__ y = nd[53];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[54] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)27 * tlen); const float * __restrict__ x = nd[7]; const float * __restrict__ y = nd[40];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[55] = d; }
-        { float * __restrict__ d = (out_b[16] + base); const float * __restrict__ x = nd[55];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
-          nd[56] = d; }
-        { float * __restrict__ d = (out_b[45] + base); const float * __restrict__ x = nd[30]; const float * __restrict__ y = nd[56];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[57] = d; }
-        { float * __restrict__ d = (out_b[19] + base); const float * __restrict__ x = nd[18]; const float * __restrict__ y = nd[56];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[58] = d; }
-        { float * __restrict__ d = (out_b[21] + base); const float * __restrict__ x = nd[9]; const float * __restrict__ y = nd[57];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[59] = d; }
-        { float * __restrict__ d = (out_b[33] + base); const float * __restrict__ x = nd[43]; const float * __restrict__ y = nd[56];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[60] = d; }
-        { float * __restrict__ d = (out_b[47] + base); const float * __restrict__ x = nd[57]; const float * __restrict__ y = nd[54];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[61] = d; }
-        { float * __restrict__ d = (out_b[25] + base); const float * __restrict__ x = nd[47]; const float * __restrict__ y = nd[61];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[62] = d; }
-        { float * __restrict__ d = (out_b[1] + base); const float * __restrict__ x = nd[11]; const float * __restrict__ y = nd[57];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[63] = d; }
-        { float * __restrict__ d = (out_b[5] + base); const float * __restrict__ x = nd[61]; const float * __restrict__ y = nd[46];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[64] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)28 * tlen); const float * __restrict__ x = nd[12]; const float * __restrict__ y = nd[64];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[65] = d; }
-        { float * __restrict__ d = (out_b[8] + base); const float * __restrict__ x = nd[15]; const float * __restrict__ y = nd[65];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[66] = d; }
-        { float * __restrict__ d = (out_b[41] + base); const float * __restrict__ x = nd[11]; const float * __restrict__ y = nd[66];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[67] = d; }
-        { float * __restrict__ d = (out_b[13] + base); const float * __restrict__ x = nd[8]; const float * __restrict__ y = nd[67];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[68] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)29 * tlen); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[65];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[69] = d; }
-        { float * __restrict__ d = (out_b[37] + base); const float * __restrict__ x = nd[69]; const float * __restrict__ y = nd[7];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[70] = d; }
-        { float * __restrict__ d = (out_b[4] + base); const float * __restrict__ x = nd[70]; const float * __restrict__ y = nd[11];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[71] = d; }
-        { float * __restrict__ d = (out_b[12] + base); const float * __restrict__ x = nd[70]; const float * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[72] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)30 * tlen); const float * __restrict__ x = nd[70]; const float * __restrict__ y = nd[42];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[73] = d; }
-        { float * __restrict__ d = (out_b[34] + base); const float * __restrict__ x = nd[60]; const float * __restrict__ y = nd[73];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[74] = d; }
-        { float * __restrict__ d = (out_b[40] + base); const float * __restrict__ x = nd[48]; const float * __restrict__ y = nd[73];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[75] = d; }
-        { float * __restrict__ d = (out_b[0] + base); const float * __restrict__ x = nd[47]; const float * __restrict__ y = nd[75];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[76] = d; }
-        { float * __restrict__ d = (out_b[11] + base); const float * __restrict__ x = nd[9]; const float * __restrict__ y = nd[74];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[77] = d; }
-        { float * __restrict__ d = (out_b[26] + base); const float * __restrict__ x = nd[74]; const float * __restrict__ y = nd[10];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[78] = d; }
-        { float * __restrict__ d = (out_b[27] + base); const float * __restrict__ x = nd[31]; const float * __restrict__ y = nd[76];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[79] = d; }
-        { float * __restrict__ d = (out_b[42] + base); const float * __restrict__ x = nd[79]; const float * __restrict__ y = nd[9];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[80] = d; }
-        { float * __restrict__ d = (out_b[17] + base); const float * __restrict__ x = nd[75]; const float * __restrict__ y = nd[44];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[81] = d; }
-        { float * __restrict__ d = (out_b[9] + base); const float * __restrict__ x = nd[23]; const float * __restrict__ y = nd[77];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[82] = d; }
-        { float * __restrict__ d = (out_b[14] + base); const float * __restrict__ x = nd[11]; const float * __restrict__ y = nd[80];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[83] = d; }
-        { float * __restrict__ d = (out_b[43] + base); const float * __restrict__ x = nd[67]; const float * __restrict__ y = nd[73];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[84] = d; }
-        { float * __restrict__ d = (out_b[44] + base); const float * __restrict__ x = nd[80]; const float * __restrict__ y = nd[54];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[85] = d; }
-        { float * __restrict__ d = (out_b[24] + base); const float * __restrict__ x = nd[44]; const float * __restrict__ y = nd[85];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[86] = d; }
-        { float * __restrict__ d = (out_b[15] + base); const float * __restrict__ x = nd[85]; const float * __restrict__ y = nd[43];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[87] = d; }
-        { float * __restrict__ d = (out_b[29] + base); const float * __restrict__ x = nd[84]; const float * __restrict__ y = nd[47];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[88] = d; }
-        { float * __restrict__ d = (out_b[30] + base); const float * __restrict__ x = nd[44]; const float * __restrict__ y = nd[84];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[89] = d; }
-        { float * __restrict__ d = (out_b[46] + base); const float * __restrict__ x = nd[82]; const float * __restrict__ y = nd[43];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[90] = d; }
-        { float * __restrict__ d = (out_b[7] + base); const float * __restrict__ x = nd[17]; const float * __restrict__ y = nd[82];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[91] = d; }
-        { float * __restrict__ d = (out_b[32] + base); const float * __restrict__ x = nd[54]; const float * __restrict__ y = nd[90];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[92] = d; }
-        { float * __restrict__ d = (out_b[20] + base); const float * __restrict__ x = nd[10]; const float * __restrict__ y = nd[92];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[93] = d; }
-        { float * __restrict__ d = (out_b[10] + base); const float * __restrict__ x = nd[8]; const float * __restrict__ y = nd[92];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[94] = d; }
-    }
-}
-static inline void slp_wr3a_R_f32(
-    float * const * __restrict__ in_b,
-    float * const * __restrict__ out_b,
-    float * __restrict__ tmp_tile,
-    size_t Blen)
-{
-    const size_t TILE = 2048;
-    for (size_t base = 0; base < Blen; base += TILE) {
-        size_t tlen = (base + TILE <= Blen) ? TILE : (Blen - base);
-        const float * __restrict__ nd[96];
-        nd[0] = in_b[0] + base;
-        nd[1] = in_b[1] + base;
-        nd[2] = in_b[2] + base;
-        nd[3] = in_b[3] + base;
-        nd[4] = in_b[4] + base;
-        nd[5] = in_b[5] + base;
-        nd[6] = in_b[6] + base;
-        nd[7] = in_b[7] + base;
-        nd[8] = in_b[8] + base;
-        nd[9] = in_b[9] + base;
-        nd[10] = in_b[10] + base;
-        nd[11] = in_b[11] + base;
-        nd[12] = in_b[12] + base;
-        nd[13] = in_b[13] + base;
-        nd[14] = in_b[14] + base;
-        nd[15] = in_b[15] + base;
-        { float * __restrict__ d = (out_b[37] + base); const float * __restrict__ x = nd[14]; const float * __restrict__ y = nd[0];
+        { float * __restrict__ d = (out_b[37] + base); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[14];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[16] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const float * __restrict__ x = nd[16]; const float * __restrict__ y = nd[6];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)0 * tlen); const float * __restrict__ x = nd[4]; const float * __restrict__ y = nd[8];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[17] = d; }
-        { float * __restrict__ d = (out_b[34] + base); const float * __restrict__ x = nd[6]; const float * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[18] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const float * __restrict__ x = nd[5]; const float * __restrict__ y = nd[9];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[19] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const float * __restrict__ x = nd[1]; const float * __restrict__ y = nd[15];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[20] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const float * __restrict__ x = nd[1]; const float * __restrict__ y = nd[13];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[21] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const float * __restrict__ x = nd[21]; const float * __restrict__ y = nd[19];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[22] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const float * __restrict__ x = nd[1]; const float * __restrict__ y = nd[3];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[23] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const float * __restrict__ x = nd[12]; const float * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[24] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const float * __restrict__ x = nd[2]; const float * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[25] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const float * __restrict__ x = nd[13]; const float * __restrict__ y = nd[15];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[26] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const float * __restrict__ x = nd[24]; const float * __restrict__ y = nd[26];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[27] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const float * __restrict__ x = nd[8]; const float * __restrict__ y = nd[10];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[28] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const float * __restrict__ x = nd[17]; const float * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[29] = d; }
         { float * __restrict__ d = (out_b[38] + base); const float * __restrict__ x = nd[7]; const float * __restrict__ y = nd[9];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[18] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)1 * tlen); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[14];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[19] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[12];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[20] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const float * __restrict__ x = nd[16]; const float * __restrict__ y = nd[18];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[21] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const float * __restrict__ x = nd[1]; const float * __restrict__ y = nd[3];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[22] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const float * __restrict__ x = nd[1]; const float * __restrict__ y = nd[13];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[23] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const float * __restrict__ x = nd[7]; const float * __restrict__ y = nd[11];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[24] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const float * __restrict__ x = nd[20]; const float * __restrict__ y = nd[17];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[25] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const float * __restrict__ x = nd[12]; const float * __restrict__ y = nd[14];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[26] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const float * __restrict__ x = nd[3]; const float * __restrict__ y = nd[24];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[27] = d; }
+        { float * __restrict__ d = (out_b[34] + base); const float * __restrict__ x = nd[6]; const float * __restrict__ y = nd[8];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[28] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const float * __restrict__ x = nd[5]; const float * __restrict__ y = nd[23];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[29] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const float * __restrict__ x = nd[1]; const float * __restrict__ y = nd[15];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[30] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)12 * tlen); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[12];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)12 * tlen); const float * __restrict__ x = nd[27]; const float * __restrict__ y = nd[15];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[31] = d; }
-        { float * __restrict__ d = (out_b[17] + base); const float * __restrict__ x = nd[22];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
+        { float * __restrict__ d = (out_b[41] + base); const float * __restrict__ x = nd[1]; const float * __restrict__ y = nd[15];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[32] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)13 * tlen); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)13 * tlen); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[22];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[33] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)14 * tlen); const float * __restrict__ x = nd[16]; const float * __restrict__ y = nd[30];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[34] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)15 * tlen); const float * __restrict__ x = nd[7]; const float * __restrict__ y = nd[11];
+        { float * __restrict__ d = (tmp_tile + (size_t)14 * tlen); const float * __restrict__ x = nd[9]; const float * __restrict__ y = nd[29];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[34] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)15 * tlen); const float * __restrict__ x = nd[8]; const float * __restrict__ y = nd[10];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[35] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)16 * tlen); const float * __restrict__ x = nd[6]; const float * __restrict__ y = nd[10];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[36] = d; }
-        { float * __restrict__ d = (out_b[14] + base); const float * __restrict__ x = nd[27];
+        { float * __restrict__ d = (out_b[30] + base); const float * __restrict__ x = nd[31];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
+          nd[36] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)16 * tlen); const float * __restrict__ x = nd[32]; const float * __restrict__ y = nd[28];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[37] = d; }
-        { float * __restrict__ d = (out_b[41] + base); const float * __restrict__ x = nd[15]; const float * __restrict__ y = nd[1];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[3] + base); const float * __restrict__ x = nd[24]; const float * __restrict__ y = nd[36];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[38] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)17 * tlen); const float * __restrict__ x = nd[25]; const float * __restrict__ y = nd[36];
+        { float * __restrict__ d = (tmp_tile + (size_t)17 * tlen); const float * __restrict__ x = nd[6]; const float * __restrict__ y = nd[10];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[39] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)18 * tlen); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[23];
+        { float * __restrict__ d = (tmp_tile + (size_t)18 * tlen); const float * __restrict__ x = nd[2]; const float * __restrict__ y = nd[39];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[40] = d; }
-        { float * __restrict__ d = (out_b[1] + base); const float * __restrict__ x = nd[26]; const float * __restrict__ y = nd[37];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[0] + base); const float * __restrict__ x = nd[25];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
           nd[41] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)19 * tlen); const float * __restrict__ x = nd[38]; const float * __restrict__ y = nd[18];
+        { float * __restrict__ d = (tmp_tile + (size_t)19 * tlen); const float * __restrict__ x = nd[35]; const float * __restrict__ y = nd[11];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[42] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)20 * tlen); const float * __restrict__ x = nd[4]; const float * __restrict__ y = nd[31];
+        { float * __restrict__ d = (tmp_tile + (size_t)20 * tlen); const float * __restrict__ x = nd[14]; const float * __restrict__ y = nd[40];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[43] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)21 * tlen); const float * __restrict__ x = nd[38]; const float * __restrict__ y = nd[35];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[44] = d; }
-        { float * __restrict__ d = (out_b[22] + base); const float * __restrict__ x = nd[39];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
-          nd[45] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)22 * tlen); const float * __restrict__ x = nd[43]; const float * __restrict__ y = nd[8];
+        { float * __restrict__ d = (out_b[19] + base); const float * __restrict__ x = nd[41]; const float * __restrict__ y = nd[17];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[46] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)23 * tlen); const float * __restrict__ x = nd[44]; const float * __restrict__ y = nd[23];
+          nd[44] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)21 * tlen); const float * __restrict__ x = nd[2]; const float * __restrict__ y = nd[33];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[47] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)24 * tlen); const float * __restrict__ x = nd[11]; const float * __restrict__ y = nd[28];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[48] = d; }
-        { float * __restrict__ d = (out_b[0] + base); const float * __restrict__ x = nd[46];
+          nd[45] = d; }
+        { float * __restrict__ d = (out_b[22] + base); const float * __restrict__ x = nd[43];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
+          nd[46] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)22 * tlen); const float * __restrict__ x = nd[42]; const float * __restrict__ y = nd[9];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[47] = d; }
+        { float * __restrict__ d = (out_b[16] + base); const float * __restrict__ x = nd[34];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
+          nd[48] = d; }
+        { float * __restrict__ d = (out_b[29] + base); const float * __restrict__ x = nd[39]; const float * __restrict__ y = nd[46];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[49] = d; }
-        { float * __restrict__ d = (out_b[19] + base); const float * __restrict__ x = nd[31]; const float * __restrict__ y = nd[49];
+        { float * __restrict__ d = (tmp_tile + (size_t)23 * tlen); const float * __restrict__ x = nd[13]; const float * __restrict__ y = nd[15];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[50] = d; }
-        { float * __restrict__ d = (out_b[30] + base); const float * __restrict__ x = nd[47];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
+        { float * __restrict__ d = (out_b[33] + base); const float * __restrict__ x = nd[48]; const float * __restrict__ y = nd[44];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[51] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)25 * tlen); const float * __restrict__ x = nd[2]; const float * __restrict__ y = nd[40];
+        { float * __restrict__ d = (out_b[39] + base); const float * __restrict__ x = nd[38]; const float * __restrict__ y = nd[46];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[52] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)26 * tlen); const float * __restrict__ x = nd[9]; const float * __restrict__ y = nd[48];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[43] + base); const float * __restrict__ x = nd[49]; const float * __restrict__ y = nd[36];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[53] = d; }
-        { float * __restrict__ d = (out_b[40] + base); const float * __restrict__ x = nd[49]; const float * __restrict__ y = nd[32];
+        { float * __restrict__ d = (out_b[17] + base); const float * __restrict__ x = nd[23]; const float * __restrict__ y = nd[48];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[54] = d; }
-        { float * __restrict__ d = (out_b[18] + base); const float * __restrict__ x = nd[53];
+        { float * __restrict__ d = (out_b[20] + base); const float * __restrict__ x = nd[47];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
           nd[55] = d; }
-        { float * __restrict__ d = (out_b[10] + base); const float * __restrict__ x = nd[52];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
+        { float * __restrict__ d = (out_b[18] + base); const float * __restrict__ x = nd[35]; const float * __restrict__ y = nd[55];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[56] = d; }
-        { float * __restrict__ d = (out_b[29] + base); const float * __restrict__ x = nd[25]; const float * __restrict__ y = nd[45];
+        { float * __restrict__ d = (out_b[40] + base); const float * __restrict__ x = nd[41]; const float * __restrict__ y = nd[54];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[57] = d; }
-        { float * __restrict__ d = (out_b[16] + base); const float * __restrict__ x = nd[19]; const float * __restrict__ y = nd[32];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[10] + base); const float * __restrict__ x = nd[45];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
           nd[58] = d; }
-        { float * __restrict__ d = (out_b[20] + base); const float * __restrict__ x = nd[28]; const float * __restrict__ y = nd[55];
+        { float * __restrict__ d = (out_b[32] + base); const float * __restrict__ x = nd[58]; const float * __restrict__ y = nd[55];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[59] = d; }
-        { float * __restrict__ d = (out_b[31] + base); const float * __restrict__ x = nd[23]; const float * __restrict__ y = nd[56];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)24 * tlen); const float * __restrict__ x = nd[59]; const float * __restrict__ y = nd[57];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[60] = d; }
-        { float * __restrict__ d = (out_b[33] + base); const float * __restrict__ x = nd[50]; const float * __restrict__ y = nd[58];
+        { float * __restrict__ d = (tmp_tile + (size_t)25 * tlen); const float * __restrict__ x = nd[53]; const float * __restrict__ y = nd[57];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[61] = d; }
-        { float * __restrict__ d = (out_b[3] + base); const float * __restrict__ x = nd[35]; const float * __restrict__ y = nd[51];
+        { float * __restrict__ d = (out_b[45] + base); const float * __restrict__ x = nd[52]; const float * __restrict__ y = nd[60];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[62] = d; }
-        { float * __restrict__ d = (out_b[43] + base); const float * __restrict__ x = nd[57]; const float * __restrict__ y = nd[51];
+        { float * __restrict__ d = (tmp_tile + (size_t)26 * tlen); const float * __restrict__ x = nd[26]; const float * __restrict__ y = nd[50];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[63] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)27 * tlen); const float * __restrict__ x = nd[63]; const float * __restrict__ y = nd[54];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[1] + base); const float * __restrict__ x = nd[63];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
           nd[64] = d; }
-        { float * __restrict__ d = (out_b[7] + base); const float * __restrict__ x = nd[29]; const float * __restrict__ y = nd[64];
+        { float * __restrict__ d = (out_b[14] + base); const float * __restrict__ x = nd[26]; const float * __restrict__ y = nd[64];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[65] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)28 * tlen); const float * __restrict__ x = nd[64]; const float * __restrict__ y = nd[20];
+        { float * __restrict__ d = (tmp_tile + (size_t)27 * tlen); const float * __restrict__ x = nd[57]; const float * __restrict__ y = nd[53];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[66] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)29 * tlen); const float * __restrict__ x = nd[63]; const float * __restrict__ y = nd[54];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)28 * tlen); const float * __restrict__ x = nd[16]; const float * __restrict__ y = nd[66];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[67] = d; }
-        { float * __restrict__ d = (out_b[39] + base); const float * __restrict__ x = nd[45]; const float * __restrict__ y = nd[62];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)29 * tlen); const float * __restrict__ x = nd[67]; const float * __restrict__ y = nd[30];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[68] = d; }
-        { float * __restrict__ d = (out_b[25] + base); const float * __restrict__ x = nd[30]; const float * __restrict__ y = nd[66];
+        { float * __restrict__ d = (out_b[25] + base); const float * __restrict__ x = nd[21]; const float * __restrict__ y = nd[68];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[69] = d; }
-        { float * __restrict__ d = (out_b[36] + base); const float * __restrict__ x = nd[55]; const float * __restrict__ y = nd[60];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)30 * tlen); const float * __restrict__ x = nd[67]; const float * __restrict__ y = nd[6];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[70] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)30 * tlen); const float * __restrict__ x = nd[70]; const float * __restrict__ y = nd[61];
+        { float * __restrict__ d = (out_b[7] + base); const float * __restrict__ x = nd[70]; const float * __restrict__ y = nd[8];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[71] = d; }
-        { float * __restrict__ d = (out_b[42] + base); const float * __restrict__ x = nd[71]; const float * __restrict__ y = nd[63];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[72] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)31 * tlen); const float * __restrict__ x = nd[67]; const float * __restrict__ y = nd[38];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[73] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)32 * tlen); const float * __restrict__ x = nd[73]; const float * __restrict__ y = nd[7];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[74] = d; }
-        { float * __restrict__ d = (out_b[27] + base); const float * __restrict__ x = nd[37]; const float * __restrict__ y = nd[72];
+        { float * __restrict__ d = (out_b[31] + base); const float * __restrict__ x = nd[22]; const float * __restrict__ y = nd[58];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[72] = d; }
+        { float * __restrict__ d = (out_b[36] + base); const float * __restrict__ x = nd[56]; const float * __restrict__ y = nd[72];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[73] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)31 * tlen); const float * __restrict__ x = nd[32]; const float * __restrict__ y = nd[61];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[74] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)32 * tlen); const float * __restrict__ x = nd[73]; const float * __restrict__ y = nd[51];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[75] = d; }
-        { float * __restrict__ d = (out_b[32] + base); const float * __restrict__ x = nd[56]; const float * __restrict__ y = nd[59];
+        { float * __restrict__ d = (tmp_tile + (size_t)33 * tlen); const float * __restrict__ x = nd[74]; const float * __restrict__ y = nd[9];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[76] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)33 * tlen); const float * __restrict__ x = nd[33]; const float * __restrict__ y = nd[73];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)34 * tlen); const float * __restrict__ x = nd[60]; const float * __restrict__ y = nd[75];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[77] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)34 * tlen); const float * __restrict__ x = nd[54]; const float * __restrict__ y = nd[76];
+        { float * __restrict__ d = (out_b[42] + base); const float * __restrict__ x = nd[75]; const float * __restrict__ y = nd[53];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[78] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)35 * tlen); const float * __restrict__ x = nd[78]; const float * __restrict__ y = nd[71];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)35 * tlen); const float * __restrict__ x = nd[60]; const float * __restrict__ y = nd[75];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[79] = d; }
-        { float * __restrict__ d = (out_b[45] + base); const float * __restrict__ x = nd[68]; const float * __restrict__ y = nd[78];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)36 * tlen); const float * __restrict__ x = nd[37]; const float * __restrict__ y = nd[79];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[80] = d; }
-        { float * __restrict__ d = (out_b[28] + base); const float * __restrict__ x = nd[9]; const float * __restrict__ y = nd[74];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[81] = d; }
-        { float * __restrict__ d = (out_b[21] + base); const float * __restrict__ x = nd[80]; const float * __restrict__ y = nd[41];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[82] = d; }
-        { float * __restrict__ d = (out_b[15] + base); const float * __restrict__ x = nd[77]; const float * __restrict__ y = nd[79];
+        { float * __restrict__ d = (out_b[27] + base); const float * __restrict__ x = nd[65]; const float * __restrict__ y = nd[78];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[81] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)37 * tlen); const float * __restrict__ x = nd[21]; const float * __restrict__ y = nd[77];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[82] = d; }
+        { float * __restrict__ d = (out_b[46] + base); const float * __restrict__ x = nd[82];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
           nd[83] = d; }
-        { float * __restrict__ d = (out_b[24] + base); const float * __restrict__ x = nd[77]; const float * __restrict__ y = nd[42];
+        { float * __restrict__ d = (out_b[5] + base); const float * __restrict__ x = nd[68]; const float * __restrict__ y = nd[77];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[84] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)36 * tlen); const float * __restrict__ x = nd[42]; const float * __restrict__ y = nd[79];
+        { float * __restrict__ d = (out_b[47] + base); const float * __restrict__ x = nd[21]; const float * __restrict__ y = nd[83];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[85] = d; }
-        { float * __restrict__ d = (out_b[35] + base); const float * __restrict__ x = nd[85];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
-          nd[86] = d; }
-        { float * __restrict__ d = (out_b[44] + base); const float * __restrict__ x = nd[86]; const float * __restrict__ y = nd[42];
+        { float * __restrict__ d = (out_b[21] + base); const float * __restrict__ x = nd[62]; const float * __restrict__ y = nd[64];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[86] = d; }
+        { float * __restrict__ d = (out_b[35] + base); const float * __restrict__ x = nd[80];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
           nd[87] = d; }
-        { float * __restrict__ d = (out_b[2] + base); const float * __restrict__ x = nd[85]; const float * __restrict__ y = nd[81];
+        { float * __restrict__ d = (out_b[28] + base); const float * __restrict__ x = nd[76]; const float * __restrict__ y = nd[7];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[88] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)37 * tlen); const float * __restrict__ x = nd[71]; const float * __restrict__ y = nd[78];
+        { float * __restrict__ d = (out_b[2] + base); const float * __restrict__ x = nd[88]; const float * __restrict__ y = nd[80];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[89] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)38 * tlen); const float * __restrict__ x = nd[34]; const float * __restrict__ y = nd[89];
+        { float * __restrict__ d = (out_b[9] + base); const float * __restrict__ x = nd[82]; const float * __restrict__ y = nd[71];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[90] = d; }
-        { float * __restrict__ d = (out_b[46] + base); const float * __restrict__ x = nd[90];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
+        { float * __restrict__ d = (tmp_tile + (size_t)38 * tlen); const float * __restrict__ x = nd[19]; const float * __restrict__ y = nd[74];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[91] = d; }
-        { float * __restrict__ d = (out_b[9] + base); const float * __restrict__ x = nd[65]; const float * __restrict__ y = nd[90];
+        { float * __restrict__ d = (out_b[15] + base); const float * __restrict__ x = nd[91]; const float * __restrict__ y = nd[79];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[92] = d; }
-        { float * __restrict__ d = (out_b[47] + base); const float * __restrict__ x = nd[91]; const float * __restrict__ y = nd[34];
+        { float * __restrict__ d = (out_b[44] + base); const float * __restrict__ x = nd[37]; const float * __restrict__ y = nd[87];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[93] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)39 * tlen); const float * __restrict__ x = nd[66]; const float * __restrict__ y = nd[89];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[24] + base); const float * __restrict__ x = nd[37]; const float * __restrict__ y = nd[91];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[94] = d; }
-        { float * __restrict__ d = (out_b[5] + base); const float * __restrict__ x = nd[94]; const float * __restrict__ y = nd[16];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[95] = d; }
         memcpy(out_b[4] + base, nd[14], tlen * sizeof(float));
         memcpy(out_b[6] + base, nd[7], tlen * sizeof(float));
         memcpy(out_b[8] + base, nd[15], tlen * sizeof(float));
@@ -6289,28 +5898,28 @@ static inline void slp_wr3a_P_f32(
         { float * __restrict__ d = (tmp_tile + (size_t)2 * tlen); const float * __restrict__ x = nd[49]; const float * __restrict__ y = nd[23];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[50] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const float * __restrict__ x = nd[34]; const float * __restrict__ y = nd[11];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)3 * tlen); const float * __restrict__ x = nd[11]; const float * __restrict__ y = nd[34];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[51] = d; }
         { float * __restrict__ d = (tmp_tile + (size_t)4 * tlen); const float * __restrict__ x = nd[51]; const float * __restrict__ y = nd[26];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[52] = d; }
         { float * __restrict__ d = (tmp_tile + (size_t)5 * tlen); const float * __restrict__ x = nd[50]; const float * __restrict__ y = nd[48];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[53] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const float * __restrict__ x = nd[52]; const float * __restrict__ y = nd[53];
+        { float * __restrict__ d = (tmp_tile + (size_t)6 * tlen); const float * __restrict__ x = nd[53]; const float * __restrict__ y = nd[52];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[54] = d; }
         { float * __restrict__ d = (tmp_tile + (size_t)7 * tlen); const float * __restrict__ x = nd[32]; const float * __restrict__ y = nd[54];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[55] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const float * __restrict__ x = nd[20]; const float * __restrict__ y = nd[55];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)8 * tlen); const float * __restrict__ x = nd[55]; const float * __restrict__ y = nd[20];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[56] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const float * __restrict__ x = nd[45]; const float * __restrict__ y = nd[50];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)9 * tlen); const float * __restrict__ x = nd[50]; const float * __restrict__ y = nd[21];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[57] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const float * __restrict__ x = nd[57]; const float * __restrict__ y = nd[21];
+        { float * __restrict__ d = (tmp_tile + (size_t)10 * tlen); const float * __restrict__ x = nd[57]; const float * __restrict__ y = nd[45];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[58] = d; }
         { float * __restrict__ d = (tmp_tile + (size_t)11 * tlen); const float * __restrict__ x = nd[36]; const float * __restrict__ y = nd[52];
@@ -6320,69 +5929,69 @@ static inline void slp_wr3a_P_f32(
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[60] = d; }
         { float * __restrict__ d = (tmp_tile + (size_t)13 * tlen); const float * __restrict__ x = nd[60]; const float * __restrict__ y = nd[58];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[61] = d; }
         { float * __restrict__ d = (tmp_tile + (size_t)14 * tlen); const float * __restrict__ x = nd[1]; const float * __restrict__ y = nd[58];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[62] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)15 * tlen); const float * __restrict__ x = nd[48]; const float * __restrict__ y = nd[41];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)15 * tlen); const float * __restrict__ x = nd[48]; const float * __restrict__ y = nd[13];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[63] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)16 * tlen); const float * __restrict__ x = nd[13]; const float * __restrict__ y = nd[63];
+        { float * __restrict__ d = (tmp_tile + (size_t)16 * tlen); const float * __restrict__ x = nd[63]; const float * __restrict__ y = nd[41];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[64] = d; }
         { float * __restrict__ d = (tmp_tile + (size_t)17 * tlen); const float * __restrict__ x = nd[64]; const float * __restrict__ y = nd[8];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[65] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)18 * tlen); const float * __restrict__ x = nd[62]; const float * __restrict__ y = nd[65];
+        { float * __restrict__ d = (tmp_tile + (size_t)18 * tlen); const float * __restrict__ x = nd[65]; const float * __restrict__ y = nd[62];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[66] = d; }
         { float * __restrict__ d = (out_b[9] + base); const float * __restrict__ x = nd[66]; const float * __restrict__ y = nd[14];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[67] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)19 * tlen); const float * __restrict__ x = nd[56]; const float * __restrict__ y = nd[35];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)19 * tlen); const float * __restrict__ x = nd[35]; const float * __restrict__ y = nd[56];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[68] = d; }
         { float * __restrict__ d = (tmp_tile + (size_t)20 * tlen); const float * __restrict__ x = nd[68]; const float * __restrict__ y = nd[61];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[69] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)21 * tlen); const float * __restrict__ x = nd[16]; const float * __restrict__ y = nd[69];
+        { float * __restrict__ d = (tmp_tile + (size_t)21 * tlen); const float * __restrict__ x = nd[33]; const float * __restrict__ y = nd[69];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[70] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)22 * tlen); const float * __restrict__ x = nd[70]; const float * __restrict__ y = nd[19];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)22 * tlen); const float * __restrict__ x = nd[70]; const float * __restrict__ y = nd[16];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[71] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)23 * tlen); const float * __restrict__ x = nd[71]; const float * __restrict__ y = nd[33];
+        { float * __restrict__ d = (tmp_tile + (size_t)23 * tlen); const float * __restrict__ x = nd[71]; const float * __restrict__ y = nd[19];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[72] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)24 * tlen); const float * __restrict__ x = nd[27]; const float * __restrict__ y = nd[20];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[73] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)25 * tlen); const float * __restrict__ x = nd[47]; const float * __restrict__ y = nd[69];
+        { float * __restrict__ d = (tmp_tile + (size_t)24 * tlen); const float * __restrict__ x = nd[20]; const float * __restrict__ y = nd[27];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[73] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)25 * tlen); const float * __restrict__ x = nd[46]; const float * __restrict__ y = nd[47];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[74] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)26 * tlen); const float * __restrict__ x = nd[74]; const float * __restrict__ y = nd[46];
+        { float * __restrict__ d = (tmp_tile + (size_t)26 * tlen); const float * __restrict__ x = nd[74]; const float * __restrict__ y = nd[69];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[75] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)27 * tlen); const float * __restrict__ x = nd[44]; const float * __restrict__ y = nd[73];
+        { float * __restrict__ d = (tmp_tile + (size_t)27 * tlen); const float * __restrict__ x = nd[75]; const float * __restrict__ y = nd[73];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[76] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)28 * tlen); const float * __restrict__ x = nd[76]; const float * __restrict__ y = nd[75];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)28 * tlen); const float * __restrict__ x = nd[76]; const float * __restrict__ y = nd[44];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[77] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)29 * tlen); const float * __restrict__ x = nd[21]; const float * __restrict__ y = nd[18];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)29 * tlen); const float * __restrict__ x = nd[77]; const float * __restrict__ y = nd[18];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[78] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)30 * tlen); const float * __restrict__ x = nd[77]; const float * __restrict__ y = nd[78];
+        { float * __restrict__ d = (tmp_tile + (size_t)30 * tlen); const float * __restrict__ x = nd[78]; const float * __restrict__ y = nd[21];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[79] = d; }
         { float * __restrict__ d = (tmp_tile + (size_t)31 * tlen); const float * __restrict__ x = nd[5]; const float * __restrict__ y = nd[79];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[80] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)32 * tlen); const float * __restrict__ x = nd[54]; const float * __restrict__ y = nd[37];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)32 * tlen); const float * __restrict__ x = nd[54]; const float * __restrict__ y = nd[12];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[81] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)33 * tlen); const float * __restrict__ x = nd[12]; const float * __restrict__ y = nd[81];
+        { float * __restrict__ d = (tmp_tile + (size_t)33 * tlen); const float * __restrict__ x = nd[81]; const float * __restrict__ y = nd[37];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[82] = d; }
         { float * __restrict__ d = (tmp_tile + (size_t)34 * tlen); const float * __restrict__ x = nd[82]; const float * __restrict__ y = nd[4];
@@ -6391,218 +6000,218 @@ static inline void slp_wr3a_P_f32(
         { float * __restrict__ d = (tmp_tile + (size_t)35 * tlen); const float * __restrict__ x = nd[2]; const float * __restrict__ y = nd[80];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[84] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)36 * tlen); const float * __restrict__ x = nd[84];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
+        { float * __restrict__ d = (tmp_tile + (size_t)36 * tlen); const float * __restrict__ x = nd[3]; const float * __restrict__ y = nd[6];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[85] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)37 * tlen); const float * __restrict__ x = nd[3]; const float * __restrict__ y = nd[8];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)37 * tlen); const float * __restrict__ x = nd[85]; const float * __restrict__ y = nd[8];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[86] = d; }
         { float * __restrict__ d = (tmp_tile + (size_t)38 * tlen); const float * __restrict__ x = nd[86]; const float * __restrict__ y = nd[30];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[87] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)39 * tlen); const float * __restrict__ x = nd[87]; const float * __restrict__ y = nd[6];
+        { float * __restrict__ d = (tmp_tile + (size_t)39 * tlen); const float * __restrict__ x = nd[9]; const float * __restrict__ y = nd[15];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[88] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)40 * tlen); const float * __restrict__ x = nd[15]; const float * __restrict__ y = nd[79];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)40 * tlen); const float * __restrict__ x = nd[88]; const float * __restrict__ y = nd[79];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[89] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)41 * tlen); const float * __restrict__ x = nd[89]; const float * __restrict__ y = nd[9];
+        { float * __restrict__ d = (tmp_tile + (size_t)41 * tlen); const float * __restrict__ x = nd[22]; const float * __restrict__ y = nd[46];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[90] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)42 * tlen); const float * __restrict__ x = nd[90];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
+        { float * __restrict__ d = (tmp_tile + (size_t)42 * tlen); const float * __restrict__ x = nd[90]; const float * __restrict__ y = nd[39];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[91] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)43 * tlen); const float * __restrict__ x = nd[3]; const float * __restrict__ y = nd[46];
+        { float * __restrict__ d = (tmp_tile + (size_t)43 * tlen); const float * __restrict__ x = nd[91]; const float * __restrict__ y = nd[3];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[92] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)44 * tlen); const float * __restrict__ x = nd[39]; const float * __restrict__ y = nd[92];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)44 * tlen); const float * __restrict__ x = nd[62]; const float * __restrict__ y = nd[14];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[93] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)45 * tlen); const float * __restrict__ x = nd[93]; const float * __restrict__ y = nd[22];
+        { float * __restrict__ d = (out_b[8] + base); const float * __restrict__ x = nd[93]; const float * __restrict__ y = nd[83];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[94] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)46 * tlen); const float * __restrict__ x = nd[62]; const float * __restrict__ y = nd[14];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[95] = d; }
-        { float * __restrict__ d = (out_b[8] + base); const float * __restrict__ x = nd[95]; const float * __restrict__ y = nd[83];
+        { float * __restrict__ d = (tmp_tile + (size_t)45 * tlen); const float * __restrict__ x = nd[10]; const float * __restrict__ y = nd[56];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[95] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)46 * tlen); const float * __restrict__ x = nd[84];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
           nd[96] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)47 * tlen); const float * __restrict__ x = nd[56]; const float * __restrict__ y = nd[10];
+        { float * __restrict__ d = (tmp_tile + (size_t)47 * tlen); const float * __restrict__ x = nd[96]; const float * __restrict__ y = nd[56];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[97] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)48 * tlen); const float * __restrict__ x = nd[56]; const float * __restrict__ y = nd[85];
+        { float * __restrict__ d = (tmp_tile + (size_t)48 * tlen); const float * __restrict__ x = nd[79]; const float * __restrict__ y = nd[25];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[98] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)49 * tlen); const float * __restrict__ x = nd[79]; const float * __restrict__ y = nd[25];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[99] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)50 * tlen); const float * __restrict__ x = nd[73]; const float * __restrict__ y = nd[91];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[100] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)51 * tlen); const float * __restrict__ x = nd[99]; const float * __restrict__ y = nd[28];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[101] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)52 * tlen); const float * __restrict__ x = nd[101];
+        { float * __restrict__ d = (tmp_tile + (size_t)49 * tlen); const float * __restrict__ x = nd[89];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
+          nd[99] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)50 * tlen); const float * __restrict__ x = nd[99]; const float * __restrict__ y = nd[73];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[100] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)51 * tlen); const float * __restrict__ x = nd[28]; const float * __restrict__ y = nd[98];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[101] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)52 * tlen); const float * __restrict__ x = nd[97]; const float * __restrict__ y = nd[72];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[102] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)53 * tlen); const float * __restrict__ x = nd[72]; const float * __restrict__ y = nd[98];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)53 * tlen); const float * __restrict__ x = nd[97]; const float * __restrict__ y = nd[92];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[103] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)54 * tlen); const float * __restrict__ x = nd[80]; const float * __restrict__ y = nd[94];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)54 * tlen); const float * __restrict__ x = nd[103]; const float * __restrict__ y = nd[80];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[104] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)55 * tlen); const float * __restrict__ x = nd[104]; const float * __restrict__ y = nd[98];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)55 * tlen); const float * __restrict__ x = nd[43]; const float * __restrict__ y = nd[75];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[105] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)56 * tlen); const float * __restrict__ x = nd[43]; const float * __restrict__ y = nd[75];
+        { float * __restrict__ d = (tmp_tile + (size_t)56 * tlen); const float * __restrict__ x = nd[105]; const float * __restrict__ y = nd[29];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[106] = d; }
         { float * __restrict__ d = (tmp_tile + (size_t)57 * tlen); const float * __restrict__ x = nd[106]; const float * __restrict__ y = nd[30];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[107] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)58 * tlen); const float * __restrict__ x = nd[107]; const float * __restrict__ y = nd[29];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)58 * tlen); const float * __restrict__ x = nd[79]; const float * __restrict__ y = nd[7];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[108] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)59 * tlen); const float * __restrict__ x = nd[79]; const float * __restrict__ y = nd[7];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[109] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)60 * tlen); const float * __restrict__ x = nd[109]; const float * __restrict__ y = nd[24];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
-          nd[110] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)61 * tlen); const float * __restrict__ x = nd[110];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
-          nd[111] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)62 * tlen); const float * __restrict__ x = nd[111]; const float * __restrict__ y = nd[77];
+        { float * __restrict__ d = (tmp_tile + (size_t)59 * tlen); const float * __restrict__ x = nd[108]; const float * __restrict__ y = nd[24];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[112] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)63 * tlen); const float * __restrict__ x = nd[108]; const float * __restrict__ y = nd[112];
+          nd[109] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)60 * tlen); const float * __restrict__ x = nd[109];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
+          nd[110] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)61 * tlen); const float * __restrict__ x = nd[110]; const float * __restrict__ y = nd[77];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          nd[111] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)62 * tlen); const float * __restrict__ x = nd[111]; const float * __restrict__ y = nd[107];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[112] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)63 * tlen); const float * __restrict__ x = nd[101];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] * (0.5f);
           nd[113] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)64 * tlen); const float * __restrict__ x = nd[61]; const float * __restrict__ y = nd[102];
+        { float * __restrict__ d = (tmp_tile + (size_t)64 * tlen); const float * __restrict__ x = nd[113]; const float * __restrict__ y = nd[61];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[114] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)65 * tlen); const float * __restrict__ x = nd[100]; const float * __restrict__ y = nd[94];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)65 * tlen); const float * __restrict__ x = nd[100]; const float * __restrict__ y = nd[92];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[115] = d; }
         { float * __restrict__ d = (tmp_tile + (size_t)66 * tlen); const float * __restrict__ x = nd[47]; const float * __restrict__ y = nd[40];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[116] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)67 * tlen); const float * __restrict__ x = nd[116]; const float * __restrict__ y = nd[17];
+        { float * __restrict__ d = (tmp_tile + (size_t)67 * tlen); const float * __restrict__ x = nd[116]; const float * __restrict__ y = nd[0];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[117] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)68 * tlen); const float * __restrict__ x = nd[117]; const float * __restrict__ y = nd[0];
+        { float * __restrict__ d = (tmp_tile + (size_t)68 * tlen); const float * __restrict__ x = nd[117]; const float * __restrict__ y = nd[17];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[118] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)69 * tlen); const float * __restrict__ x = nd[12]; const float * __restrict__ y = nd[19];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)69 * tlen); const float * __restrict__ x = nd[0]; const float * __restrict__ y = nd[12];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[119] = d; }
         { float * __restrict__ d = (tmp_tile + (size_t)70 * tlen); const float * __restrict__ x = nd[119]; const float * __restrict__ y = nd[26];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
-          nd[120] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)71 * tlen); const float * __restrict__ x = nd[120]; const float * __restrict__ y = nd[0];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+          nd[120] = d; }
+        { float * __restrict__ d = (tmp_tile + (size_t)71 * tlen); const float * __restrict__ x = nd[120]; const float * __restrict__ y = nd[19];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[121] = d; }
         { float * __restrict__ d = (tmp_tile + (size_t)72 * tlen); const float * __restrict__ x = nd[60]; const float * __restrict__ y = nd[31];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[122] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)73 * tlen); const float * __restrict__ x = nd[23]; const float * __restrict__ y = nd[13];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)73 * tlen); const float * __restrict__ x = nd[13]; const float * __restrict__ y = nd[16];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[123] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)74 * tlen); const float * __restrict__ x = nd[16]; const float * __restrict__ y = nd[123];
+        { float * __restrict__ d = (tmp_tile + (size_t)74 * tlen); const float * __restrict__ x = nd[123]; const float * __restrict__ y = nd[17];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[124] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)75 * tlen); const float * __restrict__ x = nd[124]; const float * __restrict__ y = nd[17];
+        { float * __restrict__ d = (tmp_tile + (size_t)75 * tlen); const float * __restrict__ x = nd[124]; const float * __restrict__ y = nd[23];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[125] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)76 * tlen); const float * __restrict__ x = nd[65]; const float * __restrict__ y = nd[97];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)76 * tlen); const float * __restrict__ x = nd[95]; const float * __restrict__ y = nd[65];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[126] = d; }
         { float * __restrict__ d = (out_b[11] + base); const float * __restrict__ x = nd[126]; const float * __restrict__ y = nd[122];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[127] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)77 * tlen); const float * __restrict__ x = nd[108]; const float * __restrict__ y = nd[114];
+        { float * __restrict__ d = (tmp_tile + (size_t)77 * tlen); const float * __restrict__ x = nd[107]; const float * __restrict__ y = nd[114];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[128] = d; }
         { float * __restrict__ d = (tmp_tile + (size_t)78 * tlen); const float * __restrict__ x = nd[72]; const float * __restrict__ y = nd[9];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[129] = d; }
         { float * __restrict__ d = (tmp_tile + (size_t)79 * tlen); const float * __restrict__ x = nd[129]; const float * __restrict__ y = nd[100];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[130] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)80 * tlen); const float * __restrict__ x = nd[99]; const float * __restrict__ y = nd[114];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)80 * tlen); const float * __restrict__ x = nd[118]; const float * __restrict__ y = nd[114];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[131] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)81 * tlen); const float * __restrict__ x = nd[118]; const float * __restrict__ y = nd[131];
+        { float * __restrict__ d = (tmp_tile + (size_t)81 * tlen); const float * __restrict__ x = nd[131]; const float * __restrict__ y = nd[98];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[132] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)82 * tlen); const float * __restrict__ x = nd[11]; const float * __restrict__ y = nd[4];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)82 * tlen); const float * __restrict__ x = nd[11]; const float * __restrict__ y = nd[22];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[133] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)83 * tlen); const float * __restrict__ x = nd[133]; const float * __restrict__ y = nd[22];
+        { float * __restrict__ d = (tmp_tile + (size_t)83 * tlen); const float * __restrict__ x = nd[133]; const float * __restrict__ y = nd[29];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[134] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)84 * tlen); const float * __restrict__ x = nd[134]; const float * __restrict__ y = nd[29];
+        { float * __restrict__ d = (tmp_tile + (size_t)84 * tlen); const float * __restrict__ x = nd[134]; const float * __restrict__ y = nd[4];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[135] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)85 * tlen); const float * __restrict__ x = nd[7]; const float * __restrict__ y = nd[112];
+        { float * __restrict__ d = (tmp_tile + (size_t)85 * tlen); const float * __restrict__ x = nd[7]; const float * __restrict__ y = nd[118];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[136] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)86 * tlen); const float * __restrict__ x = nd[136]; const float * __restrict__ y = nd[118];
+        { float * __restrict__ d = (tmp_tile + (size_t)86 * tlen); const float * __restrict__ x = nd[136]; const float * __restrict__ y = nd[111];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[137] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)87 * tlen); const float * __restrict__ x = nd[97]; const float * __restrict__ y = nd[83];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)87 * tlen); const float * __restrict__ x = nd[122]; const float * __restrict__ y = nd[95];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[138] = d; }
-        { float * __restrict__ d = (out_b[10] + base); const float * __restrict__ x = nd[122]; const float * __restrict__ y = nd[138];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[10] + base); const float * __restrict__ x = nd[138]; const float * __restrict__ y = nd[83];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[139] = d; }
-        { float * __restrict__ d = (out_b[0] + base); const float * __restrict__ x = nd[130]; const float * __restrict__ y = nd[137];
+        { float * __restrict__ d = (out_b[15] + base); const float * __restrict__ x = nd[104]; const float * __restrict__ y = nd[87];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[140] = d; }
-        { float * __restrict__ d = (out_b[1] + base); const float * __restrict__ x = nd[103]; const float * __restrict__ y = nd[132];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[14] + base); const float * __restrict__ x = nd[112]; const float * __restrict__ y = nd[135];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[141] = d; }
-        { float * __restrict__ d = (out_b[2] + base); const float * __restrict__ x = nd[113]; const float * __restrict__ y = nd[115];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (tmp_tile + (size_t)88 * tlen); const float * __restrict__ x = nd[125]; const float * __restrict__ y = nd[102];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[142] = d; }
-        { float * __restrict__ d = (out_b[3] + base); const float * __restrict__ x = nd[128]; const float * __restrict__ y = nd[105];
+        { float * __restrict__ d = (out_b[13] + base); const float * __restrict__ x = nd[142]; const float * __restrict__ y = nd[67];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[143] = d; }
-        { float * __restrict__ d = (out_b[4] + base); const float * __restrict__ x = nd[121]; const float * __restrict__ y = nd[130];
+        { float * __restrict__ d = (tmp_tile + (size_t)89 * tlen); const float * __restrict__ x = nd[137]; const float * __restrict__ y = nd[121];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[144] = d; }
-        { float * __restrict__ d = (out_b[5] + base); const float * __restrict__ x = nd[132]; const float * __restrict__ y = nd[125];
+        { float * __restrict__ d = (out_b[12] + base); const float * __restrict__ x = nd[144]; const float * __restrict__ y = nd[94];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[145] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)88 * tlen); const float * __restrict__ x = nd[135]; const float * __restrict__ y = nd[115];
+        { float * __restrict__ d = (tmp_tile + (size_t)90 * tlen); const float * __restrict__ x = nd[128]; const float * __restrict__ y = nd[127];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[146] = d; }
-        { float * __restrict__ d = (out_b[6] + base); const float * __restrict__ x = nd[146]; const float * __restrict__ y = nd[139];
+        { float * __restrict__ d = (out_b[7] + base); const float * __restrict__ x = nd[146]; const float * __restrict__ y = nd[87];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[147] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)89 * tlen); const float * __restrict__ x = nd[88]; const float * __restrict__ y = nd[127];
+        { float * __restrict__ d = (tmp_tile + (size_t)91 * tlen); const float * __restrict__ x = nd[135]; const float * __restrict__ y = nd[139];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[148] = d; }
-        { float * __restrict__ d = (out_b[7] + base); const float * __restrict__ x = nd[148]; const float * __restrict__ y = nd[128];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[6] + base); const float * __restrict__ x = nd[148]; const float * __restrict__ y = nd[115];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[149] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)90 * tlen); const float * __restrict__ x = nd[137]; const float * __restrict__ y = nd[121];
+        { float * __restrict__ d = (out_b[5] + base); const float * __restrict__ x = nd[132]; const float * __restrict__ y = nd[125];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[150] = d; }
-        { float * __restrict__ d = (out_b[12] + base); const float * __restrict__ x = nd[150]; const float * __restrict__ y = nd[96];
+        { float * __restrict__ d = (out_b[4] + base); const float * __restrict__ x = nd[121]; const float * __restrict__ y = nd[130];
           for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[151] = d; }
-        { float * __restrict__ d = (tmp_tile + (size_t)91 * tlen); const float * __restrict__ x = nd[67]; const float * __restrict__ y = nd[103];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
+        { float * __restrict__ d = (out_b[3] + base); const float * __restrict__ x = nd[128]; const float * __restrict__ y = nd[104];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
           nd[152] = d; }
-        { float * __restrict__ d = (out_b[13] + base); const float * __restrict__ x = nd[125]; const float * __restrict__ y = nd[152];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[2] + base); const float * __restrict__ x = nd[115]; const float * __restrict__ y = nd[112];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[153] = d; }
-        { float * __restrict__ d = (out_b[14] + base); const float * __restrict__ x = nd[113]; const float * __restrict__ y = nd[135];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[1] + base); const float * __restrict__ x = nd[132]; const float * __restrict__ y = nd[102];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[154] = d; }
-        { float * __restrict__ d = (out_b[15] + base); const float * __restrict__ x = nd[105]; const float * __restrict__ y = nd[88];
-          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] - y[k];
+        { float * __restrict__ d = (out_b[0] + base); const float * __restrict__ x = nd[137]; const float * __restrict__ y = nd[130];
+          for (size_t k = 0; k < tlen; ++k) d[k] = x[k] + y[k];
           nd[155] = d; }
     }
 }
@@ -7518,14 +7127,14 @@ static inline void mat_wr3b_a56_P_f32(float * const * __restrict__ in_b, float *
 #define FMM_POOL_CAN204_L 19
 #define FMM_POOL_CAN204_R 19
 #define FMM_POOL_CAN204_P 74
-#define FMM_POOL_WR1_LA   12
-#define FMM_POOL_WR1_RA   12
+#define FMM_POOL_WR1_LA   10
+#define FMM_POOL_WR1_RA   10
 #define FMM_POOL_WR1_PA   64
-#define FMM_POOL_WR1_LC   28
-#define FMM_POOL_WR1_RC   28
-#define FMM_POOL_WR1_PC   10
-#define FMM_POOL_WR3A_L   31
-#define FMM_POOL_WR3A_R   40
+#define FMM_POOL_WR1_LC   8
+#define FMM_POOL_WR1_RC   8
+#define FMM_POOL_WR1_PC   4
+#define FMM_POOL_WR3A_L   30
+#define FMM_POOL_WR3A_R   39
 #define FMM_POOL_WR3A_P   92
 
 #define FMM_DEFINE_RECURSIVE_DRIVERS(SUF, T) \
@@ -7533,7 +7142,7 @@ static inline void mat_wr3b_a56_P_f32(float * const * __restrict__ in_b, float *
 static inline void fmm_can204_##SUF(const T *A, const T *B, T *C, size_t n, size_t cutoff) { \
     if (n <= cutoff || (n & 3) != 0) { fmm_gemm_avx2_##SUF(A, B, C, n); return; } \
     size_t q = n >> 2, q2 = q * q; \
-    size_t max_p = FMM_POOL_CAN204_P; if (FMM_POOL_CAN204_L > max_p) max_p = FMM_POOL_CAN204_L; \
+    size_t max_p = FMM_POOL_CAN204_P; if (FMM_POOL_CAN204_L > max_p) max_p = FMM_POOL_CAN204_L; if (FMM_POOL_CAN204_R > max_p) max_p = FMM_POOL_CAN204_R; \
     T *bufA16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
     T *bufB16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
     T *bufC16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
@@ -7555,7 +7164,7 @@ static inline void fmm_can204_##SUF(const T *A, const T *B, T *C, size_t n, size
     fmm_aligned_free(bufLA); fmm_aligned_free(bufRB); fmm_aligned_free(bufP); fmm_aligned_free(tmp); \
 } \
 \
-/* ---- 2. OUR WR #1: Square d=16 Alternative-Basis (168 pure-integer res + 108 conv) ---- */ \
+/* ---- 2. OUR WR #1: Square d=16 Alternative-Basis (168 pure-integer res + 38 conv) ---- */ \
 /* Recursive multi-level basis transform phi_k = (M_cob)^{\otimes k} on block-split layout! */ \
 static inline void fmm_wr1_cob_L_##SUF(T *X, size_t n, size_t cutoff) { \
     if (n <= cutoff || (n & 3) != 0) return; \
@@ -7603,7 +7212,7 @@ static inline void fmm_wr1_cob_P_##SUF(T *X, size_t n, size_t cutoff) { \
 static inline void fmm_wr1_res_##SUF(const T *A, const T *B, T *C, size_t n, size_t cutoff) { \
     if (n <= cutoff || (n & 3) != 0) { fmm_gemm_avx2_##SUF(A, B, C, n); return; } \
     size_t q = n >> 2, q2 = q * q; \
-    size_t max_p = FMM_POOL_WR1_PA; if (FMM_POOL_WR1_LA > max_p) max_p = FMM_POOL_WR1_LA; \
+    size_t max_p = FMM_POOL_WR1_PA; if (FMM_POOL_WR1_LA > max_p) max_p = FMM_POOL_WR1_LA; if (FMM_POOL_WR1_RA > max_p) max_p = FMM_POOL_WR1_RA; \
     T *bufA16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
     T *bufB16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
     T *bufC16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \
@@ -7637,7 +7246,7 @@ static inline void fmm_wr1_square16_##SUF(const T *A, const T *B, T *C, size_t n
     fmm_aligned_free(At); fmm_aligned_free(Bt); \
 } \
 \
-/* ---- 3. OUR WR #3A: Half-Integer Stability Record (a=1, 267 ops) ---- */ \
+/* ---- 3. OUR WR #3A: Half-Integer Stability Record (a=1, 265 ops) ---- */ \
 static inline void fmm_wr3a_halfint_##SUF(const T *A, const T *B, T *C, size_t n, size_t cutoff) { \
     if (n <= cutoff || (n & 3) != 0) { fmm_gemm_avx2_##SUF(A, B, C, n); return; } \
     size_t q = n >> 2, q2 = q * q; \
@@ -7772,7 +7381,7 @@ static inline void fmm_wr1_square16_omp_f32(const float *A, const float *B, floa
         #pragma omp section
         fmm_wr1_cob_R_f32(Bt, n, cutoff);
     }
-    size_t max_p = FMM_POOL_WR1_PA; if (FMM_POOL_WR1_LA > max_p) max_p = FMM_POOL_WR1_LA;
+    size_t max_p = FMM_POOL_WR1_PA; if (FMM_POOL_WR1_LA > max_p) max_p = FMM_POOL_WR1_LA; if (FMM_POOL_WR1_RA > max_p) max_p = FMM_POOL_WR1_RA;
     float *bufA16 = (float*)fmm_aligned_alloc(16 * q2 * sizeof(float));
     float *bufB16 = (float*)fmm_aligned_alloc(16 * q2 * sizeof(float));
     float *bufC16 = (float*)fmm_aligned_alloc(16 * q2 * sizeof(float));
@@ -7808,7 +7417,7 @@ static inline void fmm_wr1_square16_omp_f32(const float *A, const float *B, floa
 static inline void fmm_wr1_res_omp_f32(const float *At, const float *Bt, float *Ct, size_t n, size_t cutoff) {
     if (n <= cutoff || (n & 3) != 0) { fmm_gemm_avx2_f32(At, Bt, Ct, n); return; }
     size_t q = n >> 2, q2 = q * q;
-    size_t max_p = FMM_POOL_WR1_PA; if (FMM_POOL_WR1_LA > max_p) max_p = FMM_POOL_WR1_LA;
+    size_t max_p = FMM_POOL_WR1_PA; if (FMM_POOL_WR1_LA > max_p) max_p = FMM_POOL_WR1_LA; if (FMM_POOL_WR1_RA > max_p) max_p = FMM_POOL_WR1_RA;
     float *bufA16 = (float*)fmm_aligned_alloc(16 * q2 * sizeof(float));
     float *bufB16 = (float*)fmm_aligned_alloc(16 * q2 * sizeof(float));
     float *bufC16 = (float*)fmm_aligned_alloc(16 * q2 * sizeof(float));
@@ -7842,7 +7451,7 @@ static inline void fmm_wr1_res_omp_f32(const float *At, const float *Bt, float *
 static inline void fmm_can204_omp_f32(const float *A, const float *B, float *C, size_t n, size_t cutoff) {
     if (n <= cutoff || (n & 3) != 0) { fmm_gemm_avx2_f32(A, B, C, n); return; }
     size_t q = n >> 2, q2 = q * q;
-    size_t max_p = FMM_POOL_CAN204_P; if (FMM_POOL_CAN204_L > max_p) max_p = FMM_POOL_CAN204_L;
+    size_t max_p = FMM_POOL_CAN204_P; if (FMM_POOL_CAN204_L > max_p) max_p = FMM_POOL_CAN204_L; if (FMM_POOL_CAN204_R > max_p) max_p = FMM_POOL_CAN204_R;
     float *bufA16 = (float*)fmm_aligned_alloc(16 * q2 * sizeof(float));
     float *bufB16 = (float*)fmm_aligned_alloc(16 * q2 * sizeof(float));
     float *bufC16 = (float*)fmm_aligned_alloc(16 * q2 * sizeof(float));

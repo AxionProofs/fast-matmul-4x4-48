@@ -4,13 +4,13 @@ Standalone Zero-Dependency Clean-Room Master Verifier
 =====================================================
 Requires ONLY Python 3 standard library (`fractions`, `json`, `math`, `os`, `re`, `sys`).
 Uses exact arbitrary-precision rational arithmetic (`fractions.Fraction`) for EVERY identity:
-  1. WR #1: <4x4x4:48> Square Alternative-Basis (d=16, 168 pure-Z residual + 108 conv, lambda=25/4=6.25, 0 uneg)
+  1. WR #1: <4x4x4:48> Square Alternative-Basis (d=16, 168 pure-Z residual + 38 conv, lambda=25/4=6.25, 0 uneg; strictly beats Dec 18 PLinOpt 169+43 and arXiv:2609.12027 173+109 at all n=4^k, k>=1)
   2. WR #2: <4x4x4:48> Rectangular Alt-Basis d=(18,18,32) (112 pure {-1,0,1} residual + 115 conv, lambda=17/3, 0 uneg)
-  3. WR #3A: <4x4x4:48> Strictly Half-Integer {-1,-1/2,0,1/2,1} Stability Record (267 ops, 0 uneg, log4(gamma_{inf,2})=2.27155, log4(gamma_{2,2})=3.21002, global min gamma_2=64(1+sqrt(2)))
-  4. WR #3B: <4x4x4:48> Rational 1-Parameter Walsh-Hadamard Stability Family (a=5/6, a=15/16, a=29/35)
+  3. WR #3A: <4x4x4:48> Strictly Half-Integer {-1,-1/2,0,1/2,1} Stability Record (265 ops, 0 uneg, log4(gamma_{inf,2})=2.27155, log4(gamma_{2,2})=3.21002, global min gamma_2=64(1+sqrt(2)))
+  4. WR #3B: <4x4x4:48> Rational 1-Parameter Walsh-Hadamard Stability Family (a=5/6, a=15/16, a=29/35; strictly beats both arXiv:2603.18699 and Dec 18 PLinOpt accurate_261 on BOTH gamma_{inf,2} and gamma_{2,2})
   5. Theorem 4: Symbolic Q[t, t^-1] 2-Adic Obstruction across Li-Wang-Hu (arXiv:2607.15069) curve s(t)
                 (all 4,096 Brent equations == 0 in Q[t, t^-1], all 64 K_{8,8} invariants === 1/4)
-  6. Theorem 5: <3x3x3:23> Exact GL_9(Z) Certificates (new class i12w219c23ci 51+5=56, new Pareto 52+3=55, std 55=14+14+27)
+  6. Theorem 5: <3x3x3:23> Exact GL_9(Z) Certificates (i12w219c23ci 51+5=56 per arXiv:2611.12907, new Pareto 52+3=55, std 55=14+14+27)
                 including 729/729 Brent identities, unimodularity det=+-1, and non-commutative 2x2 block matrix tests.
 """
 
@@ -256,6 +256,7 @@ def exact_stability_wh(L, R, P, a_frac: Fraction):
             g_2_q2 = q2_add(g_2_q2, exact_sqrt_qsqrt2(l2_sq[i] * r2_sq[i] * p2_sq[i]))
         assert g_2_q2 == (Fraction(64), Fraction(64))  # exact 64*(1 + sqrt(2))
         assert q2_gt((Fraction(0), Fraction(18)), g_inf2_q2)  # strictly < 18*sqrt(2)
+        assert q2_gt((Fraction(8192), Fraction(0)), g_22_sq_q2)  # strictly < (64*sqrt(2))^2 = 8192 (beats Dec 18 PLinOpt acc261 on gamma_{2,2})
         d_inf = dec_from_q2(g_inf2_q2)
         d_22 = dec_from_q2(g_22_sq_q2).sqrt()
         d_2 = dec_from_q2(g_2_q2)
@@ -277,9 +278,10 @@ def exact_stability_wh(L, R, P, a_frac: Fraction):
             assert v_over_sa[j] == exp, f"WR3B a={a_frac} row {j} mismatch: {v_over_sa[j]} != {exp}"
         max_base = odd_exp if q2_gt(odd_exp, even_exp) else even_exp
         g_inf2_sq_q2 = q2_scale(s_a, q2_mul(max_base, max_base))
-        # Exact zero-float proof that gamma_{inf,2}(a) < gamma_{inf,2}(1) = 12 + 8*sqrt(2)
-        assert q2_gt((Fraction(272), Fraction(192)), g_inf2_sq_q2)
+        # Exact zero-float proof that gamma_{inf,2}(a) < 16*sqrt(2) (Dec 18 PLinOpt acc261, sq=512) < gamma_{inf,2}(1) = 12 + 8*sqrt(2)
+        assert q2_gt((Fraction(512), Fraction(0)), g_inf2_sq_q2)
         g_22_sq_q2 = q2_scale(8 * s_a, q2_add(q2_mul(even_exp, even_exp), q2_mul(odd_exp, odd_exp)))
+        assert q2_gt((Fraction(8192), Fraction(0)), g_22_sq_q2)  # strictly < (64*sqrt(2))^2 = 8192 (Dec 18 PLinOpt acc261)
         # Exact gamma_2(a) = sqrt(1+a^2) * sum_i ||R_i||_2 * ||P_{.,i}||_2
         rp_sum = Decimal(0)
         for i in range(r):
@@ -358,7 +360,7 @@ def main():
     print("ZERO-FLOAT CLEAN-ROOM MASTER VERIFICATION (PURE PYTHON STDLIB)")
     print("=" * 78)
 
-    # --- 1. WR #1: Square d=16 (168 res + 108 conv) ---
+    # --- 1. WR #1: Square d=16 (168 res + 38 conv) ---
     with open(os.path.join(CERTS, "cert_4x4_48_square16_168ops.json")) as f:
         sq = json.load(f)
     Msq = {k: to_mat(v) for k, v in sq["matrices"].items()}
@@ -368,7 +370,7 @@ def main():
     n1 = verify_brent(L1, R1, P1, 4, 4, 4)
     dL, dR, dP = mat_det(Msq["L_16cob"]), mat_det(Msq["R_16cob"]), mat_det(Msq["P_16cob"])
     assert dL != 0 and dR != 0 and abs(dP) == 1
-    assert all(x.denominator == 1 for mat in (Msq["L_16alt"], Msq["R_16alt"], Msq["P_16alt"]) for row in mat for x in row)
+    assert all(x.denominator == 1 and -2 <= x <= 2 for mat in (Msq["L_16alt"], Msq["R_16alt"], Msq["P_16alt"]) for row in mat for x in row)
     c_la = replay_slp(sq["slps"]["L_16alt"], 16, 48)
     c_ra = replay_slp(sq["slps"]["R_16alt"], 16, 48)
     c_pa = replay_slp(sq["slps"]["P_16alt"], 48, 16)
@@ -380,19 +382,24 @@ def main():
     assert all(c[1]["unary_neg"] == 0 for c in (c_la, c_ra, c_pa, c_lc, c_rc, c_pc))
     assert all(c[1]["scale"] == 0 for c in (c_la, c_ra, c_pa, c_pc))
     assert (c_la[1]["total_ops"], c_ra[1]["total_ops"], c_pa[1]["total_ops"]) == (44, 44, 80)
-    assert (c_lc[1]["total_ops"], c_rc[1]["total_ops"], c_pc[1]["total_ops"]) == (41, 41, 26)
+    assert (c_lc[1]["total_ops"], c_rc[1]["total_ops"], c_pc[1]["total_ops"]) == (14, 14, 10)
     res1 = c_la[1]["total_ops"] + c_ra[1]["total_ops"] + c_pa[1]["total_ops"]
     conv1 = c_lc[1]["total_ops"] + c_rc[1]["total_ops"] + c_pc[1]["total_ops"]
-    assert res1 == 168 and conv1 == 108
-    # Verify exact recurrence F(4^k) = (25/4)*48^k + (27/4)*k*16^k - (21/4)*16^k
+    assert res1 == 168 and conv1 == 38
+    # Verify exact recurrence F(4^k) = (25/4)*48^k + (19/8)*k*16^k - (21/4)*16^k
+    # and strict dominance over BOTH Dec 18 PLinOpt 203-16ALT (169+43) and arXiv:2609.12027 (173+109) for all k>=1!
     K = 1
-    for k in range(1, 7):
+    K_dec = 1
+    for k in range(1, 8):
         K = 48 * K + 168 * (16 ** (k - 1))
-        F_rec = K + 108 * k * (16 ** (k - 1))
-        F_closed = Fraction(25, 4) * (48 ** k) + Fraction(27, 4) * k * (16 ** k) - Fraction(21, 4) * (16 ** k)
+        F_rec = K + 38 * k * (16 ** (k - 1))
+        F_closed = Fraction(25, 4) * (48 ** k) + Fraction(19, 8) * k * (16 ** k) - Fraction(21, 4) * (16 ** k)
         assert F_rec == F_closed
+        K_dec = 48 * K_dec + 169 * (16 ** (k - 1))
+        F_dec = K_dec + 43 * k * (16 ** (k - 1))
+        assert F_rec < F_dec
     test_noncomm_2x2_blocks(L1, R1, P1, 4, trials=25)
-    print(f"[PASS] WR #1 Square d=16: {n1}/4096 Brent, 168 res (44+44+80 pure Z, 0 scales, 0 uneg) + 108 conv (41+41+26, unimodular det P_cob={dP}, 0 uneg), lambda=25/4=6.25, 25 NC-block PASS")
+    print(f"[PASS] WR #1 Square d=16: {n1}/4096 Brent, 168 res (44+44+80 pure Z in {{-2..2}}, 0 scales, 0 uneg) + 38 conv (14+14+10, unimodular det P_cob={dP}, 0 uneg), lambda=25/4=6.25, strictly beats Dec 18 PLinOpt 169+43 & 2609.12027 at ALL k>=1, 25 NC-block PASS")
 
     # --- 2. WR #2: Rect d=(18,18,32) (112 res + 115 conv) ---
     with open(os.path.join(CERTS, "cert_4x4_48_rect18_18_32_115conv.json")) as f:
@@ -426,8 +433,8 @@ def main():
         assert F_closed < F_prev
     print(f"[PASS] WR #2 Rect d=(18,18,32): {n2}/4096 Brent, 112 pure {{-1,0,1}} res (40+40+32, 0 scales, 0 uneg) + 115 conv (26+26+63, 0 uneg), lambda=17/3, beats d=(24,24,32) at all k>=1")
 
-    # --- 3. WR #3A: Half-Integer Stability Record (a=1, 267 ops) ---
-    with open(os.path.join(CERTS, "cert_4x4_48_stab_halfint_267ops.json")) as f:
+    # --- 3. WR #3A: Half-Integer Stability Record (a=1, 265 ops) ---
+    with open(os.path.join(CERTS, "cert_4x4_48_stab_halfint_265ops.json")) as f:
         s6 = json.load(f)
     Ls, Rs, Ps = to_mat(s6["matrices"]["L"]), to_mat(s6["matrices"]["R"]), to_mat(s6["matrices"]["P"])
     n3 = verify_brent(Ls, Rs, Ps, 4, 4, 4)
@@ -438,12 +445,12 @@ def main():
     cPs = replay_slp(s6["slps"]["P"], 48, 16)
     assert cLs[0] == Ls and cRs[0] == Rs and cPs[0] == Ps
     assert all(c[1]["unary_neg"] == 0 for c in (cLs, cRs, cPs))
-    assert (cLs[1]["total_ops"], cRs[1]["total_ops"], cPs[1]["total_ops"]) == (79, 80, 108)
+    assert (cLs[1]["total_ops"], cRs[1]["total_ops"], cPs[1]["total_ops"]) == (78, 79, 108)
     tot3 = cLs[1]["total_ops"] + cRs[1]["total_ops"] + cPs[1]["total_ops"]
-    assert tot3 == 267
+    assert tot3 == 265
     g_inf2, lg_inf2, g_22, lg_22, g_2 = exact_stability_wh(Ls, Rs, Ps, Fraction(1, 1))
     test_noncomm_2x2_blocks(Ls, Rs, Ps, 4, trials=25)
-    print(f"[PASS] WR #3A Half-Int Stability (a=1): {n3}/4096 Brent, strictly {{-1,-1/2,0,1/2,1}}, 267 ops ({cLs[1]['total_ops']}+{cRs[1]['total_ops']}+{cPs[1]['total_ops']}, 0 uneg), exact Q(sqrt2) gamma_inf_2={g_inf2:.5f} (log4={lg_inf2:.5f}), gamma_2_2={g_22:.5f} (log4={lg_22:.5f}), gamma_2={g_2:.5f}")
+    print(f"[PASS] WR #3A Half-Int Stability (a=1): {n3}/4096 Brent, strictly {{-1,-1/2,0,1/2,1}}, 265 ops ({cLs[1]['total_ops']}+{cRs[1]['total_ops']}+{cPs[1]['total_ops']}, 0 uneg), exact Q(sqrt2) gamma_inf_2={g_inf2:.5f} (log4={lg_inf2:.5f}), gamma_2_2={g_22:.5f} (log4={lg_22:.5f}), gamma_2={g_2:.5f}")
 
     # --- 4. WR #3B: Rational 1-Parameter Stability Family ---
     with open(os.path.join(CERTS, "cert_4x4_48_stab_rational_family.json")) as f:

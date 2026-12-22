@@ -6305,9 +6305,9 @@
     }
   ],
   "hensel_47_mod2_and_moduli_summary": {
-    "engine": "Engine 3: FMM Integer-4x4:48 & Tensor-Rank World-Record Moonshot Scout",
-    "moonshot_A_pure_Z_4x4x4_48": {
-      "record_cracked": false,
+    "description": "Summary of exact 2-adic symbolic, Hensel Z/4Z, and 10-D moduli obstruction audits for <4x4x4:48>",
+    "pure_Z_4x4x4_48_obstructions": {
+      "pure_Z_scheme_found": false,
       "proven_exact_theorems": [
         {
           "title": "Exact 2-Adic Obstruction Across the Entire Li-Wang-Hu (arXiv:2607.15069) 1-Parameter Family s(t)",
@@ -6321,7 +6321,7 @@
         },
         {
           "title": "Exact Mod-4 2-Adic Hensel Obstruction on All Four Published <4x4x4:47> mod 2 Schemes",
-          "tool": "f2_hensel_from47.c (exact F_2 -> Z/4Z Hensel linear-system auditor)",
+          "method": "Exact F_2 -> Z/4Z Hensel linear-system rank and inconsistency audit over F_2",
           "schemes_proved_obstructed_over_Z4": [
             {
               "name": "4x4x4_47_mod_2",

@@ -175,7 +175,7 @@ def emit_matrix_apply_c(func_name, mat_str, n_in, n_out, scalar_type="double"):
 def main():
     with open(os.path.join(CERTS, "cert_4x4_48_square16_168ops.json")) as f:
         sq = json.load(f)
-    with open(os.path.join(CERTS, "cert_4x4_48_stab_halfint_267ops.json")) as f:
+    with open(os.path.join(CERTS, "cert_4x4_48_stab_halfint_265ops.json")) as f:
         s6 = json.load(f)
     with open(os.path.join(CERTS, "cert_4x4_48_stab_rational_family.json")) as f:
         fam = json.load(f)
@@ -203,11 +203,12 @@ def main():
  *
  * Included World-Record <4x4x4 : 48> Recursive GEMM Kernels (exponent log4(48) ~= 2.7925):
  *   1. FMM_WR1_SQUARE16_168:  Square Alternative-Basis (d=16, 168 pure-integer +/- residual
- *                             ops + 108 conv ops, ZERO scaling gates inside recursion,
- *                             lambda = 25/4 = 6.25 vs arXiv:2609.12027's 173/109/6.40625).
- *   2. FMM_WR3A_HALFINT_267:  Strictly Half-Integer {-1,-1/2,0,1/2,1} High-Accuracy Kernel
- *                             (267 ops, 0 uneg, log4(gamma_{inf,2}) = 2.27155 vs 2.33496,
- *                             log4(gamma_{2,2}) = 3.21002 vs 3.25559, global min gamma_2).
+ *                             ops in {-2,-1,0,1,2} + 38 conv ops, ZERO scaling gates inside
+ *                             recursion, lambda = 25/4 = 6.25; strictly beats Dec 18 PLinOpt
+ *                             169/43/6.28125 and arXiv:2609.12027 173/109/6.40625 at all 4^k).
+ *   2. FMM_WR3A_HALFINT_265:  Strictly Half-Integer {-1,-1/2,0,1/2,1} High-Accuracy Kernel
+ *                             (265 ops, 0 uneg, log4(gamma_{inf,2}) = 2.27155 vs 2.33496,
+ *                             log4(gamma_{2,2}) = 3.21002 vs 3.25559 / 3.25000, global min gamma_2).
  *   3. FMM_WR3B_RATIONAL_5_6: Rational Walsh-Hadamard Stability Record a=5/6
  *                             (log4(gamma_{inf,2}) = 2.21176, -0.1232 vs arXiv:2603.18699).
  *
@@ -455,7 +456,7 @@ FMM_DEFINE_SPLIT_MERGE(f32, float)
         parts.append(emit_matrix_apply_c(f"mat_wr3b_a56_P_{suf}", m56["P"], 48, 16, T))
 
     # Emit recursive drivers:
-    # 1. Generic 4x4:48 standard-basis recursion (can204, wr3a_267, acc2335, wr3b_a56)
+    # 1. Generic 4x4:48 standard-basis recursion (can204, wr3a_265, acc2335, wr3b_a56)
     # 2. WR #1 Square Alternative-Basis global CoB + 168-op pure-integer residual recursion!
     # 3. Strassen-Winograd 2x2:7 (15 adds)
     parts.append(f"""
@@ -477,7 +478,7 @@ FMM_DEFINE_SPLIT_MERGE(f32, float)
 static inline void fmm_can204_##SUF(const T *A, const T *B, T *C, size_t n, size_t cutoff) {{ \\
     if (n <= cutoff || (n & 3) != 0) {{ fmm_gemm_avx2_##SUF(A, B, C, n); return; }} \\
     size_t q = n >> 2, q2 = q * q; \\
-    size_t max_p = FMM_POOL_CAN204_P; if (FMM_POOL_CAN204_L > max_p) max_p = FMM_POOL_CAN204_L; \\
+    size_t max_p = FMM_POOL_CAN204_P; if (FMM_POOL_CAN204_L > max_p) max_p = FMM_POOL_CAN204_L; if (FMM_POOL_CAN204_R > max_p) max_p = FMM_POOL_CAN204_R; \\
     T *bufA16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \\
     T *bufB16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \\
     T *bufC16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \\
@@ -499,7 +500,7 @@ static inline void fmm_can204_##SUF(const T *A, const T *B, T *C, size_t n, size
     fmm_aligned_free(bufLA); fmm_aligned_free(bufRB); fmm_aligned_free(bufP); fmm_aligned_free(tmp); \\
 }} \\
 \\
-/* ---- 2. OUR WR #1: Square d=16 Alternative-Basis (168 pure-integer res + 108 conv) ---- */ \\
+/* ---- 2. OUR WR #1: Square d=16 Alternative-Basis (168 pure-integer res + 38 conv) ---- */ \\
 /* Recursive multi-level basis transform phi_k = (M_cob)^{{\\otimes k}} on block-split layout! */ \\
 static inline void fmm_wr1_cob_L_##SUF(T *X, size_t n, size_t cutoff) {{ \\
     if (n <= cutoff || (n & 3) != 0) return; \\
@@ -547,7 +548,7 @@ static inline void fmm_wr1_cob_P_##SUF(T *X, size_t n, size_t cutoff) {{ \\
 static inline void fmm_wr1_res_##SUF(const T *A, const T *B, T *C, size_t n, size_t cutoff) {{ \\
     if (n <= cutoff || (n & 3) != 0) {{ fmm_gemm_avx2_##SUF(A, B, C, n); return; }} \\
     size_t q = n >> 2, q2 = q * q; \\
-    size_t max_p = FMM_POOL_WR1_PA; if (FMM_POOL_WR1_LA > max_p) max_p = FMM_POOL_WR1_LA; \\
+    size_t max_p = FMM_POOL_WR1_PA; if (FMM_POOL_WR1_LA > max_p) max_p = FMM_POOL_WR1_LA; if (FMM_POOL_WR1_RA > max_p) max_p = FMM_POOL_WR1_RA; \\
     T *bufA16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \\
     T *bufB16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \\
     T *bufC16 = (T*)fmm_aligned_alloc(16 * q2 * sizeof(T)); \\
@@ -581,7 +582,7 @@ static inline void fmm_wr1_square16_##SUF(const T *A, const T *B, T *C, size_t n
     fmm_aligned_free(At); fmm_aligned_free(Bt); \\
 }} \\
 \\
-/* ---- 3. OUR WR #3A: Half-Integer Stability Record (a=1, 267 ops) ---- */ \\
+/* ---- 3. OUR WR #3A: Half-Integer Stability Record (a=1, 265 ops) ---- */ \\
 static inline void fmm_wr3a_halfint_##SUF(const T *A, const T *B, T *C, size_t n, size_t cutoff) {{ \\
     if (n <= cutoff || (n & 3) != 0) {{ fmm_gemm_avx2_##SUF(A, B, C, n); return; }} \\
     size_t q = n >> 2, q2 = q * q; \\
@@ -716,7 +717,7 @@ static inline void fmm_wr1_square16_omp_f32(const float *A, const float *B, floa
         #pragma omp section
         fmm_wr1_cob_R_f32(Bt, n, cutoff);
     }}
-    size_t max_p = FMM_POOL_WR1_PA; if (FMM_POOL_WR1_LA > max_p) max_p = FMM_POOL_WR1_LA;
+    size_t max_p = FMM_POOL_WR1_PA; if (FMM_POOL_WR1_LA > max_p) max_p = FMM_POOL_WR1_LA; if (FMM_POOL_WR1_RA > max_p) max_p = FMM_POOL_WR1_RA;
     float *bufA16 = (float*)fmm_aligned_alloc(16 * q2 * sizeof(float));
     float *bufB16 = (float*)fmm_aligned_alloc(16 * q2 * sizeof(float));
     float *bufC16 = (float*)fmm_aligned_alloc(16 * q2 * sizeof(float));
@@ -752,7 +753,7 @@ static inline void fmm_wr1_square16_omp_f32(const float *A, const float *B, floa
 static inline void fmm_wr1_res_omp_f32(const float *At, const float *Bt, float *Ct, size_t n, size_t cutoff) {{
     if (n <= cutoff || (n & 3) != 0) {{ fmm_gemm_avx2_f32(At, Bt, Ct, n); return; }}
     size_t q = n >> 2, q2 = q * q;
-    size_t max_p = FMM_POOL_WR1_PA; if (FMM_POOL_WR1_LA > max_p) max_p = FMM_POOL_WR1_LA;
+    size_t max_p = FMM_POOL_WR1_PA; if (FMM_POOL_WR1_LA > max_p) max_p = FMM_POOL_WR1_LA; if (FMM_POOL_WR1_RA > max_p) max_p = FMM_POOL_WR1_RA;
     float *bufA16 = (float*)fmm_aligned_alloc(16 * q2 * sizeof(float));
     float *bufB16 = (float*)fmm_aligned_alloc(16 * q2 * sizeof(float));
     float *bufC16 = (float*)fmm_aligned_alloc(16 * q2 * sizeof(float));
@@ -786,7 +787,7 @@ static inline void fmm_wr1_res_omp_f32(const float *At, const float *Bt, float *
 static inline void fmm_can204_omp_f32(const float *A, const float *B, float *C, size_t n, size_t cutoff) {{
     if (n <= cutoff || (n & 3) != 0) {{ fmm_gemm_avx2_f32(A, B, C, n); return; }}
     size_t q = n >> 2, q2 = q * q;
-    size_t max_p = FMM_POOL_CAN204_P; if (FMM_POOL_CAN204_L > max_p) max_p = FMM_POOL_CAN204_L;
+    size_t max_p = FMM_POOL_CAN204_P; if (FMM_POOL_CAN204_L > max_p) max_p = FMM_POOL_CAN204_L; if (FMM_POOL_CAN204_R > max_p) max_p = FMM_POOL_CAN204_R;
     float *bufA16 = (float*)fmm_aligned_alloc(16 * q2 * sizeof(float));
     float *bufB16 = (float*)fmm_aligned_alloc(16 * q2 * sizeof(float));
     float *bufC16 = (float*)fmm_aligned_alloc(16 * q2 * sizeof(float));

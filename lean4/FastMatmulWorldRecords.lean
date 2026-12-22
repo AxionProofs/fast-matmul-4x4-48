@@ -21,7 +21,7 @@ import Recurrences
 #print axioms FmmCore.not_isZ2_quarter
 #print axioms FmmCore.no_Z2_deGroote_of_quarter_invariant
 
--- Module 2: WR #1 Square d=16 (168 pure-Z res + 108 conv, det P_cob=-1, 4096/4096 Brent)
+-- Module 2: WR #1 Square d=16 (168 pure-Z res + 38 conv, det P_cob=-1, 4096/4096 Brent)
 #print axioms WR1_Square16.wr1_slp_replay_all
 #print axioms WR1_Square16.wr1_op_counts
 #print axioms WR1_Square16.wr1_cob_invertibility
@@ -36,7 +36,7 @@ import Recurrences
 #print axioms WR2_Rect18.wr2_factorization
 #print axioms WR2_Rect18.wr2_brent_4096
 
--- Module 4: WR #3A Half-Integer 267 Ops + WR #3B Rational Walsh-Hadamard Stability Family
+-- Module 4: WR #3A Half-Integer 265 Ops + WR #3B Rational Walsh-Hadamard Stability Family
 #print axioms WR3_Stability.wr3a_halfint_alphabet
 #print axioms WR3_Stability.wr3a_slp_replay_and_ops
 #print axioms WR3_Stability.wr3a_brent_4096
@@ -65,6 +65,7 @@ import Recurrences
 
 -- Module 7: Exact Inductive Recurrence Closed Forms & Dominance for All k >= 1
 #print axioms Recurrences.wr1_recurrence_exact
+#print axioms Recurrences.wr1_strictly_beats_plinopt_dec2026
 #print axioms Recurrences.wr1_strictly_beats_2609_12027
 #print axioms Recurrences.wr2_recurrence_exact
 #print axioms Recurrences.wr2_strictly_beats_2609_12027

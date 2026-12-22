@@ -90,8 +90,8 @@ int main(void) {
         for (size_t i = 0; i < n*n; ++i) { A[i] = (double)rand_int_small(); B[i] = (double)rand_int_small(); }
         ref_gemm_f64(A, B, Cref, n);
 
-        const char *names[6] = {"Strassen-Winograd", "can_204 (2609.12027)", "WR1_square16 (168+108)",
-                                "WR3A_halfint (267)", "acc2335 (2603.18699)", "WR3B_a56 (rational)"};
+        const char *names[6] = {"Strassen-Winograd", "can_204 (2609.12027)", "WR1_square16 (168+38)",
+                                "WR3A_halfint (265)", "acc2335 (2603.18699)", "WR3B_a56 (rational)"};
         fn_f64 fns[6] = {fmm_strassen_winograd_f64, fmm_can204_f64, fmm_wr1_square16_f64,
                          fmm_wr3a_halfint_f64, fmm_acc2335_f64, fmm_wr3b_a56_f64};
         for (int k = 0; k < 6; ++k) {
@@ -115,9 +115,9 @@ int main(void) {
     printf("\n--- PART 2: IEEE-754 FLOAT32 ACCURACY vs DEPTH (cutoff=1, uniform [-1,1]) ---\n");
     printf("  (Comparing relative max-entry error and Frobenius error vs exact float64)\n");
     const size_t acc_ns[4] = {4, 16, 64, 256};
-    const int acc_trials[4] = {200, 100, 20, 2};
-    const char *anames[6] = {"Schoolbook_AVX2", "can_204 (2609.12027)", "WR1_square16 (168+108)",
-                             "acc2335 (2603.18699)", "WR3A_halfint (a=1,267)", "WR3B_a56 (a=5/6)"};
+    const int acc_trials[4] = {200, 100, 20, 20};
+    const char *anames[6] = {"Schoolbook_AVX2", "can_204 (2609.12027)", "WR1_square16 (168+38)",
+                             "acc2335 (2603.18699)", "WR3A_halfint (a=1,265)", "WR3B_a56 (a=5/6)"};
     double acc_max_rec[4][6], acc_frob_rec[4][6];
 
     for (int ni = 0; ni < 4; ++ni) {
@@ -175,7 +175,7 @@ int main(void) {
     double st_gflops_f32[3][6], st_gflops_f64[3][6];
     double st_sec_f32[3][6], st_sec_f64[3][6];
     const char *bnames[6] = {"Schoolbook_AVX2", "Strassen-Winograd", "can_204 (2609.12027)",
-                             "WR1_square16 (168+108)", "WR1_inner168 (pre-enc)", "WR3A_halfint (267)"};
+                             "WR1_square16 (168+38)", "WR1_inner168 (pre-enc)", "WR3A_halfint (265)"};
 
     for (int ni = 0; ni < 3; ++ni) {
         size_t n = bench_ns[ni];
@@ -273,7 +273,7 @@ int main(void) {
     printf("\n--- PART 4: MULTI-THREADED OPENMP AVX2/FMA (float32, n=1024, 2048, 4096) ---\n");
     const size_t omp_ns[3] = {1024, 2048, 4096};
     const size_t omp_cuts[3] = {256, 512, 256};
-    const char *onames[5] = {"Schoolbook_OMP", "can_204_OMP", "WR1_168_OMP(cold)", "WR1_168_OMP(pre-enc)", "WR3A_267_OMP"};
+    const char *onames[5] = {"Schoolbook_OMP", "can_204_OMP", "WR1_168_OMP(cold)", "WR1_168_OMP(pre-enc)", "WR3A_265_OMP"};
     double omp_sec[3][5], omp_gf[3][5];
     for (int ni = 0; ni < 3; ++ni) {
         size_t n = omp_ns[ni];
@@ -318,7 +318,7 @@ int main(void) {
     }
 
     /* Emit JSON summary for paper tables & figures */
-    FILE *jf = fopen("benchmark_results.json", "w");
+    FILE *jf = fopen("benchmark_results.json", "wb");
     if (jf) {
         fprintf(jf, "{\n  \"threads\": %d,\n", omp_get_max_threads());
         fprintf(jf, "  \"accuracy_f32_pure_recursion\": {\n");

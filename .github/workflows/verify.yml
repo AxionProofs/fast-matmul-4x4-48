@@ -73,6 +73,9 @@ jobs:
           g++ -std=c++20 -O3 -mavx2 -mfma -Wall -Wextra -Werror -Ic_avx2 -x c++ /tmp/test_exact.c -lm -o /tmp/test_exact_cpp20
           /tmp/test_exact_cpp20
 
+      - name: Run exhaustive C11/OpenMP GL_9(Z) optimality verifier for 3x3:23
+        run: python3 tools/gl9_verify/verify_gl9_optimality.py
+
       - name: Audit Lean 4 sources for zero forbidden constructs
         run: |
           if grep -En '\bsorry\b|native_decide|ofReduceBool|^\s*axiom\b|\bunsafe\b|\bpartial\b|implemented_by|@\[extern' lean4/*.lean; then
