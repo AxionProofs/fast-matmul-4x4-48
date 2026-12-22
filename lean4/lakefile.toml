@@ -1,0 +1,16 @@
+name = "FastMatmulWorldRecords"
+version = "0.1.0"
+defaultTargets = ["FastMatmulWorldRecords"]
+
+[[lean_lib]]
+name = "FastMatmulWorldRecords"
+roots = [
+  "FmmCore",
+  "WR1_Square16",
+  "WR2_Rect18",
+  "WR3_Stability",
+  "Thm4_LWH2Adic",
+  "Thm5_3x3_23",
+  "Recurrences",
+  "FastMatmulWorldRecords"
+]

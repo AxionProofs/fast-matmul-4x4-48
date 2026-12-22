@@ -1,0 +1,1584 @@
+{
+  "label": "Standard-basis 55-addition (14 + 14 + 27) pure {-1,0,1} over every associative ring",
+  "model": "standard_basis_Z",
+  "dimension": [
+    3,
+    3,
+    3
+  ],
+  "rank": 23,
+  "source_tensor_file": "best_std_tern_55.txt",
+  "total_additions": 55,
+  "max_abs_coeff": 1,
+  "breakdown": {
+    "U_input": 14,
+    "V_input": 14,
+    "W_output": 27,
+    "W_transpose": 13
+  },
+  "matrices": {
+    "U": [
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -1,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0,
+        -1,
+        1,
+        0,
+        -1
+      ],
+      [
+        0,
+        -1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        -1,
+        0,
+        1,
+        1,
+        0,
+        -1,
+        1,
+        0,
+        -1
+      ],
+      [
+        -1,
+        0,
+        1,
+        1,
+        -1,
+        0,
+        1,
+        0,
+        -1
+      ],
+      [
+        -1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        -1
+      ],
+      [
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        1
+      ],
+      [
+        -1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ]
+    ],
+    "V": [
+      [
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        -1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        -1
+      ],
+      [
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        -1,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        -1,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        -1
+      ]
+    ],
+    "W": [
+      [
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        -1,
+        1,
+        0,
+        0,
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        -1,
+        1,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        -1,
+        0,
+        -1
+      ],
+      [
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        1,
+        -1,
+        0,
+        0,
+        -1,
+        1,
+        1,
+        -1,
+        1,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        -1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -1,
+        1,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        1,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -1,
+        0,
+        0,
+        -1,
+        1,
+        1,
+        -1,
+        1,
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "circuits": {
+    "U_inner": {
+      "input_count": 9,
+      "output_count": 23,
+      "gate_count": 14,
+      "gates": [
+        {
+          "slot": 9,
+          "left": 2,
+          "left_sign": -1,
+          "right": 1,
+          "right_sign": 1
+        },
+        {
+          "slot": 10,
+          "left": 8,
+          "left_sign": 1,
+          "right": 5,
+          "right_sign": 1
+        },
+        {
+          "slot": 11,
+          "left": 8,
+          "left_sign": -1,
+          "right": 6,
+          "right_sign": 1
+        },
+        {
+          "slot": 12,
+          "left": 9,
+          "left_sign": 1,
+          "right": 8,
+          "right_sign": 1
+        },
+        {
+          "slot": 13,
+          "left": 10,
+          "left_sign": 1,
+          "right": 6,
+          "right_sign": -1
+        },
+        {
+          "slot": 14,
+          "left": 11,
+          "left_sign": -1,
+          "right": 9,
+          "right_sign": 1
+        },
+        {
+          "slot": 15,
+          "left": 12,
+          "left_sign": 1,
+          "right": 7,
+          "right_sign": -1
+        },
+        {
+          "slot": 16,
+          "left": 13,
+          "left_sign": -1,
+          "right": 3,
+          "right_sign": 1
+        },
+        {
+          "slot": 17,
+          "left": 16,
+          "left_sign": -1,
+          "right": 0,
+          "right_sign": 1
+        },
+        {
+          "slot": 18,
+          "left": 17,
+          "left_sign": 1,
+          "right": 2,
+          "right_sign": -1
+        },
+        {
+          "slot": 19,
+          "left": 17,
+          "left_sign": 1,
+          "right": 10,
+          "right_sign": -1
+        },
+        {
+          "slot": 20,
+          "left": 18,
+          "left_sign": 1,
+          "right": 5,
+          "right_sign": -1
+        },
+        {
+          "slot": 21,
+          "left": 20,
+          "left_sign": 1,
+          "right": 3,
+          "right_sign": 1
+        },
+        {
+          "slot": 22,
+          "left": 20,
+          "left_sign": 1,
+          "right": 4,
+          "right_sign": 1
+        }
+      ],
+      "outputs": [
+        {
+          "slot": 0,
+          "sign": 1
+        },
+        {
+          "slot": 1,
+          "sign": 1
+        },
+        {
+          "slot": 1,
+          "sign": 1
+        },
+        {
+          "slot": 3,
+          "sign": 1
+        },
+        {
+          "slot": 4,
+          "sign": 1
+        },
+        {
+          "slot": 4,
+          "sign": 1
+        },
+        {
+          "slot": 5,
+          "sign": 1
+        },
+        {
+          "slot": 6,
+          "sign": 1
+        },
+        {
+          "slot": 7,
+          "sign": 1
+        },
+        {
+          "slot": 7,
+          "sign": 1
+        },
+        {
+          "slot": 11,
+          "sign": -1
+        },
+        {
+          "slot": 13,
+          "sign": 1
+        },
+        {
+          "slot": 9,
+          "sign": 1
+        },
+        {
+          "slot": 14,
+          "sign": 1
+        },
+        {
+          "slot": 12,
+          "sign": 1
+        },
+        {
+          "slot": 16,
+          "sign": 1
+        },
+        {
+          "slot": 15,
+          "sign": -1
+        },
+        {
+          "slot": 10,
+          "sign": 1
+        },
+        {
+          "slot": 18,
+          "sign": -1
+        },
+        {
+          "slot": 22,
+          "sign": -1
+        },
+        {
+          "slot": 20,
+          "sign": -1
+        },
+        {
+          "slot": 21,
+          "sign": 1
+        },
+        {
+          "slot": 19,
+          "sign": -1
+        }
+      ]
+    },
+    "V_inner": {
+      "input_count": 9,
+      "output_count": 23,
+      "gate_count": 14,
+      "gates": [
+        {
+          "slot": 9,
+          "left": 2,
+          "left_sign": 1,
+          "right": 0,
+          "right_sign": 1
+        },
+        {
+          "slot": 10,
+          "left": 2,
+          "left_sign": 1,
+          "right": 1,
+          "right_sign": 1
+        },
+        {
+          "slot": 11,
+          "left": 6,
+          "left_sign": 1,
+          "right": 0,
+          "right_sign": 1
+        },
+        {
+          "slot": 12,
+          "left": 7,
+          "left_sign": -1,
+          "right": 6,
+          "right_sign": 1
+        },
+        {
+          "slot": 13,
+          "left": 8,
+          "left_sign": 1,
+          "right": 6,
+          "right_sign": 1
+        },
+        {
+          "slot": 14,
+          "left": 11,
+          "left_sign": 1,
+          "right": 7,
+          "right_sign": -1
+        },
+        {
+          "slot": 15,
+          "left": 12,
+          "left_sign": -1,
+          "right": 10,
+          "right_sign": 1
+        },
+        {
+          "slot": 16,
+          "left": 14,
+          "left_sign": 1,
+          "right": 1,
+          "right_sign": -1
+        },
+        {
+          "slot": 17,
+          "left": 13,
+          "left_sign": 1,
+          "right": 5,
+          "right_sign": 1
+        },
+        {
+          "slot": 18,
+          "left": 17,
+          "left_sign": 1,
+          "right": 3,
+          "right_sign": 1
+        },
+        {
+          "slot": 19,
+          "left": 17,
+          "left_sign": 1,
+          "right": 15,
+          "right_sign": 1
+        },
+        {
+          "slot": 20,
+          "left": 19,
+          "left_sign": 1,
+          "right": 4,
+          "right_sign": 1
+        },
+        {
+          "slot": 21,
+          "left": 19,
+          "left_sign": 1,
+          "right": 7,
+          "right_sign": -1
+        },
+        {
+          "slot": 22,
+          "left": 21,
+          "left_sign": 1,
+          "right": 1,
+          "right_sign": -1
+        }
+      ],
+      "outputs": [
+        {
+          "slot": 9,
+          "sign": 1
+        },
+        {
+          "slot": 18,
+          "sign": 1
+        },
+        {
+          "slot": 20,
+          "sign": 1
+        },
+        {
+          "slot": 1,
+          "sign": 1
+        },
+        {
+          "slot": 3,
+          "sign": 1
+        },
+        {
+          "slot": 4,
+          "sign": 1
+        },
+        {
+          "slot": 7,
+          "sign": 1
+        },
+        {
+          "slot": 16,
+          "sign": -1
+        },
+        {
+          "slot": 3,
+          "sign": 1
+        },
+        {
+          "slot": 4,
+          "sign": 1
+        },
+        {
+          "slot": 12,
+          "sign": 1
+        },
+        {
+          "slot": 14,
+          "sign": 1
+        },
+        {
+          "slot": 13,
+          "sign": -1
+        },
+        {
+          "slot": 15,
+          "sign": 1
+        },
+        {
+          "slot": 19,
+          "sign": 1
+        },
+        {
+          "slot": 0,
+          "sign": 1
+        },
+        {
+          "slot": 5,
+          "sign": 1
+        },
+        {
+          "slot": 11,
+          "sign": 1
+        },
+        {
+          "slot": 8,
+          "sign": -1
+        },
+        {
+          "slot": 5,
+          "sign": 1
+        },
+        {
+          "slot": 21,
+          "sign": 1
+        },
+        {
+          "slot": 10,
+          "sign": 1
+        },
+        {
+          "slot": 22,
+          "sign": -1
+        }
+      ]
+    },
+    "W_inner_transpose_9_to_23": {
+      "input_count": 9,
+      "output_count": 23,
+      "gate_count": 13,
+      "gates": [
+        {
+          "slot": 9,
+          "left": 8,
+          "left_sign": 1,
+          "right": 2,
+          "right_sign": 1
+        },
+        {
+          "slot": 10,
+          "left": 9,
+          "left_sign": -1,
+          "right": 0,
+          "right_sign": 1
+        },
+        {
+          "slot": 11,
+          "left": 10,
+          "left_sign": 1,
+          "right": 1,
+          "right_sign": 1
+        },
+        {
+          "slot": 12,
+          "left": 11,
+          "left_sign": 1,
+          "right": 7,
+          "right_sign": 1
+        },
+        {
+          "slot": 13,
+          "left": 11,
+          "left_sign": 1,
+          "right": 8,
+          "right_sign": 1
+        },
+        {
+          "slot": 14,
+          "left": 12,
+          "left_sign": 1,
+          "right": 6,
+          "right_sign": 1
+        },
+        {
+          "slot": 15,
+          "left": 13,
+          "left_sign": 1,
+          "right": 5,
+          "right_sign": -1
+        },
+        {
+          "slot": 16,
+          "left": 14,
+          "left_sign": 1,
+          "right": 3,
+          "right_sign": -1
+        },
+        {
+          "slot": 17,
+          "left": 15,
+          "left_sign": 1,
+          "right": 1,
+          "right_sign": -1
+        },
+        {
+          "slot": 18,
+          "left": 15,
+          "left_sign": 1,
+          "right": 4,
+          "right_sign": 1
+        },
+        {
+          "slot": 19,
+          "left": 16,
+          "left_sign": 1,
+          "right": 4,
+          "right_sign": -1
+        },
+        {
+          "slot": 20,
+          "left": 6,
+          "left_sign": -1,
+          "right": 3,
+          "right_sign": 1
+        },
+        {
+          "slot": 21,
+          "left": 20,
+          "left_sign": -1,
+          "right": 10,
+          "right_sign": 1
+        }
+      ],
+      "outputs": [
+        {
+          "slot": 0,
+          "sign": 1
+        },
+        {
+          "slot": 0,
+          "sign": 1
+        },
+        {
+          "slot": 1,
+          "sign": 1
+        },
+        {
+          "slot": 18,
+          "sign": 1
+        },
+        {
+          "slot": 3,
+          "sign": 1
+        },
+        {
+          "slot": 4,
+          "sign": 1
+        },
+        {
+          "slot": 19,
+          "sign": -1
+        },
+        {
+          "slot": 12,
+          "sign": 1
+        },
+        {
+          "slot": 6,
+          "sign": 1
+        },
+        {
+          "slot": 7,
+          "sign": 1
+        },
+        {
+          "slot": 21,
+          "sign": 1
+        },
+        {
+          "slot": 16,
+          "sign": -1
+        },
+        {
+          "slot": 9,
+          "sign": 1
+        },
+        {
+          "slot": 10,
+          "sign": 1
+        },
+        {
+          "slot": 11,
+          "sign": -1
+        },
+        {
+          "slot": 3,
+          "sign": 1
+        },
+        {
+          "slot": 8,
+          "sign": 1
+        },
+        {
+          "slot": 14,
+          "sign": 1
+        },
+        {
+          "slot": 5,
+          "sign": 1
+        },
+        {
+          "slot": 5,
+          "sign": -1
+        },
+        {
+          "slot": 15,
+          "sign": -1
+        },
+        {
+          "slot": 17,
+          "sign": -1
+        },
+        {
+          "slot": 13,
+          "sign": -1
+        }
+      ]
+    },
+    "W_inner_23_to_9": {
+      "input_count": 23,
+      "output_count": 9,
+      "gate_count": 27,
+      "gates": [
+        {
+          "slot": 23,
+          "left": 0,
+          "left_sign": 1,
+          "right": 1,
+          "right_sign": 1
+        },
+        {
+          "slot": 24,
+          "left": 4,
+          "left_sign": 1,
+          "right": 15,
+          "right_sign": 1
+        },
+        {
+          "slot": 25,
+          "left": 18,
+          "left_sign": 1,
+          "right": 19,
+          "right_sign": -1
+        },
+        {
+          "slot": 26,
+          "left": 13,
+          "left_sign": 1,
+          "right": 10,
+          "right_sign": 1
+        },
+        {
+          "slot": 27,
+          "left": 8,
+          "left_sign": 1,
+          "right": 10,
+          "right_sign": 1
+        },
+        {
+          "slot": 28,
+          "left": 24,
+          "left_sign": 1,
+          "right": 10,
+          "right_sign": -1
+        },
+        {
+          "slot": 29,
+          "left": 11,
+          "left_sign": -1,
+          "right": 6,
+          "right_sign": -1
+        },
+        {
+          "slot": 30,
+          "left": 5,
+          "left_sign": 1,
+          "right": 6,
+          "right_sign": 1
+        },
+        {
+          "slot": 31,
+          "left": 20,
+          "left_sign": -1,
+          "right": 3,
+          "right_sign": 1
+        },
+        {
+          "slot": 32,
+          "left": 30,
+          "left_sign": 1,
+          "right": 3,
+          "right_sign": 1
+        },
+        {
+          "slot": 33,
+          "left": 31,
+          "left_sign": 1,
+          "right": 21,
+          "right_sign": -1
+        },
+        {
+          "slot": 34,
+          "left": 2,
+          "left_sign": 1,
+          "right": 21,
+          "right_sign": 1
+        },
+        {
+          "slot": 35,
+          "left": 17,
+          "left_sign": 1,
+          "right": 29,
+          "right_sign": 1
+        },
+        {
+          "slot": 36,
+          "left": 28,
+          "left_sign": 1,
+          "right": 29,
+          "right_sign": -1
+        },
+        {
+          "slot": 37,
+          "left": 22,
+          "left_sign": -1,
+          "right": 33,
+          "right_sign": 1
+        },
+        {
+          "slot": 38,
+          "left": 25,
+          "left_sign": 1,
+          "right": 33,
+          "right_sign": -1
+        },
+        {
+          "slot": 39,
+          "left": 7,
+          "left_sign": 1,
+          "right": 35,
+          "right_sign": 1
+        },
+        {
+          "slot": 40,
+          "left": 27,
+          "left_sign": 1,
+          "right": 35,
+          "right_sign": 1
+        },
+        {
+          "slot": 41,
+          "left": 14,
+          "left_sign": -1,
+          "right": 37,
+          "right_sign": 1
+        },
+        {
+          "slot": 42,
+          "left": 16,
+          "left_sign": 1,
+          "right": 37,
+          "right_sign": 1
+        },
+        {
+          "slot": 43,
+          "left": 41,
+          "left_sign": 1,
+          "right": 39,
+          "right_sign": 1
+        },
+        {
+          "slot": 44,
+          "left": 9,
+          "left_sign": 1,
+          "right": 39,
+          "right_sign": 1
+        },
+        {
+          "slot": 45,
+          "left": 26,
+          "left_sign": 1,
+          "right": 43,
+          "right_sign": 1
+        },
+        {
+          "slot": 46,
+          "left": 34,
+          "left_sign": 1,
+          "right": 43,
+          "right_sign": 1
+        },
+        {
+          "slot": 47,
+          "left": 12,
+          "left_sign": 1,
+          "right": 45,
+          "right_sign": -1
+        },
+        {
+          "slot": 48,
+          "left": 23,
+          "left_sign": 1,
+          "right": 45,
+          "right_sign": 1
+        },
+        {
+          "slot": 49,
+          "left": 42,
+          "left_sign": 1,
+          "right": 47,
+          "right_sign": 1
+        }
+      ],
+      "outputs": [
+        {
+          "slot": 48,
+          "sign": 1
+        },
+        {
+          "slot": 46,
+          "sign": 1
+        },
+        {
+          "slot": 47,
+          "sign": 1
+        },
+        {
+          "slot": 36,
+          "sign": 1
+        },
+        {
+          "slot": 32,
+          "sign": 1
+        },
+        {
+          "slot": 38,
+          "sign": 1
+        },
+        {
+          "slot": 40,
+          "sign": 1
+        },
+        {
+          "slot": 44,
+          "sign": 1
+        },
+        {
+          "slot": 49,
+          "sign": 1
+        }
+      ]
+    }
+  }
+}
