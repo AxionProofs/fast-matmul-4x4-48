@@ -317,7 +317,7 @@ theorem wr1_brent_4096 :
 
 end WR1_Square16
 """
-    with open(os.path.join(HERE, "WR1_Square16.lean"), "w", encoding="utf-8") as f:
+    with open(os.path.join(HERE, "WR1_Square16.lean"), "w", encoding="utf-8", newline="\n") as f:
         f.write(code)
     print(f"[GEN] WR1_Square16.lean (B={B})")
 

@@ -40,9 +40,7 @@ static inline void *fmm_aligned_alloc(size_t bytes) {
 #ifdef _WIN32
     return _aligned_malloc(sz, 64);
 #else
-    void *p = NULL;
-    if (posix_memalign(&p, 64, sz) != 0) return NULL;
-    return p;
+    return aligned_alloc(64, sz);
 #endif
 }
 
@@ -7943,3 +7941,4 @@ static inline void fmm_gemm_avx2_omp_f32(const float * __restrict__ A, const flo
 }
 #endif
 #endif /* FAST_MATMUL_4X4_48_H */
+
